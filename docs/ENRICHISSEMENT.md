@@ -5,3 +5,11 @@
 - Les examens blancs du lot 1 mélangent l'ordre des questions et des réponses (pas encore plusieurs tirages distincts dans une même partie). Chronomètre facultatif. Une actualisation de la page interrompt la session en cours ; les bilans terminés sont sauvegardés.
 - Les concepts étudiés sont déclaratifs ; la réussite aux exercices est suivie séparément des XP historiques. La progression et les résultats restent dans le navigateur, sans authentification ni synchronisation.
 - Les nouveaux simulateurs et les laboratoires enrichis feront l'objet d'une étape ultérieure.
+
+## Phase 1 — finalisation de la bibliothèque (recette enseignant en Preview)
+- 121 fiches, réparties en 79 fiches pratiques et 42 fiches conceptuelles. Tous les identifiants, les URLs, les exercices et l'ancien calcul XP sont conservés.
+- Chaque fiche pratique indique un objectif d'apprentissage et une référence exacte (section et sous-section) de son support. Chaque concept contient un objectif, deux points clés, une observation guidée et une ou plusieurs références aux sections du cours.
+- Les associations entre les deux bibliothèques sont réciproques. Les liens transversaux historiques restent disponibles, y compris les exemples relatifs au démarrage qui se travaillent dans les domaines processus et services.
+- L'accueil, la progression par domaine et les compteurs distinguent fiches pratiques validées et concepts déclarés étudiés. Une étape terminée suppose maintenant aussi d'avoir étudié ses six concepts. Cela ne change ni les validations historiques ni les XP.
+- L'audit local des intitulés des sept supports LaTeX (avant les sections Lab) est reproductible avec `python tests/verify-course-alignment.py /chemin/vers/les/archives`. Aucun support privé n'est ajouté au dépôt. L'audit vérifie les références, pas l'exhaustivité de tous les sujets du cours ni la validation pédagogique par l'enseignant.
+- Le lot de 140 questions reste inchangé. Les 350 questions supplémentaires, les simulateurs et les laboratoires enrichis relèvent des phases suivantes.

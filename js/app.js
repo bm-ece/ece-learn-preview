@@ -58,6 +58,8 @@ function save() {
   const n = window.ECE_PROGRESS.summary(state, COMMANDS.length).notions;
   document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${n}/${COMMANDS.length}</span> fiches pratiques</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
+    `<span class="status-item"><span class="status-value">${state.conceptDone.size}/${CONCEPTS.length}</span> concepts étudiés</span>` +
+    `<span class="status-divider" aria-hidden="true"></span>` +
     `<span class="status-item"><span class="status-value">${state.labDone.size}/7</span> labs réussis</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
     `<span class="status-item status-xp"><span class="status-value">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</span> XP</span>`;
@@ -88,33 +90,37 @@ function learningPath(){
     const done=indices.filter(j=>state.done.has(j)).length;
     const total=indices.length;
     const labDone=state.labDone.has(i);
-    const finished=done===total&&labDone;
-    const started=done>0||labDone;
+    const concepts=conceptProgress(i+1);
+    const finished=done===total&&labDone&&concepts.done===concepts.total;
+    const started=done>0||labDone||concepts.done>0;
     const next=indices.find(j=>!state.done.has(j))??indices[0];
     const klass=finished?'complete':started?'partial':'';
-    const status=finished?'Étape terminée':done===total?'Laboratoire à terminer':started?'En cours':'À commencer';
+    const status=finished?'Étape terminée':done===total&&concepts.done===concepts.total?'Laboratoire à terminer':done===total&&labDone?'Concepts à étudier':started?'En cours':'À commencer';
     return `<article class="path-step ${klass}"><span class="path-status">${status}</span>` +
     `<span class="tag">ÉTAPE ${i+1}</span>` +
     `<h3>${esc(part.title)}</h3>` +
-    `<div class="path-bottom"><p class="path-notions">Notions validées : ${done} / ${total}</p>` +
-    `<div class="progress" role="progressbar" aria-label="Notions validées dans le domaine ${i+1}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div style="width:${total?Math.round(100*done/total):0}%"></div></div>` +
+    `<div class="path-bottom"><p class="path-notions">Fiches pratiques : ${done} / ${total}</p>` +
+    `<div class="progress" role="progressbar" aria-label="Fiches pratiques validées dans le domaine ${i+1}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div style="width:${total?Math.round(100*done/total):0}%"></div></div>` +
+    `<p class="path-notions concept-section">Concepts étudiés : ${concepts.done} / ${concepts.total}</p>` +
+    `<div class="progress" role="progressbar" aria-label="Concepts étudiés dans le domaine ${i+1}" aria-valuemin="0" aria-valuemax="${concepts.total}" aria-valuenow="${concepts.done}"><div style="width:${concepts.done/concepts.total*100}%"></div></div>` +
+    `<button data-concept-domain="${i}">Étudier les concepts →</button>` +
     `<button class="path-lab" data-lab="${i}" aria-label="Ouvrir le laboratoire du domaine ${i+1}, ${labDone?'validé':'à valider'}"><span>⚗ Laboratoire</span><span>${labDone?'✓ 1 / 1':'0 / 1'} →</span></button>` +
     `<button data-learn="${next}">${done===total?'Revoir le module':'Continuer le parcours →'}</button>` +
     `</div></article>`;
   }).join('');
   return `<section aria-label="Parcours pédagogique"><div class="path-head"><h2>Ton parcours Linux</h2></div>` +
-    `<p class="muted">Avance de module en module. Chaque étape comprend des notions à pratiquer et un laboratoire à réussir.</p>` +
+    `<p class="muted">Avance de module en module. Chaque étape comprend des concepts à étudier, des fiches pratiques à valider et un laboratoire à réussir.</p>` +
     `<div class="path-track">${steps}</div></section>`;
 }
 function home(){
   return `<div class="hero"><div class="eyebrow">EXPLORE · COMPRENDS · EXPÉRIMENTE</div><h1>Linux s'apprend<br><span style="color:var(--cyan)">en le pratiquant.</span></h1>` +
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
     `<div class="actions"><button class="primary" data-nav="catalog">Explorer les ${COMMANDS.length} fiches pratiques →</button>` +
-    `<button data-nav="concepts">42 concepts →</button><button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
+    `<button data-nav="concepts">${CONCEPTS.length} concepts →</button><button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
     `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}<div class="grid"><div class="card"><div class="big">${COMMANDS.length}</div><span class="muted">fiches pratiques</span></div>` +
     `<div class="card"><div class="big">${state.done.size}</div><span class="muted">fiches pratiques validées</span><div class="progress"><div style="width:${state.done.size/COMMANDS.length*100}%"></div></div></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><span class="muted">laboratoires résolus</span></div></div>` +
-    `<section class="grid concept-grid" aria-label="Nouveaux parcours"><article class="card"><div class="big">${CONCEPTS.length}</div><h3>Concepts Linux</h3><p class="muted">Mécanismes, architecture et diagnostic.</p><button data-nav="concepts">Étudier les concepts →</button></article><article class="card"><div class="big">${PRACTICE.length}</div><h3>Questions d’entraînement</h3><p class="muted">Réviser avec des questions originales et un examen blanc par chapitre.</p><button data-nav="practice">S’entraîner →</button></article></section><h2>Choisir un premier défi</h2>` +
+    `<section class="grid concept-grid" aria-label="Nouveaux parcours"><article class="card"><div class="big">${state.conceptDone.size}/${CONCEPTS.length}</div><h3>Concepts étudiés</h3><button data-nav="concepts">Étudier les concepts →</button></article><article class="card"><div class="big">${PRACTICE.length}</div><h3>Questions d’entraînement</h3><p class="muted">Réviser avec des questions originales et un examen blanc par chapitre.</p><button data-nav="practice">S’entraîner →</button></article></section><h2>Choisir un premier défi</h2>` +
     `<div class="grid"><div class="card"><div class="iconbox">📂</div><h3>Je découvre les fichiers</h3><p class="muted">Chemins, répertoires, fichiers et métadonnées.</p>` +
     `<button data-learn="1">Commencer avec ls →</button></div>` +
     `<div class="card"><div class="iconbox">🔎</div><h3>J'enquête sur des erreurs</h3><p class="muted">grep, wc, pipes et journaux.</p>` +
@@ -605,8 +611,7 @@ function progressView(){
     `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Fiches pratiques travaillées</p></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><p>Laboratoires terminés</p></div>` +
     `<div class="card"><div class="big">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</div><p>Points d'expérience</p></div></div></div>` +
-    `<div class="card concept-section"><h2>Concepts et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Concepts</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>`<p><strong>P${i+1} · ${esc(p.title)}</strong><span style="float:right">${n}/${total}</span></p>` +
-    `<div class="progress"><div style="width:${n/total*100}%"></div></div>`).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
+    `<div class="card concept-section"><h2>Concepts et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Concepts</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Concepts étudiés : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} concepts étudiés" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><div class="actions"><button data-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Concepts</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
 }
 function render(){
   save();
@@ -652,6 +657,7 @@ document.addEventListener('click',e=>{
     if(d.nav==='practice'&&!practiceState.session&&isCollectionView(state.view)&&state.domain>=0){practiceState.part=state.domain+1;practiceState.concept=''}
     goto(d.nav);
   }
+  else if(d.conceptDomain!==undefined){state.domain=+d.conceptDomain;state.search='';goto('concepts')}
   else if(d.domain!==undefined){state.domain=+d.domain;state.search='';goto(state.view==='concepts'||state.view==='concept'?'concepts':'catalog')}
   else if(d.learn!==undefined){state.active=+d.learn;goto('learn')}
   else if(d.next!==undefined){state.active=+d.next;goto('learn')}

@@ -82,7 +82,33 @@
           "practicalWork": "TP Mini-enquête système : localiser, décrire et analyser des fichiers de configuration réels à partir d'indices fournis"
         }
       ],
-      "lab": 1
+      "lab": 1,
+      "concepts": [
+        {
+          "id": "C-P1-01",
+          "title": "Rôle du système d’exploitation"
+        },
+        {
+          "id": "C-P1-02",
+          "title": "Architecture Linux"
+        },
+        {
+          "id": "C-P1-03",
+          "title": "Espace utilisateur et noyau"
+        },
+        {
+          "id": "C-P1-04",
+          "title": "POSIX, API et appels système"
+        },
+        {
+          "id": "C-P1-05",
+          "title": "Chaîne de démarrage"
+        },
+        {
+          "id": "C-P1-06",
+          "title": "Philosophie Unix"
+        }
+      ]
     },
     {
       "id": 2,
@@ -153,7 +179,33 @@
           "practicalWork": "TP Challenge pipeline : extraire des statistiques d'un journal d'accès web au format Combined Log Format"
         }
       ],
-      "lab": 2
+      "lab": 2,
+      "concepts": [
+        {
+          "id": "C-P2-01",
+          "title": "Flux standard"
+        },
+        {
+          "id": "C-P2-02",
+          "title": "Redirection de l’entrée"
+        },
+        {
+          "id": "C-P2-03",
+          "title": "Ordre des redirections"
+        },
+        {
+          "id": "C-P2-04",
+          "title": "Circulation dans un pipeline"
+        },
+        {
+          "id": "C-P2-05",
+          "title": "Expressions régulières"
+        },
+        {
+          "id": "C-P2-06",
+          "title": "Lire un journal Apache"
+        }
+      ]
     },
     {
       "id": 3,
@@ -220,7 +272,33 @@
           "practicalWork": "TP Script de monitoring système : alerte si charge CPU ou mémoire dépasse un seuil, journalisation horodatée, planification cron"
         }
       ],
-      "lab": 3
+      "lab": 3,
+      "concepts": [
+        {
+          "id": "C-P3-01",
+          "title": "Expansions et guillemets"
+        },
+        {
+          "id": "C-P3-02",
+          "title": "Environnement des processus"
+        },
+        {
+          "id": "C-P3-03",
+          "title": "Choisir avec case"
+        },
+        {
+          "id": "C-P3-04",
+          "title": "Portée des variables"
+        },
+        {
+          "id": "C-P3-05",
+          "title": "Statut d’un pipeline et pipefail"
+        },
+        {
+          "id": "C-P3-06",
+          "title": "Gestion robuste des erreurs"
+        }
+      ]
     },
     {
       "id": 4,
@@ -275,7 +353,33 @@
           "practicalWork": "TP Analyse comportementale d'un binaire : identifier ses ressources, fichiers ouverts et interactions réseau via strace"
         }
       ],
-      "lab": 4
+      "lab": 4,
+      "concepts": [
+        {
+          "id": "C-P4-01",
+          "title": "Programme et processus"
+        },
+        {
+          "id": "C-P4-02",
+          "title": "Processus et threads"
+        },
+        {
+          "id": "C-P4-03",
+          "title": "Cycle de vie des processus"
+        },
+        {
+          "id": "C-P4-04",
+          "title": "Appels système"
+        },
+        {
+          "id": "C-P4-05",
+          "title": "Héritage des ressources"
+        },
+        {
+          "id": "C-P4-06",
+          "title": "Descripteurs de fichiers"
+        }
+      ]
     },
     {
       "id": 5,
@@ -334,7 +438,33 @@
           "practicalWork": "TP Création d'une arborescence sécurisée multi-utilisateurs, gestion des droits partagés, montage d'un FS virtuel"
         }
       ],
-      "lab": 5
+      "lab": 5,
+      "concepts": [
+        {
+          "id": "C-P5-01",
+          "title": "Inodes et noms"
+        },
+        {
+          "id": "C-P5-02",
+          "title": "Résolution des chemins et droits"
+        },
+        {
+          "id": "C-P5-03",
+          "title": "Liens physiques et symboliques"
+        },
+        {
+          "id": "C-P5-04",
+          "title": "Types de systèmes de fichiers"
+        },
+        {
+          "id": "C-P5-05",
+          "title": "Points de montage"
+        },
+        {
+          "id": "C-P5-06",
+          "title": "Pseudo-systèmes de fichiers"
+        }
+      ]
     },
     {
       "id": 6,
@@ -381,7 +511,33 @@
           "practicalWork": "TP Diagnostic d'un système dégradé : identifier la source de surcharge (mémoire, CPU, I/O) à partir des outils d'observation"
         }
       ],
-      "lab": 6
+      "lab": 6,
+      "concepts": [
+        {
+          "id": "C-P6-01",
+          "title": "Espace d’adressage virtuel"
+        },
+        {
+          "id": "C-P6-02",
+          "title": "Pagination et MMU"
+        },
+        {
+          "id": "C-P6-03",
+          "title": "Défauts de page"
+        },
+        {
+          "id": "C-P6-04",
+          "title": "Copy-on-write"
+        },
+        {
+          "id": "C-P6-05",
+          "title": "Page cache et swap"
+        },
+        {
+          "id": "C-P6-06",
+          "title": "Diagnostic CPU, mémoire et I/O"
+        }
+      ]
     },
     {
       "id": 7,
@@ -452,7 +608,35 @@
           "practicalWork": "TP Lancement d'un conteneur minimal OU exploration d'un système Linux embarqué ; synthèse comparative en binôme"
         }
       ],
-      "lab": 7
+      "lab": 7,
+      "concepts": [
+        {
+          "id": "C-P7-01",
+          "title": "Routage et résolution DNS"
+        },
+        {
+          "id": "C-P7-02",
+          "title": "Sockets et ports"
+        },
+        {
+          "id": "C-P7-03",
+          "title": "Cycle de vie des services"
+        },
+        {
+          "id": "C-P7-04",
+          "title": "Machines virtuelles et conteneurs"
+        },
+        {
+          "id": "C-P7-05",
+          "title": "Namespaces et cgroups"
+        },
+        {
+          "id": "C-P7-06",
+          "title": "Contraintes du Linux embarqué"
+        }
+      ]
     }
-  ]
+  ],
+  "conceptCount": 42,
+  "totalLearningCards": 121
 }

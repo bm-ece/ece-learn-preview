@@ -133,12 +133,32 @@ try {
     await page.locator('#app [data-nav="catalog"]').click();
     assert.equal(await page.locator('#domainselect').inputValue(),'6');
     assert.deepEqual(errors, [], label+': cohérence des collections');
+    // Phase 1 : navigation directe et réciproque, objectifs et sources du cours.
+    await page.goto(base + 'linux/?view=learn&notion=3', {waitUntil:'load'});
+    assert.match(await page.locator('#app').innerText(), /Objectif d’apprentissage/);
+    assert.match(await page.locator('#app').innerText(), /Référence au cours/);
+    await page.locator('[data-concept="C-P1-02"]').click();
+    assert.match(await page.locator('#app').innerText(), /Points clés/);
+    assert.match(await page.locator('#app').innerText(), /Ce qu’il faut observer/);
+    assert.match(await page.locator('#app').innerText(), /Références au cours/);
+    await page.locator('[data-learn="2"]').click();
+    assert.equal(await page.evaluate(()=>state.active),2);
+    await page.locator('#nav [data-nav="home"]').click();
+    await page.locator('#app [data-concept-domain="0"]').click();
+    assert.equal(await page.evaluate(()=>state.view), 'concepts');
+    assert.equal(await page.locator('#domainselect').inputValue(), '0');
+    assert.equal(await page.locator('#cards article').count(),6);
     // Enrichissement : concepts, persistance, quiz guidé et examen blanc.
     await page.goto(base + 'linux/?view=concept&concept=C-P6-02', { waitUntil: 'load' });
     assert.match(await page.locator('#app h1').innerText(), /Pagination et MMU/);
     await page.locator('[data-concept-done]').click();
     await page.reload();
     assert.equal(await page.evaluate(() => state.conceptDone.has('C-P6-02')), true);
+    assert.match(await page.locator('#status').innerText(), /1\/42\s+concepts étudiés/);
+    await page.locator('#nav [data-nav="progress"]').click();
+    assert.equal(await page.locator('[aria-label="P6 concepts étudiés"]').getAttribute('aria-valuenow'),'1');
+    await page.goBack();
+
     assert.equal(await page.evaluate(() => state.done.has(11)), true);
     await page.locator('[data-practice-concept]').click();
     assert.match(await page.locator('#app').innerText(), /Pagination et MMU/);
@@ -180,6 +200,8 @@ try {
       for (const section of ['COMPRENDRE', 'OBSERVER', 'VÉRIFIER LA COMPRÉHENSION', 'S’ENTRAÎNER', 'RETENIR']) {
         assert.ok((await page.locator('#app').innerText()).includes(section), `${label}: notion ${notion} section ${section}`);
       }
+      assert.ok(await page.locator('.further-learning [data-concept]').count()>0, `${label}: notion ${notion} linked concepts`);
+      assert.match(await page.locator('#app').innerText(), /Objectif d’apprentissage/, `${label}: notion ${notion} objective`);
       assert.equal(await page.locator('[data-choice]').count(), 4, `${label}: notion ${notion} quiz choices`);
       await page.locator(`[data-choice="${(lesson.correct + 1) % 4}"]`).click();
       assert.match(await page.locator('#quizfeedback').innerText(), /pas la bonne fonction/, `${label}: notion ${notion} wrong quiz answer`);

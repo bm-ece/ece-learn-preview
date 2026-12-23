@@ -1,6 +1,11 @@
 // Concept library and formative practice (no network, no official assessment).
 const CONCEPTS=window.ECE_CONCEPTS, PRACTICE=window.ECE_PRACTICE;
 const conceptById=id=>CONCEPTS.find(c=>c.id===id);
+// Les associations sont bidirectionnelles ; les liens historiques inter-domaines sont conservés.
+function alignmentFor(id){return window.ECE_LINUX_DATA.alignment[id-1]}
+function linkedLessons(c){return [...new Set([...c.links,...window.ECE_LINUX_DATA.alignment.filter(a=>a.concepts.includes(c.id)).map(a=>a.id)])].sort((a,b)=>a-b)}
+function linkedConcepts(id){const a=alignmentFor(id);return CONCEPTS.filter(c=>c.links.includes(id)||a.concepts.includes(c.id))}
+function conceptProgress(part){const concepts=CONCEPTS.filter(c=>c.part===part);return {total:concepts.length,done:concepts.filter(c=>state.conceptDone.has(c.id)).length}}
 const typeLabels={QCU:'Choix unique',QCM:'Choix multiples',VF:'Vrai / Faux',RC:'Réponse courte'};
 const practiceState={mode:'guided',part:1,concept:'',level:'all',difficulty:'all',type:'all',count:10,session:null};
 function practiceScore(q,response){
@@ -59,8 +64,8 @@ function conceptView(){
  const c=conceptById(state.conceptId);if(!c)return conceptCatalog();
  const idx=CONCEPTS.indexOf(c);
  return `<div class="hero"><div class="eyebrow">P${c.part} · ${esc(PARTS[c.part-1].title)}</div><h1>${esc(c.title)}</h1><div class="actions"><button data-nav="concepts">← Concepts</button>${idx? `<button data-concept="${CONCEPTS[idx-1].id}">Précédent</button>`:''}${idx<CONCEPTS.length-1?`<button data-concept="${CONCEPTS[idx+1].id}">Suivant →</button>`:''}</div></div>
- <div class="split"><section><div class="card"><h2>Comprendre</h2><p>${esc(c.explanation)}</p></div><div class="card concept-section"><h2>Observer</h2><div class="concept-example">${esc(c.example)}</div><p class="muted small">Exemple à interpréter ; certaines commandes nécessitent une vraie machine Linux.</p></div><div class="card concept-section"><h2>Point de vigilance</h2><div class="hint">${esc(c.caution)}</div></div></section>
- <section><div class="card"><h2>Mettre en pratique</h2><p>Notions associées :</p><div class="actions">${c.links.map(id=>`<button data-learn="${id-1}">${esc(COMMANDS[id-1].name)}</button>`).join('')}</div><p class="small muted">Support P${c.part} · ${esc(c.source)}</p><button data-concept-done="${c.id}" ${state.conceptDone.has(c.id)?'disabled':''}>${state.conceptDone.has(c.id)?'✓ Concept étudié':'Marquer comme étudié'}</button><button class="primary" data-practice-concept="${c.id}">Vérifier ma compréhension →</button></div></section></div>`;
+ <div class="split"><section><div class="card"><h2>Comprendre</h2><p class="hint"><strong>Objectif d’apprentissage :</strong> ${esc(c.objective)}</p><p>${esc(c.explanation)}</p><h3>Points clés</h3><ul>${c.keyPoints.map(point=>`<li>${esc(point)}</li>`).join('')}</ul></div><div class="card concept-section"><h2>Observer</h2><div class="concept-example">${esc(c.example)}</div><p><strong>Ce qu’il faut observer :</strong> ${esc(c.observation)}</p><p class="muted small">Exemple à interpréter ; certaines commandes nécessitent une vraie machine Linux.</p></div><div class="card concept-section"><h2>Point de vigilance</h2><div class="hint">${esc(c.caution)}</div></div></section>
+ <section><div class="card"><h2>Mettre en pratique</h2>${[true,false].map(same=>{const ids=linkedLessons(c).filter(id=>(COMMANDS[id-1].part===c.part-1)===same);return ids.length?`<h3>${same?'Fiches pratiques du domaine':'Liens avec d’autres domaines'}</h3><div class="actions">${ids.map(id=>`<button data-learn="${id-1}">${same?'':'P'+(COMMANDS[id-1].part+1)+' · '}${esc(COMMANDS[id-1].name)}</button>`).join('')}</div>`:''}).join('')}<h3>Références au cours</h3><ul class="muted small course-references">${[...new Set([c.source,...c.additionalSources])].map(source=>`<li>P${c.part} · ${esc(source)}</li>`).join('')}</ul><div class="actions"><button data-concept-done="${c.id}" ${state.conceptDone.has(c.id)?'disabled':''}>${state.conceptDone.has(c.id)?'✓ Concept étudié':'Marquer comme étudié'}</button><button class="primary" data-practice-concept="${c.id}">Vérifier ma compréhension →</button></div></div></section></div>`;
 }
 const pill=(v)=>`<span class="tag">${esc(v)}</span>`;
 function practiceView(){

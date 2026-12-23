@@ -725,5 +725,855 @@ window.ECE_LINUX_DATA={
         }
       ]
     }
+  ],
+  "alignment": [
+    {
+      "id": 1,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Se repérer dans l'arborescence",
+      "concepts": [
+        "C-P1-02",
+        "C-P1-06"
+      ],
+      "objective": "Identifier le répertoire courant avant de résoudre un chemin relatif."
+    },
+    {
+      "id": 2,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Observer les propriétés des fichiers",
+      "concepts": [
+        "C-P1-02",
+        "C-P1-06"
+      ],
+      "objective": "Distinguer noms, fichiers cachés et métadonnées dans une liste détaillée."
+    },
+    {
+      "id": 3,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Se repérer dans l'arborescence",
+      "concepts": [
+        "C-P1-02",
+        "C-P1-06"
+      ],
+      "objective": "Naviguer avec des chemins absolus, relatifs et des répertoires parents."
+    },
+    {
+      "id": 4,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Copier, renommer et supprimer",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-02"
+      ],
+      "objective": "Créer une copie indépendante et choisir sa destination sans écraser un autre fichier."
+    },
+    {
+      "id": 5,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Copier, renommer et supprimer",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-02"
+      ],
+      "objective": "Distinguer changement de nom, déplacement et copie."
+    },
+    {
+      "id": 6,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Copier, renommer et supprimer",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-03"
+      ],
+      "objective": "Identifier la cible d'une suppression et vérifier le chemin avant l'opération."
+    },
+    {
+      "id": 7,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Créer un espace de travail contrôlé",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-02"
+      ],
+      "objective": "Construire une hiérarchie de travail et comprendre le rôle de -p."
+    },
+    {
+      "id": 8,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Premières opérations sur des fichiers",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-02"
+      ],
+      "objective": "Distinguer création d'un fichier vide et mise à jour des horodatages."
+    },
+    {
+      "id": 9,
+      "part": 1,
+      "section": "Architecture générale d'un système Linux",
+      "subsection": "Exemple guidé : lire un fichier avec cat",
+      "concepts": [
+        "C-P1-02",
+        "C-P1-06"
+      ],
+      "objective": "Relier la lecture d'un fichier à l'écriture sur la sortie standard et au noyau."
+    },
+    {
+      "id": 10,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Nature et métadonnées",
+      "concepts": [
+        "C-P1-02",
+        "C-P1-06"
+      ],
+      "objective": "Identifier le contenu réel d'un fichier sans se fier à son extension."
+    },
+    {
+      "id": 11,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Nature et métadonnées",
+      "concepts": [
+        "C-P1-01",
+        "C-P1-02"
+      ],
+      "objective": "Interpréter inode, taille, droits et horodatages observés."
+    },
+    {
+      "id": 12,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Espace occupé et espace disponible",
+      "concepts": [
+        "C-P1-01"
+      ],
+      "objective": "Mesurer l'espace occupé par une arborescence, en distinguant taille apparente et blocs alloués."
+    },
+    {
+      "id": 13,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Espace occupé et espace disponible",
+      "concepts": [
+        "C-P1-01"
+      ],
+      "objective": "Lire capacité et espace disponible d'un système de fichiers monté."
+    },
+    {
+      "id": 14,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Savoir rechercher de l'aide",
+      "concepts": [
+        "C-P1-04",
+        "C-P1-06"
+      ],
+      "objective": "Trouver la syntaxe, les options et les conventions d'une commande via son manuel."
+    },
+    {
+      "id": 15,
+      "part": 1,
+      "section": "Première exploration de votre environnement Linux",
+      "subsection": "Savoir rechercher de l'aide",
+      "concepts": [
+        "C-P1-04",
+        "C-P1-06"
+      ],
+      "objective": "Utiliser une aide courte pour vérifier les arguments et les options."
+    },
+    {
+      "id": 16,
+      "part": 2,
+      "section": "Les outils classiques de traitement de texte",
+      "subsection": "grep : rechercher des lignes",
+      "concepts": [
+        "C-P2-04",
+        "C-P2-05"
+      ],
+      "objective": "Filtrer des lignes à partir d'un motif et distinguer correspondance et sortie."
+    },
+    {
+      "id": 17,
+      "part": 2,
+      "section": "Les outils classiques de traitement de texte",
+      "subsection": "cut : extraire des colonnes",
+      "concepts": [
+        "C-P2-04",
+        "C-P2-06"
+      ],
+      "objective": "Choisir le séparateur et extraire un champ sans supposer un format implicite."
+    },
+    {
+      "id": 18,
+      "part": 2,
+      "section": "Les outils classiques de traitement de texte",
+      "subsection": "sort : trier les données",
+      "concepts": [
+        "C-P2-02",
+        "C-P2-04"
+      ],
+      "objective": "Différencier tri lexical et numérique avant d'agréger un flux."
+    },
+    {
+      "id": 19,
+      "part": 2,
+      "section": "Les outils classiques de traitement de texte",
+      "subsection": "uniq : supprimer les doublons",
+      "concepts": [
+        "C-P2-04"
+      ],
+      "objective": "Regrouper les occurrences adjacentes et comprendre pourquoi un tri est souvent préalable."
+    },
+    {
+      "id": 20,
+      "part": 2,
+      "section": "Les outils classiques de traitement de texte",
+      "subsection": "wc : compter",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-04"
+      ],
+      "objective": "Choisir la mesure appropriée : lignes, mots ou octets."
+    },
+    {
+      "id": 21,
+      "part": 2,
+      "section": "awk : traiter des données structurées",
+      "subsection": "Valider les champs et regrouper les données",
+      "concepts": [
+        "C-P2-04",
+        "C-P2-05",
+        "C-P2-06"
+      ],
+      "objective": "Filtrer des enregistrements et calculer un indicateur sur des champs structurés."
+    },
+    {
+      "id": 22,
+      "part": 2,
+      "section": "sed : transformer des flux",
+      "subsection": "Rechercher et remplacer",
+      "concepts": [
+        "C-P2-04",
+        "C-P2-05"
+      ],
+      "objective": "Transformer un flux à l'aide d'un motif et distinguer sortie et modification du fichier."
+    },
+    {
+      "id": 23,
+      "part": 2,
+      "section": "Composer des traitements",
+      "subsection": "Conserver un résultat intermédiaire avec tee",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-04"
+      ],
+      "objective": "Conserver une preuve intermédiaire tout en poursuivant le traitement du flux."
+    },
+    {
+      "id": 24,
+      "part": 2,
+      "section": "Composer des traitements",
+      "subsection": "xargs : transformer un flux en arguments",
+      "concepts": [
+        "C-P2-04"
+      ],
+      "objective": "Distinguer une liste d'arguments d'un flux standard et vérifier les séparateurs."
+    },
+    {
+      "id": 25,
+      "part": 2,
+      "section": "Les pipelines Unix",
+      "subsection": "L'opérateur pipe (|)",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-04"
+      ],
+      "objective": "Relier stdout d'un processus à stdin du suivant et prévoir les résultats intermédiaires."
+    },
+    {
+      "id": 26,
+      "part": 2,
+      "section": "Les redirections",
+      "subsection": "Rediriger la sortie standard (> et >>)",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-03"
+      ],
+      "objective": "Rediriger une sortie dans un fichier en comprenant la troncature."
+    },
+    {
+      "id": 27,
+      "part": 2,
+      "section": "Les redirections",
+      "subsection": "Rediriger la sortie standard (> et >>)",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-03"
+      ],
+      "objective": "Ajouter une sortie à un fichier existant sans tronquer son contenu."
+    },
+    {
+      "id": 28,
+      "part": 2,
+      "section": "Les redirections",
+      "subsection": "Rediriger les erreurs (2>)",
+      "concepts": [
+        "C-P2-01",
+        "C-P2-03"
+      ],
+      "objective": "Séparer les diagnostics des données et suivre la destination de chaque descripteur."
+    },
+    {
+      "id": 29,
+      "part": 3,
+      "section": "Structure d'un script Bash",
+      "subsection": "Le shebang et le choix de l'interpréteur",
+      "concepts": [
+        "C-P3-02",
+        "C-P3-06"
+      ],
+      "objective": "Choisir l'interpréteur et distinguer exécution directe et lancement explicite par Bash."
+    },
+    {
+      "id": 30,
+      "part": 3,
+      "section": "Variables et arguments",
+      "subsection": "Expansions et guillemets",
+      "concepts": [
+        "C-P3-01",
+        "C-P3-02",
+        "C-P3-04"
+      ],
+      "objective": "Définir et développer une variable sans perdre les limites des arguments."
+    },
+    {
+      "id": 31,
+      "part": 3,
+      "section": "Variables et arguments",
+      "subsection": "Les arguments de la ligne de commande",
+      "concepts": [
+        "C-P3-01",
+        "C-P3-02"
+      ],
+      "objective": "Exploiter les arguments positionnels et préserver les arguments contenant des espaces."
+    },
+    {
+      "id": 32,
+      "part": 3,
+      "section": "Variables et arguments",
+      "subsection": "Les codes de retour",
+      "concepts": [
+        "C-P3-05",
+        "C-P3-06"
+      ],
+      "objective": "Utiliser le statut d'une commande pour décider de la suite d'un traitement."
+    },
+    {
+      "id": 33,
+      "part": 3,
+      "section": "Contrôle du flux",
+      "subsection": "Les conditions",
+      "concepts": [
+        "C-P3-03",
+        "C-P3-06"
+      ],
+      "objective": "Choisir une branche selon un test et distinguer statut, texte et comparaison."
+    },
+    {
+      "id": 34,
+      "part": 3,
+      "section": "Contrôle du flux",
+      "subsection": "La boucle for",
+      "concepts": [
+        "C-P3-03",
+        "C-P3-04"
+      ],
+      "objective": "Parcourir une liste explicite sans supposer que le découpage du shell préserve les espaces."
+    },
+    {
+      "id": 35,
+      "part": 3,
+      "section": "Contrôle du flux",
+      "subsection": "Les boucles",
+      "concepts": [
+        "C-P3-03",
+        "C-P3-06"
+      ],
+      "objective": "Répéter une opération jusqu'à une condition vérifiable et prévoir sa terminaison."
+    },
+    {
+      "id": 36,
+      "part": 3,
+      "section": "Les fonctions",
+      "subsection": "La portée des variables",
+      "concepts": [
+        "C-P3-04"
+      ],
+      "objective": "Décomposer un script en fonctions, isoler les variables et distinguer retour et sortie."
+    },
+    {
+      "id": 37,
+      "part": 3,
+      "section": "Écrire des scripts robustes",
+      "subsection": "La configuration de robustesse : set -euo pipefail",
+      "concepts": [
+        "C-P3-05",
+        "C-P3-06"
+      ],
+      "objective": "Interpréter les effets et limites des options de robustesse."
+    },
+    {
+      "id": 38,
+      "part": 3,
+      "section": "Écrire des scripts robustes",
+      "subsection": "trap",
+      "concepts": [
+        "C-P3-06"
+      ],
+      "objective": "Prévoir une action de nettoyage sans traiter tous les signaux comme interceptables."
+    },
+    {
+      "id": 39,
+      "part": 3,
+      "section": "Écrire des scripts robustes",
+      "subsection": "Déboguer un script",
+      "concepts": [
+        "C-P3-06"
+      ],
+      "objective": "Observer les expansions et le chemin d'exécution sans confondre trace et correction."
+    },
+    {
+      "id": 40,
+      "part": 3,
+      "section": "Automatiser avec cron",
+      "subsection": "La syntaxe d'une crontab",
+      "concepts": [
+        "C-P3-02",
+        "C-P3-06"
+      ],
+      "objective": "Planifier une tâche en tenant compte du contexte, des chemins et des journaux."
+    },
+    {
+      "id": 41,
+      "part": 4,
+      "section": "Observer les processus",
+      "subsection": "Afficher les processus avec ps",
+      "concepts": [
+        "C-P4-01",
+        "C-P4-02",
+        "C-P4-03"
+      ],
+      "objective": "Identifier PID, PPID et état à partir d'un instantané de processus."
+    },
+    {
+      "id": 42,
+      "part": 4,
+      "section": "Observer les processus",
+      "subsection": "Suivre l'activité avec top et htop",
+      "concepts": [
+        "C-P4-02",
+        "C-P4-03"
+      ],
+      "objective": "Observer l'activité de calcul et mémoire dans le temps sans tirer de diagnostic d'une seule mesure."
+    },
+    {
+      "id": 43,
+      "part": 4,
+      "section": "Observer les processus",
+      "subsection": "Suivre l'activité avec top et htop",
+      "concepts": [
+        "C-P4-02",
+        "C-P4-03"
+      ],
+      "objective": "Repérer les processus et leurs indicateurs dans une vue interactive."
+    },
+    {
+      "id": 44,
+      "part": 4,
+      "section": "Contrôler les processus",
+      "subsection": "Envoyer un signal avec kill",
+      "concepts": [
+        "C-P4-03",
+        "C-P4-05"
+      ],
+      "objective": "Identifier précisément le processus et choisir un signal approprié à son état."
+    },
+    {
+      "id": 45,
+      "part": 4,
+      "section": "Contrôler les processus",
+      "subsection": "Gérer les jobs du Shell",
+      "concepts": [
+        "C-P4-01",
+        "C-P4-03"
+      ],
+      "objective": "Distinguer un job de son ou de ses processus et identifier son état."
+    },
+    {
+      "id": 46,
+      "part": 4,
+      "section": "Contrôler les processus",
+      "subsection": "Reprendre un job avec bg et fg",
+      "concepts": [
+        "C-P4-03"
+      ],
+      "objective": "Reprendre un job suspendu en arrière-plan ou au premier plan."
+    },
+    {
+      "id": 47,
+      "part": 4,
+      "section": "Les appels système : interface avec le noyau",
+      "subsection": "Le cycle d'exécution d'une commande externe",
+      "concepts": [
+        "C-P4-01",
+        "C-P4-04",
+        "C-P4-05"
+      ],
+      "objective": "Expliquer la création, le remplacement d'image et la récupération du statut d'un enfant."
+    },
+    {
+      "id": 48,
+      "part": 4,
+      "section": "Observer les appels système avec strace",
+      "subsection": "Interpréter une trace",
+      "concepts": [
+        "C-P4-04",
+        "C-P4-06"
+      ],
+      "objective": "Identifier un appel, ses arguments et son résultat ou code d'erreur."
+    },
+    {
+      "id": 49,
+      "part": 4,
+      "section": "Contrôler les processus",
+      "subsection": "Les principaux signaux",
+      "concepts": [
+        "C-P4-03",
+        "C-P4-05"
+      ],
+      "objective": "Distinguer terminaison demandée, arrêt et signaux non interceptables."
+    },
+    {
+      "id": 50,
+      "part": 5,
+      "section": "Permissions et sécurité",
+      "subsection": "Modifier les permissions avec chmod",
+      "concepts": [
+        "C-P5-02"
+      ],
+      "objective": "Lire et modifier les droits en notation symbolique ou octale selon le type d'objet."
+    },
+    {
+      "id": 51,
+      "part": 5,
+      "section": "Permissions et sécurité",
+      "subsection": "Propriétaire et groupe d'un fichier",
+      "concepts": [
+        "C-P5-02"
+      ],
+      "objective": "Distinguer droits et identité du propriétaire et comprendre les autorisations nécessaires."
+    },
+    {
+      "id": 52,
+      "part": 5,
+      "section": "Permissions et sécurité",
+      "subsection": "Propriétaire et groupe d'un fichier",
+      "concepts": [
+        "C-P5-02"
+      ],
+      "objective": "Choisir le groupe d'un fichier et en expliquer l'effet sur l'accès."
+    },
+    {
+      "id": 53,
+      "part": 5,
+      "section": "Permissions et sécurité",
+      "subsection": "Permissions à la création : umask",
+      "concepts": [
+        "C-P5-02"
+      ],
+      "objective": "Calculer les droits à la création en retirant les bits du masque."
+    },
+    {
+      "id": 54,
+      "part": 5,
+      "section": "Les liens",
+      "subsection": "Choisir entre les deux types de liens",
+      "concepts": [
+        "C-P5-01",
+        "C-P5-03"
+      ],
+      "objective": "Prédire les effets d'un renommage ou d'une suppression sur chaque type de lien."
+    },
+    {
+      "id": 55,
+      "part": 5,
+      "section": "Monter un système de fichiers",
+      "subsection": "Le principe du montage et le point de montage",
+      "concepts": [
+        "C-P5-04",
+        "C-P5-05"
+      ],
+      "objective": "Identifier le système de fichiers visible à un point de montage."
+    },
+    {
+      "id": 56,
+      "part": 5,
+      "section": "Monter un système de fichiers",
+      "subsection": "La commande umount",
+      "concepts": [
+        "C-P5-05"
+      ],
+      "objective": "Comprendre le retrait d'un montage et l'effet des ressources encore utilisées."
+    },
+    {
+      "id": 57,
+      "part": 5,
+      "section": "Les systèmes de fichiers",
+      "subsection": "Identifier les systèmes de fichiers présents",
+      "concepts": [
+        "C-P5-04",
+        "C-P5-05"
+      ],
+      "objective": "Distinguer périphérique bloc, système de fichiers et point de montage."
+    },
+    {
+      "id": 58,
+      "part": 5,
+      "section": "Monter un système de fichiers",
+      "subsection": "Le fichier /etc/fstab",
+      "concepts": [
+        "C-P5-05"
+      ],
+      "objective": "Interpréter la configuration persistante d'un montage."
+    },
+    {
+      "id": 59,
+      "part": 5,
+      "section": "Explorer les pseudo-systèmes de fichiers",
+      "subsection": "Précautions d'utilisation",
+      "concepts": [
+        "C-P5-04",
+        "C-P5-06"
+      ],
+      "objective": "Distinguer observations via procfs/sysfs et accès aux fichiers de périphériques."
+    },
+    {
+      "id": 60,
+      "part": 6,
+      "section": "Observer les ressources du système",
+      "subsection": "La commande free",
+      "concepts": [
+        "C-P6-01",
+        "C-P6-05"
+      ],
+      "objective": "Distinguer total, utilisé, libre et disponible en tenant compte des caches."
+    },
+    {
+      "id": 61,
+      "part": 6,
+      "section": "Observer les performances du système",
+      "subsection": "La commande vmstat",
+      "concepts": [
+        "C-P6-05",
+        "C-P6-06"
+      ],
+      "objective": "Interpréter les tâches, CPU, entrées-sorties et activité swap sur plusieurs mesures."
+    },
+    {
+      "id": 62,
+      "part": 6,
+      "section": "Observer les performances du système",
+      "subsection": "Comprendre la charge moyenne (load average)",
+      "concepts": [
+        "C-P6-06"
+      ],
+      "objective": "Rapporter les moyennes temporelles de charge à la capacité de calcul et aux attentes."
+    },
+    {
+      "id": 63,
+      "part": 6,
+      "section": "Observer les ressources du système",
+      "subsection": "Le fichier /proc/meminfo",
+      "concepts": [
+        "C-P6-01",
+        "C-P6-05"
+      ],
+      "objective": "Sélectionner les indicateurs du noyau utiles à une question sur la mémoire."
+    },
+    {
+      "id": 64,
+      "part": 6,
+      "section": "Observer les ressources du système",
+      "subsection": "Le fichier /proc/cpuinfo",
+      "concepts": [
+        "C-P6-06"
+      ],
+      "objective": "Identifier les ressources CPU visibles sans confondre caractéristiques et utilisation."
+    },
+    {
+      "id": 65,
+      "part": 6,
+      "section": "Observer les ressources du système",
+      "subsection": "La cartographie de l'espace d'adressage",
+      "concepts": [
+        "C-P6-01",
+        "C-P6-02",
+        "C-P6-03",
+        "C-P6-04"
+      ],
+      "objective": "Lire les régions virtuelles et leurs permissions sans en déduire la RAM résidente."
+    },
+    {
+      "id": 66,
+      "part": 6,
+      "section": "Paramètres du noyau",
+      "subsection": "Le rôle de sysctl",
+      "concepts": [
+        "C-P6-06"
+      ],
+      "objective": "Distinguer consultation, modification temporaire et configuration persistante."
+    },
+    {
+      "id": 67,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Observer les interfaces réseau (ip addr)",
+      "concepts": [
+        "C-P7-01"
+      ],
+      "objective": "Identifier interface, état et adresse IP dans la configuration locale."
+    },
+    {
+      "id": 68,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Comprendre le routage (ip route)",
+      "concepts": [
+        "C-P7-01"
+      ],
+      "objective": "Lire les routes et décider quelle interface ou passerelle est sélectionnée."
+    },
+    {
+      "id": 69,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Vérifier l'accessibilité d'une machine avec ping",
+      "concepts": [
+        "C-P7-01",
+        "C-P7-02"
+      ],
+      "objective": "Interpréter une réponse ICMP sans en déduire l'état d'un service applicatif."
+    },
+    {
+      "id": 70,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Observer les sockets réseau avec ss",
+      "concepts": [
+        "C-P7-02"
+      ],
+      "objective": "Distinguer écoute, connexion et accessibilité distante d'un port."
+    },
+    {
+      "id": 71,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Observer le chemin réseau avec traceroute",
+      "concepts": [
+        "C-P7-01"
+      ],
+      "objective": "Observer les sauts visibles et distinguer absence de réponse et interruption réelle."
+    },
+    {
+      "id": 72,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Interroger un serveur DNS avec dig",
+      "concepts": [
+        "C-P7-01"
+      ],
+      "objective": "Interpréter une réponse DNS et distinguer résolution de noms et connectivité."
+    },
+    {
+      "id": 73,
+      "part": 7,
+      "section": "Linux et les réseaux",
+      "subsection": "Effectuer une recherche simple avec nslookup",
+      "concepts": [
+        "C-P7-01"
+      ],
+      "objective": "Interroger un nom et observer les adresses renvoyées."
+    },
+    {
+      "id": 74,
+      "part": 7,
+      "section": "Services et administration",
+      "subsection": "Administration distante avec SSH",
+      "concepts": [
+        "C-P7-02",
+        "C-P7-03"
+      ],
+      "objective": "Distinguer établissement d'une session distante, authentification et service d'écoute."
+    },
+    {
+      "id": 75,
+      "part": 7,
+      "section": "Services et administration",
+      "subsection": "La commande systemctl",
+      "concepts": [
+        "C-P7-03"
+      ],
+      "objective": "Distinguer état actuel, démarrage immédiat et activation future d'une unité."
+    },
+    {
+      "id": 76,
+      "part": 7,
+      "section": "Services et administration",
+      "subsection": "Les journaux système (journalctl)",
+      "concepts": [
+        "C-P7-03"
+      ],
+      "objective": "Filtrer les événements d'un service et les corréler dans le temps."
+    },
+    {
+      "id": 77,
+      "part": 7,
+      "section": "Conteneurs",
+      "subsection": "Exécuter un conteneur avec Docker",
+      "concepts": [
+        "C-P7-04",
+        "C-P7-05"
+      ],
+      "objective": "Distinguer image, instance, ressources et isolation du conteneur."
+    },
+    {
+      "id": 78,
+      "part": 7,
+      "section": "Linux embarqué",
+      "subsection": "BusyBox",
+      "concepts": [
+        "C-P7-06"
+      ],
+      "objective": "Expliquer le regroupement des utilitaires dans un exécutable compact."
+    },
+    {
+      "id": 79,
+      "part": 7,
+      "section": "Linux embarqué",
+      "subsection": "Buildroot",
+      "concepts": [
+        "C-P7-06"
+      ],
+      "objective": "Comprendre la construction ciblée d'un système Linux embarqué."
+    }
   ]
 };

@@ -26,7 +26,7 @@ check('All referenced local JavaScript files exist and parse', () => {
 });
 check('HTML loads the stylesheet and application exactly once', () => {
   assert.equal(html.includes('href="../css/styles.css"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-2"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-3"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 17);
@@ -268,5 +268,31 @@ check('Practical and conceptual libraries share domains, filtering and layout', 
   for(const id of ['id="search"','id="domainselect"','id="count"','id="cards"'])assert.ok(html.includes(id));
   assert.match(html,/value="4" selected/);
   assert.ok(html.includes('Tous les domaines'));
+ }
+});
+
+check('Phase 1: complete source references, objectives and reciprocal navigation for 121 cards', () => {
+ const ctx={window:{}};
+ for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ const {commands,alignment}=ctx.window.ECE_LINUX_DATA,concepts=ctx.window.ECE_CONCEPTS;
+ const syllabus=JSON.parse(read('courses/linux/syllabus/syllabus.json')),meta=JSON.parse(read('courses/linux/course.json'));
+ assert.equal(meta.alignmentCount,79);assert.equal(meta.conceptDetailsCount,42);
+ assert.equal(alignment.length,79);assert.equal(syllabus.conceptCount,42);assert.equal(syllabus.totalLearningCards,121);
+ for(const [i,a] of alignment.entries()){
+   assert.equal(a.id,i+1);assert.equal(a.part,commands[i].part+1);
+   assert.ok(a.section&&a.subsection&&a.objective&&a.concepts.length);
+   for(const id of a.concepts)assert.ok(concepts.some(c=>c.id===id&&c.part===a.part));
+   ctx.lessonId=a.id;
+   const linked=runInNewContext('linkedConcepts(lessonId)',ctx);
+   assert.ok(linked.length>0);
+   for(const c of linked){ctx.conceptId=c.id;assert.ok(runInNewContext('linkedLessons(conceptById(conceptId)).includes(lessonId)',ctx))}
+ }
+ for(const c of concepts){
+   assert.ok(c.objective&&c.observation&&c.keyPoints.length===2&&c.keyPoints.every(Boolean)&&c.additionalSources.length>0&&c.additionalSources.every(Boolean));
+   assert.ok(syllabus.domains[c.part-1].concepts.some(s=>s.id===c.id&&s.title===c.title));
+   ctx.conceptId=c.id;
+   const linked=runInNewContext('linkedLessons(conceptById(conceptId))',ctx);
+   assert.ok(linked.length&&linked.every(id=>id>=1&&id<=commands.length));
+   for(const id of linked){ctx.lessonId=id;assert.ok(runInNewContext('linkedConcepts(lessonId).some(c=>c.id===conceptId)',ctx))}
  }
 });
