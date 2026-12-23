@@ -66,8 +66,7 @@ function save() {
 }
 const NAV=[
   ['home','⌂','Accueil'],
-  ['catalog','▦','Bibliothèque'],
-  ['concepts','◇','Concepts'],
+  ['library','▦','Bibliothèque'],
   ['practice','✓','Entraînement'],
   ['terminal','⌘','Terminal'],
   ['labs','⚗','Laboratoires'],
@@ -82,7 +81,7 @@ function card(c,i){
     `<h3>${esc(c.name)}</h3>` +
     `<p class="muted">${esc(c.desc)}</p>` +
     `<div class="code">${esc(c.example)}</div>` +
-    `<div class="actions"><button data-learn="${i}" class="primary">Comprendre et pratiquer →</button></div></article>`;
+    `<div class="actions"><button data-learn="${i}" class="primary">Pratiquer →</button></div></article>`;
 }
 function learningPath(){
   const steps=PARTS.map((part,i)=>{
@@ -115,8 +114,8 @@ function learningPath(){
 function home(){
   return `<div class="hero"><div class="eyebrow">EXPLORE · COMPRENDS · EXPÉRIMENTE</div><h1>Linux s'apprend<br><span style="color:var(--cyan)">en le pratiquant.</span></h1>` +
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
-    `<div class="actions"><button class="primary" data-nav="catalog">Explorer les ${COMMANDS.length} fiches pratiques →</button>` +
-    `<button data-nav="concepts">${CONCEPTS.length} concepts →</button><button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
+    `<div class="actions"><button class="primary" data-nav="library">Explorer la bibliothèque · ${COMMANDS.length+CONCEPTS.length} fiches →</button>` +
+    `<button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
     `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}<div class="grid"><div class="card"><div class="big">${COMMANDS.length}</div><span class="muted">fiches pratiques</span></div>` +
     `<div class="card"><div class="big">${state.done.size}</div><span class="muted">fiches pratiques validées</span><div class="progress"><div style="width:${state.done.size/COMMANDS.length*100}%"></div></div></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><span class="muted">laboratoires résolus</span></div></div>` +
@@ -611,7 +610,7 @@ function progressView(){
     `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Fiches pratiques travaillées</p></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><p>Laboratoires terminés</p></div>` +
     `<div class="card"><div class="big">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</div><p>Points d'expérience</p></div></div></div>` +
-    `<div class="card concept-section"><h2>Concepts et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Concepts</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Concepts étudiés : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} concepts étudiés" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><div class="actions"><button data-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Concepts</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
+    `<div class="card concept-section"><h2>Concepts et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Concepts</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Concepts étudiés : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} concepts étudiés" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><div class="actions"><button data-practical-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Concepts</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
 }
 function render(){
   save();
@@ -647,7 +646,19 @@ document.addEventListener('click',e=>{
   if(!b)return;
   let d=b.dataset;
   if(handleEnrichmentClick(d))return;
-  if(d.nav){
+  if(d.collectionTab){
+    if(d.collectionTab===state.view)return;
+    state.search=''; // Une recherche est propre au type de fiche ; le domaine reste commun.
+    goto(d.collectionTab);
+    document.querySelector('[data-collection-tab="'+d.collectionTab+'"]')?.focus({preventScroll:true});
+  }
+  else if(d.nav==='library'){
+    if(isCollectionView(state.view))return;
+    if(state.view==='learn'){state.domain=COMMANDS[state.active].part;state.search='';goto('catalog')}
+    else if(state.view==='concept'){state.domain=conceptById(state.conceptId).part-1;state.search='';goto('concepts')}
+    else {state.domain=-1;state.search='';goto('concepts')}
+  }
+  else if(d.nav){
     if(isCollectionView(d.nav)){
       if(state.view==='concept')state.domain=conceptById(state.conceptId).part-1;
       else if(state.view==='learn')state.domain=COMMANDS[state.active].part;
@@ -658,7 +669,8 @@ document.addEventListener('click',e=>{
     goto(d.nav);
   }
   else if(d.conceptDomain!==undefined){state.domain=+d.conceptDomain;state.search='';goto('concepts')}
-  else if(d.domain!==undefined){state.domain=+d.domain;state.search='';goto(state.view==='concepts'||state.view==='concept'?'concepts':'catalog')}
+  else if(d.practicalDomain!==undefined){state.domain=+d.practicalDomain;state.search='';goto('catalog')}
+  else if(d.domain!==undefined){state.domain=+d.domain;state.search='';goto(state.view==='catalog'||state.view==='learn'?'catalog':'concepts')}
   else if(d.learn!==undefined){state.active=+d.learn;goto('learn')}
   else if(d.next!==undefined){state.active=+d.next;goto('learn')}
   else if(d.choice!==undefined)checkQuiz(+d.choice);

@@ -25,8 +25,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-3"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-4"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-4"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 17);
@@ -34,7 +34,7 @@ check('HTML loads the stylesheet and application exactly once', () => {
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
   assert.match(css, /@import url\('\.\/layout\.css'\)/);
-  assert.match(css, /@import url\('\.\/components\.css'\)/);
+  assert.match(css, /@import url\('\.\/components\.css(?:\?[^']+)?'\)/);
   assert.equal(css.split('@import url(').length - 1, 3, 'Linux must import only three stylesheets');
   assert.ok(!css.includes('linux-ece-2026.css'), 'Temporary Linux theme import must be removed');
   const linuxTokens = read('css/tokens.css');
@@ -247,7 +247,7 @@ check('42 concepts and 140 independent formative questions, source links and sta
  assert.equal(runInNewContext('chooseQuestions({mode:"targeted",part:1,concept:"",level:"Analyser",difficulty:"all",type:"all",count:20}).length',ctx),6);
 });
 
-check('Practical and conceptual libraries share domains, filtering and layout', () => {
+check('Unified library shares domains, filtering, title and two collection tabs', () => {
  const ctx={window:{}};
  for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
  ctx.COMMANDS=ctx.window.ECE_LINUX_DATA.commands;
@@ -268,7 +268,16 @@ check('Practical and conceptual libraries share domains, filtering and layout', 
   for(const id of ['id="search"','id="domainselect"','id="count"','id="cards"'])assert.ok(html.includes(id));
   assert.match(html,/value="4" selected/);
   assert.ok(html.includes('Tous les domaines'));
+  assert.ok(html.includes('<h1>Bibliothèque Linux</h1>'));
+  assert.ok(html.includes('121 fiches pédagogiques · 7 domaines'));
+  assert.equal((html.match(/data-collection-tab="/g)||[]).length,2);
+  assert.match(html,new RegExp('data-collection-tab="'+view+'" aria-pressed="true"'));
+  assert.match(html, /data-collection-tab="(?:catalog|concepts)" aria-pressed="false"/);
+  assert.ok(html.includes(view==='concepts'?'noyau, pagination, inode':'grep, chmod, ps'));
+  assert.ok(!html.includes('Voir les fiches'));
  }
+ assert.ok(app.includes("['library','▦','Bibliothèque']"));
+ assert.ok(!app.includes("['concepts','◇','Concepts']"));
 });
 
 check('Phase 1: complete source references, objectives and reciprocal navigation for 121 cards', () => {

@@ -106,14 +106,37 @@ try {
     assert.equal(await page.evaluate(() => state.done.has(11)), true, `${label}: navigation keeps notion progress`);
     assert.equal(await page.evaluate(() => state.labDone.has(0)), true, `${label}: navigation keeps lab progress`);
     assert.deepEqual(errors, [], `${label}: history navigation JavaScript errors`);
+    // Bibliothèque unique : l'entrée de navigation ouvre les concepts, les anciennes URLs sont conservées.
+    await page.goto(base+'linux/',{waitUntil:'load'});
+    assert.equal(await page.locator('#nav [data-nav="library"]').count(),1);
+    assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
+    await page.locator('#nav [data-nav="library"]').click();
+    assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.match(await page.locator('.library-summary').innerText(),/121 fiches pédagogiques/);
+    assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#cards > article').count(),42);
+    assert.equal(await page.locator('#nav [data-nav="library"]').getAttribute('aria-current'),'page');
+    assert.ok(await page.locator('.library-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `${label}: library tabs fit the viewport`);
+    await page.locator('[data-collection-tab="catalog"]').click();
+    assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#cards > article').count(),79);
+    await page.goBack();
+    assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
     // Cohérence des filtres, recherches et navigation des deux collections.
     await page.goto(base + 'linux/?view=catalog&domaine=5', { waitUntil: 'load' });
     assert.equal(await page.locator('#domainselect').inputValue(), '4');
     assert.equal(await page.locator('#domainselect option').first().innerText(),'Tous les domaines');
     assert.match(await page.locator('#count').innerText(), /fiches pratiques/);
+    assert.match(await page.locator('#search').getAttribute('placeholder'),/grep, chmod, ps/);
+    assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     await page.locator('#search').fill('chmod');
     assert.match(await page.locator('#cards').innerText(), /chmod/);
-    await page.locator('#app [data-nav="concepts"]').click();
+    await page.locator('[data-collection-tab="concepts"]').click();
+    assert.equal(await page.locator('#search').inputValue(),'');
+    assert.match(await page.locator('#search').getAttribute('placeholder'),/noyau, pagination, inode/);
+    assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#nav [data-nav="library"]').getAttribute('aria-current'),'page');
     assert.equal(await page.locator('#domainselect').inputValue(),'4');
     assert.equal(await page.locator('#cards > article').count(),6);
     assert.equal(new URL(page.url()).searchParams.get('domaine'),'5');
@@ -130,7 +153,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get('view'),'concepts');
     assert.equal(await page.locator('#domainselect').inputValue(),'6');
     assert.equal(await page.locator('#cards > article').count(),6);
-    await page.locator('#app [data-nav="catalog"]').click();
+    await page.locator('[data-collection-tab="catalog"]').click();
     assert.equal(await page.locator('#domainselect').inputValue(),'6');
     assert.deepEqual(errors, [], label+': cohérence des collections');
     // Phase 1 : navigation directe et réciproque, objectifs et sources du cours.
@@ -143,6 +166,16 @@ try {
     assert.match(await page.locator('#app').innerText(), /Références au cours/);
     await page.locator('[data-learn="2"]').click();
     assert.equal(await page.evaluate(()=>state.active),2);
+    assert.equal(await page.locator('#nav [data-nav="library"]').getAttribute('aria-current'),'page');
+    await page.locator('#nav [data-nav="library"]').click();
+    assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#domainselect').inputValue(),'0');
+    await page.locator('[data-collection-tab="concepts"]').click();
+    await page.locator('#cards [data-concept="C-P1-02"]').click();
+    assert.equal(await page.locator('#nav [data-nav="library"]').getAttribute('aria-current'),'page');
+    await page.locator('#app [data-nav="concepts"]').click();
+    assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#domainselect').inputValue(),'0');
     await page.locator('#nav [data-nav="home"]').click();
     await page.locator('#app [data-concept-domain="0"]').click();
     assert.equal(await page.evaluate(()=>state.view), 'concepts');
@@ -157,6 +190,10 @@ try {
     assert.match(await page.locator('#status').innerText(), /1\/42\s+concepts étudiés/);
     await page.locator('#nav [data-nav="progress"]').click();
     assert.equal(await page.locator('[aria-label="P6 concepts étudiés"]').getAttribute('aria-valuenow'),'1');
+    await page.locator('#app [data-practical-domain="5"]').click();
+    assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#domainselect').inputValue(),'5');
+    await page.goBack();
     await page.goBack();
 
     assert.equal(await page.evaluate(() => state.done.has(11)), true);
