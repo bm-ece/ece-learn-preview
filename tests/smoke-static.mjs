@@ -26,7 +26,7 @@ check('All referenced local JavaScript files exist and parse', () => {
 });
 check('HTML loads the stylesheet and application exactly once', () => {
   assert.equal(html.includes('href="../css/styles.css"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-1"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-2"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 17);
@@ -245,4 +245,28 @@ check('42 concepts and 140 independent formative questions, source links and sta
   assert.equal(runInNewContext('chooseQuestions({mode:"exam",part,concept:""}).length',ctx),20);
  }
  assert.equal(runInNewContext('chooseQuestions({mode:"targeted",part:1,concept:"",level:"Analyser",difficulty:"all",type:"all",count:20}).length',ctx),6);
+});
+
+check('Practical and conceptual libraries share domains, filtering and layout', () => {
+ const ctx={window:{}};
+ for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ ctx.COMMANDS=ctx.window.ECE_LINUX_DATA.commands;
+ ctx.PARTS=ctx.window.ECE_LINUX_DATA.parts;
+ ctx.state={domain:4,search:"mémoire"};
+ ctx.esc=x=>String(x);
+ for(let d=0;d<7;d++){
+  ctx.d=d;
+  assert.equal(runInNewContext('filterCollection("concepts",d,"").length',ctx),6);
+  assert.ok(runInNewContext('filterCollection("catalog",d,"").length',ctx)>0);
+ }
+ assert.equal(runInNewContext('filterCollection("concepts",-1,"MEMOIRE").length',ctx),runInNewContext('filterCollection("concepts",-1,"mémoire").length',ctx));
+ assert.equal(runInNewContext('filterCollection("concepts",-1,"mmu").length',ctx),1);
+ assert.equal(runInNewContext('domainChoices()[0][1]',ctx),'Tous les domaines');
+ for(const view of ["catalog","concepts"]){
+  ctx.view=view;
+  const html=runInNewContext('collectionView(view)',ctx);
+  for(const id of ['id="search"','id="domainselect"','id="count"','id="cards"'])assert.ok(html.includes(id));
+  assert.match(html,/value="4" selected/);
+  assert.ok(html.includes('Tous les domaines'));
+ }
 });

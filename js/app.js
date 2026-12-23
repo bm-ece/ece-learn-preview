@@ -7,7 +7,6 @@ const persisted=window.ECE_STORAGE.load();
 const state={
   view:'home',
   conceptId:CONCEPTS[0].id,
-  conceptDomain:0,
   conceptDone:new Set(Array.isArray(persisted.conceptDone)?persisted.conceptDone.filter(id=>conceptById(id)):[]),
   practiceHistory:Array.isArray(persisted.practiceHistory)?persisted.practiceHistory.filter(x=>x&&Number.isFinite(x.points)&&Number.isFinite(x.total)&&x.total>0).slice(-100):[],
   active:0,
@@ -123,21 +122,15 @@ function home(){
     `<div class="card"><div class="iconbox">🛡️</div><h3>Je sécurise un dossier</h3><p class="muted">Comprendre rwx, chmod et les groupes.</p>` +
     `<button data-lab="4">Laboratoire permissions →</button></div></div>`;
 }
-function catalog(){
-  return `<div class="hero"><div class="eyebrow">BIBLIOTHÈQUE INTERACTIVE</div><h1>Comprendre chaque commande.</h1>` +
-    `<p class="muted">Les fiches commencent par le rôle de la commande, puis présentent un exemple, un piège et un exercice. Recherche une notion et choisis ton domaine.</p>` +
-    `<div class="grid"><input id="search" placeholder="Rechercher : grep, permissions, mémoire, fork..." value="${esc(state.search)}" aria-label="Rechercher une commande"><select id="domainselect" aria-label="Filtrer par domaine"><option value="-1">Tous les domaines</option>${PARTS.map((p,i)=>`<option value="${i}" ${state.domain===i?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('')}</select></div></div>` +
-    `<div class="actions"><button data-nav="concepts">Voir les fiches conceptuelles →</button></div><p id="count" class="muted small"></p>` +
-    `<div class="grid" id="cards"></div>`;
-}
+function catalog(){return collectionView('catalog')}
 function filterCards(){
-  let q=state.search.toLocaleLowerCase();
-  let list=COMMANDS.map((c,i)=>({...c,i}))
-    .filter(c=>(state.domain===-1||c.part===state.domain)&&(`${c.name} ${c.desc} ${c.tip} ${c.example}`).toLocaleLowerCase().includes(q));
-  $('count').textContent=`${list.length} notions affichées sur ${COMMANDS.length}`;
-  $('cards').innerHTML=list.length
-    ?list.map(c=>card(c,c.i)).join('')
-    :'<div class="card">Aucune notion trouvée. Essaie un autre terme.</div>';
+  const concept=state.view==='concepts';
+  const list=filterCollection(state.view,state.domain,state.search);
+  const total=concept?CONCEPTS.length:COMMANDS.length;
+  const name=concept?'fiche conceptuelle':'fiche pratique';
+  const plural=list.length===1?'':'s';
+  $('count').textContent=`${list.length} ${name.split(' ').map(w=>w+plural).join(' ')} affichée${plural} sur ${total}`;
+  $('cards').innerHTML=list.length?list.map(c=>concept?conceptCard(c):card(c,c.i)).join(''):'<div class="card">Aucune fiche trouvée. Essaie un autre terme ou domaine.</div>';
 }
 const concepts=[
   ['Architecture & POSIX','Une application utilise des fonctions de bibliothèque et des appels système pour accéder aux ressources. Le noyau arbitre les accès au matériel. POSIX spécifie des interfaces communes à de nombreux systèmes Unix.'],
@@ -631,7 +624,7 @@ function render(){
     :state.view==='lab'?labView()
     :state.view==='bash'?bashView()
     :state.view==='sim'?simView():progressView();
-  if(state.view==='catalog')filterCards();
+  if(isCollectionView(state.view))filterCards();
   if(state.view==='terminal'){
     let o=$('termout');
     o.scrollTop=o.scrollHeight;
@@ -650,10 +643,16 @@ document.addEventListener('click',e=>{
   let d=b.dataset;
   if(handleEnrichmentClick(d))return;
   if(d.nav){
-    if(d.nav==='catalog'){state.domain=-1;state.search=''}
+    if(isCollectionView(d.nav)){
+      if(state.view==='concept')state.domain=conceptById(state.conceptId).part-1;
+      else if(state.view==='learn')state.domain=COMMANDS[state.active].part;
+      else if(!isCollectionView(state.view))state.domain=-1;
+      state.search='';
+    }
+    if(d.nav==='practice'&&!practiceState.session&&isCollectionView(state.view)&&state.domain>=0){practiceState.part=state.domain+1;practiceState.concept=''}
     goto(d.nav);
   }
-  else if(d.domain!==undefined){state.domain=+d.domain;state.search='';goto('catalog')}
+  else if(d.domain!==undefined){state.domain=+d.domain;state.search='';goto(state.view==='concepts'||state.view==='concept'?'concepts':'catalog')}
   else if(d.learn!==undefined){state.active=+d.learn;goto('learn')}
   else if(d.next!==undefined){state.active=+d.next;goto('learn')}
   else if(d.choice!==undefined)checkQuiz(+d.choice);

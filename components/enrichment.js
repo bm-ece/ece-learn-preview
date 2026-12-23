@@ -22,12 +22,38 @@ function chooseQuestions(options=practiceState,random=Math.random){
  pool=pool.filter(q=>(options.level==='all'||q.level===options.level)&&(options.difficulty==='all'||q.difficulty===options.difficulty)&&(options.type==='all'||q.type===options.type));
  return shuffle(pool,random).slice(0,options.count);
 }
-function conceptCatalog(){
- const perPart=state.conceptDomain||0;
- const items=CONCEPTS.filter(c=>!perPart||c.part===perPart);
- return `<div class="hero"><h1>Concepts Linux</h1><p class="muted">Comprendre les mécanismes étudiés dans les sept chapitres, avant de les mettre en pratique.</p><div class="actions"><button data-nav="catalog">Fiches de commandes</button><button data-nav="practice">S’entraîner →</button></div></div>
- <div class="card"><label for="concept-domain">Chapitre</label><select id="concept-domain"><option value="0">Tous les chapitres</option>${PARTS.map((p,i)=>`<option value="${i+1}" ${perPart===i+1?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('')}</select><p class="muted small">${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${items.length} fiches affichées</p></div>
- <div class="grid concept-grid">${items.map(c=>`<article class="card"><div class="tag">P${c.part} · ${state.conceptDone.has(c.id)?'✓ ÉTUDIÉ':'CONCEPT'}</div><h3>${esc(c.title)}</h3><p class="muted">${esc(c.explanation)}</p><button class="primary" data-concept="${c.id}">Étudier →</button></article>`).join('')}</div>`;
+// Le même composant de liste et le même référentiel de domaines pour les deux parcours.
+function domainChoices(allValue=-1, firstValue=0, includeAll=true){
+ return [...(includeAll?[[allValue,'Tous les domaines']]:[]),...PARTS.map((p,i)=>[i+firstValue,'P'+(i+1)+' · '+p.title])];
+}
+function collectionView(kind){
+ const concept=kind==='concepts';
+ const name=concept?'fiches conceptuelles':'fiches pratiques';
+ const title=concept?'Comprendre les concepts.':'Comprendre chaque commande.';
+ const description=concept?'Étudie les mécanismes de Linux avec des explications, des exemples et des points de vigilance.':'Découvre le rôle des commandes Linux avec des exemples, des points de vigilance et des exercices.';
+ return `<div class="hero collection-hero"><div class="eyebrow">${name.toUpperCase()}</div><h1>${title}</h1>
+ <p class="muted">${description}</p>
+ <div class="grid collection-filters"><input type="search" id="search" placeholder="Rechercher : grep, permissions, mémoire, fork…" value="${esc(state.search)}" aria-label="Rechercher dans les ${name}"><select id="domainselect" aria-label="Filtrer par domaine">${domainChoices().map(([value,label])=>`<option value="${value}" ${state.domain===value?'selected':''}>${esc(label)}</option>`).join('')}</select></div></div>
+ <div class="collection-toolbar"><div class="actions"><button data-nav="${concept?'catalog':'concepts'}">${concept?'Voir les fiches pratiques':'Voir les fiches conceptuelles'} →</button><button data-nav="practice">S’entraîner →</button></div><p id="count" class="muted small" role="status" aria-live="polite"></p></div>
+ <div class="grid collection-grid" id="cards"></div>`;
+}
+function conceptCatalog(){return collectionView('concepts')}
+function conceptCard(c){
+ return `<article class="card"><span class="tag">P${c.part} · ${state.conceptDone.has(c.id)?'✓ ÉTUDIÉ':'À DÉCOUVRIR'}</span><h3>${esc(c.title)}</h3><p class="muted">${esc(c.explanation)}</p><div class="actions"><button class="primary" data-concept="${c.id}">Comprendre et étudier →</button></div></article>`;
+}
+function collectionSearchText(value){return String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase().trim()}
+function filterCollection(kind,domain,search){
+ const concept=kind==='concepts',query=collectionSearchText(search);
+ const list=concept?CONCEPTS:COMMANDS.map((c,i)=>({...c,i}));
+ return list.filter(c=>{
+   const part=concept?c.part-1:c.part;
+   const content=concept?[c.title,c.explanation,c.example,c.caution,c.source]:[c.name,c.desc,c.tip,c.example];
+   const haystack=collectionSearchText(content.join(' '));
+   const found=query.length>0&&query.length<=3&&/^[a-z0-9]+$/.test(query)
+     ?haystack.split(/[^a-z0-9]+/).some(word=>word.startsWith(query))
+     :haystack.includes(query);
+   return (domain===-1||part===domain)&&found;
+ });
 }
 function conceptView(){
  const c=conceptById(state.conceptId);if(!c)return conceptCatalog();
@@ -56,11 +82,11 @@ function practiceSetup(){
  const topic=conceptById(p.concept);
  const select=(id,label,values,selected)=>`<label for="${id}">${label}</label><select id="${id}">${values.map(([value,name])=>`<option value="${esc(value)}" ${String(value)===String(selected)?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
  const available=chooseQuestions({...p,count:999},()=>0.5).length;
- return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div><div class="grid practice-modes">${[['guided','Apprentissage guidé','Correction après chaque réponse.'],['targeted','Entraînement ciblé','Choisis les compétences à travailler.'],['exam','Examen blanc','20 questions par chapitre, bilan à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
+ return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div><div class="grid practice-modes">${[['guided','Apprentissage guidé','Correction après chaque réponse.'],['targeted','Entraînement ciblé','Choisis les compétences à travailler.'],['exam','Examen blanc','20 questions par domaine, bilan à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
  <div class="card practice-section"><h2>Configurer la session</h2>${topic?`<p>Concept : <strong>${esc(topic.title)}</strong> <button data-clear-topic="1">Retirer le filtre</button></p>`:''}
- <div class="practice-fields">${select('practice-part','Chapitre',[(exam?null:[0,'Tous les chapitres']),...PARTS.map((x,i)=>[i+1,'P'+(i+1)+' · '+x.title])].filter(Boolean),p.part)}
+ <div class="practice-fields">${select('practice-part','Domaine',domainChoices(0,1,!exam),p.part)}
  ${exam?select('practice-duration','Chronomètre',[[0,'Sans limite'],[15,'15 minutes'],[20,'20 minutes'],[30,'30 minutes']],p.duration||0):select('practice-level','Niveau cognitif',[['all','Tous'],...['Comprendre','Appliquer','Analyser'].map(x=>[x,x])],p.level)+select('practice-difficulty','Difficulté',[['all','Toutes'],['Standard','Standard'],['Approfondi','Approfondi']],p.difficulty)+select('practice-type','Type',[['all','Tous'],...Object.entries(typeLabels)],p.type)+select('practice-count','Nombre de questions',[[5,'5'],[10,'10'],[20,'20'],[70,'Toutes (jusqu’à 70)']],p.count)}</div>
- <p class="muted">${available} questions disponibles${exam?' · 11 QCU, 5 QCM, 2 V/F, 2 RC · note sur 20':''}. ${exam?'Le lot initial n’offre pas encore de tirages alternatifs par chapitre.':''}</p>
+ <p class="muted">${available} questions disponibles${exam?' · 11 QCU, 5 QCM, 2 V/F, 2 RC · note sur 20':''}. ${exam?'Le lot initial n’offre pas encore de tirages alternatifs par domaine.':''}</p>
  <button class="primary" data-practice-start="1" ${available?'':'disabled'}>Commencer →</button>
  <p class="small muted">Barème : 1 point par question ; QCM +0,5 par choix correct, −0,5 par choix incorrect, minimum zéro. Réponses courtes sensibles à la casse. Les scores sont formatifs et enregistrés sur cet appareil.</p></div>`;
 }
@@ -112,7 +138,6 @@ function handleEnrichmentClick(d){
 }
 function handleEnrichmentChange(e){
  const id=e.target.id,v=e.target.value;
- if(id==='concept-domain'){state.conceptDomain=Number(v);render();return}
  const match=/^practice-(part|level|difficulty|type|count|duration)$/.exec(id);
  if(match){const k=match[1];practiceState[k]=['part','count','duration'].includes(k)?Number(v):v;if(k==='part')practiceState.concept='';render()}
 }

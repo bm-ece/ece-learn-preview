@@ -106,6 +106,33 @@ try {
     assert.equal(await page.evaluate(() => state.done.has(11)), true, `${label}: navigation keeps notion progress`);
     assert.equal(await page.evaluate(() => state.labDone.has(0)), true, `${label}: navigation keeps lab progress`);
     assert.deepEqual(errors, [], `${label}: history navigation JavaScript errors`);
+    // Cohérence des filtres, recherches et navigation des deux collections.
+    await page.goto(base + 'linux/?view=catalog&domaine=5', { waitUntil: 'load' });
+    assert.equal(await page.locator('#domainselect').inputValue(), '4');
+    assert.equal(await page.locator('#domainselect option').first().innerText(),'Tous les domaines');
+    assert.match(await page.locator('#count').innerText(), /fiches pratiques/);
+    await page.locator('#search').fill('chmod');
+    assert.match(await page.locator('#cards').innerText(), /chmod/);
+    await page.locator('#app [data-nav="concepts"]').click();
+    assert.equal(await page.locator('#domainselect').inputValue(),'4');
+    assert.equal(await page.locator('#cards > article').count(),6);
+    assert.equal(new URL(page.url()).searchParams.get('domaine'),'5');
+    assert.equal(await page.locator('#domains [aria-current="true"]').getAttribute('data-domain'),'4');
+    await page.locator('#domainselect').selectOption('5');
+    await page.reload();
+    assert.equal(await page.locator('#domainselect').inputValue(),'5');
+    await page.locator('#search').fill('MEMOIRE');
+    assert.ok(await page.locator('#cards > article').count()>0);
+    await page.locator('#search').fill('inexistant-zzzz');
+    assert.match(await page.locator('#cards').innerText(),/Aucune fiche/);
+    if(label==='desktop')await page.locator('#domains [data-domain="6"]').click();
+    else{await page.locator('#search').fill('');await page.locator('#domainselect').selectOption('6');}
+    assert.equal(new URL(page.url()).searchParams.get('view'),'concepts');
+    assert.equal(await page.locator('#domainselect').inputValue(),'6');
+    assert.equal(await page.locator('#cards > article').count(),6);
+    await page.locator('#app [data-nav="catalog"]').click();
+    assert.equal(await page.locator('#domainselect').inputValue(),'6');
+    assert.deepEqual(errors, [], label+': cohérence des collections');
     // Enrichissement : concepts, persistance, quiz guidé et examen blanc.
     await page.goto(base + 'linux/?view=concept&concept=C-P6-02', { waitUntil: 'load' });
     assert.match(await page.locator('#app h1').innerText(), /Pagination et MMU/);
