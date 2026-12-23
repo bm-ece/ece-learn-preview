@@ -25,8 +25,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-4"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-4"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-5"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-5"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 17);
@@ -274,10 +274,22 @@ check('Unified library shares domains, filtering, title and two collection tabs'
   assert.match(html,new RegExp('data-collection-tab="'+view+'" aria-pressed="true"'));
   assert.match(html, /data-collection-tab="(?:catalog|concepts)" aria-pressed="false"/);
   assert.ok(html.includes(view==='concepts'?'noyau, pagination, inode':'grep, chmod, ps'));
+  assert.ok(html.includes(view==='concepts'?'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.':'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.'));
   assert.ok(!html.includes('Voir les fiches'));
  }
  assert.ok(app.includes("['library','▦','Bibliothèque']"));
  assert.ok(!app.includes("['concepts','◇','Concepts']"));
+});
+
+check('Four dashboard cards distinguish completed learning from available training questions', () => {
+ const ctx={window:{},COMMANDS:Array(79),CONCEPTS:Array(42),LABS:Array(7),PRACTICE:Array(140),state:{conceptDone:new Set(['C-P1-01']),done:new Set([0,2]),labDone:new Set([0]),practiceHistory:[{},{}]}};
+ runInNewContext(progress,ctx);
+ runInNewContext(app.slice(app.indexOf('function homeDashboard(){'),app.indexOf('function home(){')),ctx);
+ const html=runInNewContext('homeDashboard()',ctx);
+ assert.deepEqual([...html.matchAll(/data-dashboard="([^"]+)"/g)].map(m=>m[1]),['concepts','catalog','labs','practice']);
+ assert.deepEqual([...html.matchAll(/dashboard-value">([^<]+)</g)].map(m=>m[1]),['1/42','2/79','1/7','140']);
+ assert.equal((html.match(/role="progressbar"/g)||[]).length,3);
+ assert.ok(html.includes('2 sessions terminées'));
 });
 
 check('Phase 1: complete source references, objectives and reciprocal navigation for 121 cards', () => {

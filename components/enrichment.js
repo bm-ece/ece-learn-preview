@@ -34,7 +34,7 @@ function domainChoices(allValue=-1, firstValue=0, includeAll=true){
 function collectionView(kind){
  const concept=kind==='concepts';
  const name=concept?'fiches conceptuelles':'fiches pratiques';
- const description=concept?'Comprendre les mécanismes de Linux : architecture, mémoire, processus et autres notions du cours.':'Appliquer les concepts : commandes, outils, exemples guidés et exercices.';
+ const description=concept?'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.':'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.';
  const placeholder=concept?'Rechercher : noyau, pagination, inode…':'Rechercher : grep, chmod, ps…';
  const tabs=[['concepts','Concepts',CONCEPTS.length],['catalog','Fiches pratiques',COMMANDS.length]];
  return `<div class="hero collection-hero"><h1>Bibliothèque Linux</h1><p class="muted library-summary">${COMMANDS.length+CONCEPTS.length} fiches pédagogiques · ${PARTS.length} domaines</p>

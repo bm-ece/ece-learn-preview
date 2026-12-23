@@ -1158,3 +1158,16 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .collection-toolbar #count{margin:0}
 .collection-grid>.card>.actions{margin-top:auto}
 @media(max-width:600px){.collection-hero .collection-filters{grid-template-columns:minmax(0,1fr)}.collection-toolbar{align-items:flex-start}}
+
+
+/* Accueil ECE Learn : quatre indicateurs de même hiérarchie. */
+.home-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.dashboard-card{display:grid;grid-template-rows:auto 1fr 24px auto;gap:12px;min-width:0}
+.dashboard-card .dashboard-value{font-variant-numeric:tabular-nums;line-height:1.2}
+.dashboard-card h3{margin:0;line-height:1.4}
+.dashboard-detail{display:flex;align-items:center;min-width:0}
+.dashboard-detail .progress{width:100%;margin:0}
+.dashboard-detail p{margin:0}
+.dashboard-card button{justify-self:start;max-width:100%;white-space:normal}
+@media(max-width:1199px){.home-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.home-dashboard{grid-template-columns:minmax(0,1fr)}}

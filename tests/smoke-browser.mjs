@@ -66,6 +66,26 @@ try {
     assert.ok((await page.locator('#nav').innerText()).trim().length > 0, `${label}: navigation empty`);
     assert.ok((await page.locator('#domains').innerText()).trim().length > 0, `${label}: domains empty`);
     assert.ok((await page.locator('#app').innerText()).trim().length > 100, `${label}: content empty`);
+    // Tableau de bord : quatre cartes, compteurs homogènes et destinations distinctes.
+    const dashboard = page.locator('.home-dashboard');
+    assert.equal(await dashboard.locator('.dashboard-card').count(),4);
+    assert.deepEqual(await dashboard.locator('.dashboard-value').allTextContents(),['0/42','0/79','0/7','140']);
+    assert.deepEqual(await dashboard.locator('h3').allTextContents(),['Concepts étudiés','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
+    assert.equal(await dashboard.locator('[role="progressbar"]').count(),3);
+    assert.match(await dashboard.locator('[data-dashboard="practice"]').innerText(),/0 session terminée/);
+    const positions=await dashboard.locator('.dashboard-card').evaluateAll(cards=>cards.map(c=>({top:c.offsetTop,height:c.offsetHeight})));
+    if(label==='desktop'){
+      assert.equal(new Set(positions.map(c=>c.top)).size,1,`${label}: four cards in one row`);
+      assert.equal(new Set(positions.map(c=>c.height)).size,1,`${label}: equal card heights`);
+    }else assert.equal(new Set(positions.map(c=>c.top)).size,4,`${label}: four stacked cards`);
+    assert.ok(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),`${label}: dashboard fits viewport`);
+    assert.match((await page.locator('#status').innerText()).replace(/\s+/g,' '),/0\/42 concepts étudiés.*0\/79 fiches pratiques validées.*0\/7 laboratoires réussis.*0 XP/);
+    for(const id of ['concepts','catalog','labs','practice']){
+      await dashboard.locator('[data-dashboard="'+id+'"] button').click();
+      assert.equal(await page.evaluate(()=>state.view),id,`${label}: dashboard ${id} destination`);
+      await page.goBack();
+      assert.equal(await page.evaluate(()=>state.view),'home');
+    }
     assert.deepEqual(errors, [], `${label}: JavaScript errors`);
     assert.deepEqual(failedAssets, [], `${label}: missing files`);
     const key = await page.evaluate(() => {
@@ -108,10 +128,12 @@ try {
     assert.deepEqual(errors, [], `${label}: history navigation JavaScript errors`);
     // Bibliothèque unique : l'entrée de navigation ouvre les concepts, les anciennes URLs sont conservées.
     await page.goto(base+'linux/',{waitUntil:'load'});
+    assert.deepEqual(await page.locator('.home-dashboard .dashboard-value').allTextContents(),['0/42','1/79','1/7','140']);
     assert.equal(await page.locator('#nav [data-nav="library"]').count(),1);
     assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
     await page.locator('#nav [data-nav="library"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.equal(await page.locator('.library-description').innerText(),'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.');
     assert.match(await page.locator('.library-summary').innerText(),/121 fiches pédagogiques/);
     assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),42);
@@ -119,6 +141,7 @@ try {
     assert.ok(await page.locator('.library-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `${label}: library tabs fit the viewport`);
     await page.locator('[data-collection-tab="catalog"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.equal(await page.locator('.library-description').innerText(),'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.');
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),79);
     await page.goBack();

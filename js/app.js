@@ -55,14 +55,14 @@ function save() {
     attempts: state.attempts,
     fs: state.fs
   });
-  const n = window.ECE_PROGRESS.summary(state, COMMANDS.length).notions;
-  document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${n}/${COMMANDS.length}</span> fiches pratiques</span>` +
+  const summary=window.ECE_PROGRESS.summary(state, COMMANDS.length);
+  document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${state.conceptDone.size}/${CONCEPTS.length}</span> concepts étudiés</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
-    `<span class="status-item"><span class="status-value">${state.conceptDone.size}/${CONCEPTS.length}</span> concepts étudiés</span>` +
+    `<span class="status-item"><span class="status-value">${summary.notions}/${COMMANDS.length}</span> fiches pratiques validées</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
-    `<span class="status-item"><span class="status-value">${state.labDone.size}/7</span> labs réussis</span>` +
+    `<span class="status-item"><span class="status-value">${summary.labs}/${LABS.length}</span> laboratoires réussis</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
-    `<span class="status-item status-xp"><span class="status-value">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</span> XP</span>`;
+    `<span class="status-item status-xp"><span class="status-value">${summary.xp}</span> XP</span>`;
 }
 const NAV=[
   ['home','⌂','Accueil'],
@@ -111,15 +111,27 @@ function learningPath(){
     `<p class="muted">Avance de module en module. Chaque étape comprend des concepts à étudier, des fiches pratiques à valider et un laboratoire à réussir.</p>` +
     `<div class="path-track">${steps}</div></section>`;
 }
+// Le tableau de bord distingue progression mesurée et ressources d'entraînement disponibles.
+function homeDashboard(){
+  const summary=window.ECE_PROGRESS.summary(state,COMMANDS.length);
+  const items=[
+    {id:'concepts',label:'Concepts étudiés',done:state.conceptDone.size,total:CONCEPTS.length,action:'Comprendre'},
+    {id:'catalog',label:'Fiches pratiques validées',done:summary.notions,total:COMMANDS.length,action:'Pratiquer'},
+    {id:'labs',label:'Laboratoires réussis',done:summary.labs,total:LABS.length,action:'Expérimenter'},
+    {id:'practice',label:'Questions disponibles',total:PRACTICE.length,action:'S’entraîner'}
+  ];
+  const sessions=state.practiceHistory.length;
+  return `<section class="home-dashboard" aria-label="Tableau de bord Linux">${items.map(item=>{
+    const tracked=item.done!==undefined;
+    return `<article class="card dashboard-card" data-dashboard="${item.id}"><div class="big dashboard-value">${tracked?item.done+'/':''}${item.total}</div><h3>${item.label}</h3><div class="dashboard-detail">${tracked?`<div class="progress" role="progressbar" aria-label="${item.label}" aria-valuemin="0" aria-valuemax="${item.total}" aria-valuenow="${item.done}"><div style="width:${item.total?Math.min(100,item.done/item.total*100):0}%"></div></div>`:`<p class="muted small">${sessions} session${sessions>1?'s':''} terminée${sessions>1?'s':''}</p>`}</div><button data-nav="${item.id}">${item.action} →</button></article>`;
+  }).join('')}</section>`;
+}
 function home(){
   return `<div class="hero"><div class="eyebrow">EXPLORE · COMPRENDS · EXPÉRIMENTE</div><h1>Linux s'apprend<br><span style="color:var(--cyan)">en le pratiquant.</span></h1>` +
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
     `<div class="actions"><button class="primary" data-nav="library">Explorer la bibliothèque · ${COMMANDS.length+CONCEPTS.length} fiches →</button>` +
     `<button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
-    `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}<div class="grid"><div class="card"><div class="big">${COMMANDS.length}</div><span class="muted">fiches pratiques</span></div>` +
-    `<div class="card"><div class="big">${state.done.size}</div><span class="muted">fiches pratiques validées</span><div class="progress"><div style="width:${state.done.size/COMMANDS.length*100}%"></div></div></div>` +
-    `<div class="card"><div class="big">${state.labDone.size}/7</div><span class="muted">laboratoires résolus</span></div></div>` +
-    `<section class="grid concept-grid" aria-label="Nouveaux parcours"><article class="card"><div class="big">${state.conceptDone.size}/${CONCEPTS.length}</div><h3>Concepts étudiés</h3><button data-nav="concepts">Étudier les concepts →</button></article><article class="card"><div class="big">${PRACTICE.length}</div><h3>Questions d’entraînement</h3><p class="muted">Réviser avec des questions originales et un examen blanc par chapitre.</p><button data-nav="practice">S’entraîner →</button></article></section><h2>Choisir un premier défi</h2>` +
+    `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}${homeDashboard()}<h2>Choisir un premier défi</h2>` +
     `<div class="grid"><div class="card"><div class="iconbox">📂</div><h3>Je découvre les fichiers</h3><p class="muted">Chemins, répertoires, fichiers et métadonnées.</p>` +
     `<button data-learn="1">Commencer avec ls →</button></div>` +
     `<div class="card"><div class="iconbox">🔎</div><h3>J'enquête sur des erreurs</h3><p class="muted">grep, wc, pipes et journaux.</p>` +
