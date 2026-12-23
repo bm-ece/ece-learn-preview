@@ -25,16 +25,22 @@ function routeFromURL(){
  if(view==='sim'&&p.has('simulateur'))route.sim=p.get('simulateur');
  return route;
 }
+// Le panneau principal défile indépendamment sur ordinateur ; sur mobile, c'est la fenêtre.
+function scrollRouteTop(){
+ const pane=document.querySelector('.main');
+ if(pane) pane.scrollTo({top:0,behavior:'instant'});
+ window.scrollTo({top:0,behavior:'instant'});
+}
 function applyRoute(route){
  state.view=route.view;state.active=route.active;state.domain=route.domain;state.lab=route.lab;state.sim=route.sim;state.conceptId=route.conceptId;
  if(isCollectionView(route.view))state.search='';
- render();window.scrollTo({top:0,behavior:'instant'});
+ render();scrollRouteTop();
 }
 function goto(v){
  state.view=v;
  const route=routeSnapshot(),url=routeURL(route);
  if(url!==window.location.pathname+window.location.search+window.location.hash)window.history.pushState(route,'',url);
- render();window.scrollTo({top:0,behavior:'smooth'});
+ render();scrollRouteTop();
 }
 window.addEventListener('popstate',event=>{
   const route=routeFromURL()||event.state;

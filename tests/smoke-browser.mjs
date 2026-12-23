@@ -83,6 +83,7 @@ try {
     for(const id of ['concepts','catalog','labs','practice']){
       await dashboard.locator('[data-dashboard="'+id+'"] button').click();
       assert.equal(await page.evaluate(()=>state.view),id,`${label}: dashboard ${id} destination`);
+      await page.waitForFunction(()=>window.scrollY===0&&document.querySelector('.main').scrollTop===0);
       await page.goBack();
       assert.equal(await page.evaluate(()=>state.view),'home');
     }
