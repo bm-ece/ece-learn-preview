@@ -36,7 +36,7 @@ function collectionView(kind){
  const name=concept?'fiches conceptuelles':'fiches pratiques';
  const description=concept?'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.':'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.';
  const placeholder=concept?'Rechercher : noyau, pagination, inode…':'Rechercher : grep, chmod, ps…';
- const tabs=[['concepts','Concepts',CONCEPTS.length],['catalog','Fiches pratiques',COMMANDS.length]];
+ const tabs=[['concepts','Fiches conceptuelles',CONCEPTS.length],['catalog','Fiches pratiques',COMMANDS.length]];
  return `<div class="hero collection-hero"><h1>Bibliothèque Linux</h1><p class="muted library-summary">${COMMANDS.length+CONCEPTS.length} fiches pédagogiques · ${PARTS.length} domaines</p>
  <div class="library-tabs" role="group" aria-label="Type de fiche">${tabs.map(([id,label,total])=>`<button data-nav="${id}" data-collection-tab="${id}" aria-pressed="${kind===id}" aria-controls="cards" class="${kind===id?'selected':''}"><span>${label}</span> <span class="library-tab-count">${total}</span></button>`).join('')}</div>
  <p class="muted library-description">${description}</p>
@@ -46,7 +46,7 @@ function collectionView(kind){
 }
 function conceptCatalog(){return collectionView('concepts')}
 function conceptCard(c){
- return `<article class="card"><span class="tag">P${c.part} · ${state.conceptDone.has(c.id)?'✓ ÉTUDIÉ':'À DÉCOUVRIR'}</span><h3>${esc(c.title)}</h3><p class="muted">${esc(c.explanation)}</p><div class="actions"><button class="primary" data-concept="${c.id}">Étudier le concept →</button></div></article>`;
+ return `<article class="card"><span class="tag">P${c.part} · ${state.conceptDone.has(c.id)?'✓ ÉTUDIÉE':'À DÉCOUVRIR'}</span><h3>${esc(c.title)}</h3><p class="muted">${esc(c.explanation)}</p><div class="actions"><button class="primary" data-concept="${c.id}">Étudier la fiche →</button></div></article>`;
 }
 function collectionSearchText(value){return String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase().trim()}
 function filterCollection(kind,domain,search){
@@ -65,9 +65,9 @@ function filterCollection(kind,domain,search){
 function conceptView(){
  const c=conceptById(state.conceptId);if(!c)return conceptCatalog();
  const idx=CONCEPTS.indexOf(c);
- return `<div class="hero"><div class="eyebrow">P${c.part} · ${esc(PARTS[c.part-1].title)}</div><h1>${esc(c.title)}</h1><div class="actions"><button data-nav="concepts">← Bibliothèque · Concepts</button>${idx? `<button data-concept="${CONCEPTS[idx-1].id}">Précédent</button>`:''}${idx<CONCEPTS.length-1?`<button data-concept="${CONCEPTS[idx+1].id}">Suivant →</button>`:''}</div></div>
+ return `<div class="hero"><div class="eyebrow">P${c.part} · ${esc(PARTS[c.part-1].title)}</div><h1>${esc(c.title)}</h1><div class="actions"><button data-nav="concepts">← Bibliothèque · Fiches conceptuelles</button>${idx? `<button data-concept="${CONCEPTS[idx-1].id}">Précédent</button>`:''}${idx<CONCEPTS.length-1?`<button data-concept="${CONCEPTS[idx+1].id}">Suivant →</button>`:''}</div></div>
  <div class="split"><section><div class="card"><h2>Comprendre</h2><p class="hint"><strong>Objectif d’apprentissage :</strong> ${esc(c.objective)}</p><p>${esc(c.explanation)}</p><h3>Points clés</h3><ul>${c.keyPoints.map(point=>`<li>${esc(point)}</li>`).join('')}</ul></div><div class="card concept-section"><h2>Observer</h2><div class="concept-example">${esc(c.example)}</div><p><strong>Ce qu’il faut observer :</strong> ${esc(c.observation)}</p><p class="muted small">Exemple à interpréter ; certaines commandes nécessitent une vraie machine Linux.</p></div><div class="card concept-section"><h2>Point de vigilance</h2><div class="hint">${esc(c.caution)}</div></div></section>
- <section><div class="card"><h2>Mettre en pratique</h2>${[true,false].map(same=>{const ids=linkedLessons(c).filter(id=>(COMMANDS[id-1].part===c.part-1)===same);return ids.length?`<h3>${same?'Fiches pratiques du domaine':'Liens avec d’autres domaines'}</h3><div class="actions">${ids.map(id=>`<button data-learn="${id-1}">${same?'':'P'+(COMMANDS[id-1].part+1)+' · '}${esc(COMMANDS[id-1].name)}</button>`).join('')}</div>`:''}).join('')}<h3>Références au cours</h3><ul class="muted small course-references">${[...new Set([c.source,...c.additionalSources])].map(source=>`<li>P${c.part} · ${esc(source)}</li>`).join('')}</ul><div class="actions"><button data-concept-done="${c.id}" ${state.conceptDone.has(c.id)?'disabled':''}>${state.conceptDone.has(c.id)?'✓ Concept étudié':'Marquer comme étudié'}</button><button class="primary" data-practice-concept="${c.id}">Vérifier ma compréhension →</button></div></div></section></div>`;
+ <section><div class="card"><h2>Mettre en pratique</h2>${[true,false].map(same=>{const ids=linkedLessons(c).filter(id=>(COMMANDS[id-1].part===c.part-1)===same);return ids.length?`<h3>${same?'Fiches pratiques du domaine':'Liens avec d’autres domaines'}</h3><div class="actions">${ids.map(id=>`<button data-learn="${id-1}">${same?'':'P'+(COMMANDS[id-1].part+1)+' · '}${esc(COMMANDS[id-1].name)}</button>`).join('')}</div>`:''}).join('')}<h3>Références au cours</h3><ul class="muted small course-references">${[...new Set([c.source,...c.additionalSources])].map(source=>`<li>P${c.part} · ${esc(source)}</li>`).join('')}</ul><div class="actions"><button data-concept-done="${c.id}" ${state.conceptDone.has(c.id)?'disabled':''}>${state.conceptDone.has(c.id)?'✓ Fiche étudiée':'Marquer comme étudiée'}</button><button class="primary" data-practice-concept="${c.id}">Vérifier ma compréhension →</button></div></div></section></div>`;
 }
 const pill=(v)=>`<span class="tag">${esc(v)}</span>`;
 function practiceView(){

@@ -26,7 +26,7 @@ check('All referenced local JavaScript files exist and parse', () => {
 });
 check('HTML loads the stylesheet and application exactly once', () => {
   assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-5"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-5"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-7"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 17);
@@ -270,6 +270,8 @@ check('Unified library shares domains, filtering, title and two collection tabs'
   assert.ok(html.includes('Tous les domaines'));
   assert.ok(html.includes('<h1>Bibliothèque Linux</h1>'));
   assert.ok(html.includes('121 fiches pédagogiques · 7 domaines'));
+  assert.match(html, /<span>Fiches conceptuelles<\/span> <span class="library-tab-count">42<\/span>/);
+  assert.match(html, /<span>Fiches pratiques<\/span> <span class="library-tab-count">79<\/span>/);
   assert.equal((html.match(/data-collection-tab="/g)||[]).length,2);
   assert.match(html,new RegExp('data-collection-tab="'+view+'" aria-pressed="true"'));
   assert.match(html, /data-collection-tab="(?:catalog|concepts)" aria-pressed="false"/);
@@ -289,6 +291,7 @@ check('Four dashboard cards distinguish completed learning from available traini
  assert.deepEqual([...html.matchAll(/data-dashboard="([^"]+)"/g)].map(m=>m[1]),['concepts','catalog','labs','practice']);
  assert.deepEqual([...html.matchAll(/dashboard-value">([^<]+)</g)].map(m=>m[1]),['1/42','2/79','1/7','140']);
  assert.equal((html.match(/role="progressbar"/g)||[]).length,3);
+ assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m=>m[1]),['Fiches conceptuelles étudiées','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
  assert.ok(html.includes('2 sessions terminées'));
 });
 

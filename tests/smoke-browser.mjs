@@ -70,7 +70,7 @@ try {
     const dashboard = page.locator('.home-dashboard');
     assert.equal(await dashboard.locator('.dashboard-card').count(),4);
     assert.deepEqual(await dashboard.locator('.dashboard-value').allTextContents(),['0/42','0/79','0/7','140']);
-    assert.deepEqual(await dashboard.locator('h3').allTextContents(),['Concepts étudiés','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
+    assert.deepEqual(await dashboard.locator('h3').allTextContents(),['Fiches conceptuelles étudiées','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
     assert.equal(await dashboard.locator('[role="progressbar"]').count(),3);
     assert.match(await dashboard.locator('[data-dashboard="practice"]').innerText(),/0 session terminée/);
     const positions=await dashboard.locator('.dashboard-card').evaluateAll(cards=>cards.map(c=>({top:c.offsetTop,height:c.offsetHeight})));
@@ -79,7 +79,7 @@ try {
       assert.equal(new Set(positions.map(c=>c.height)).size,1,`${label}: equal card heights`);
     }else assert.equal(new Set(positions.map(c=>c.top)).size,4,`${label}: four stacked cards`);
     assert.ok(await dashboard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),`${label}: dashboard fits viewport`);
-    assert.match((await page.locator('#status').innerText()).replace(/\s+/g,' '),/0\/42 concepts étudiés.*0\/79 fiches pratiques validées.*0\/7 laboratoires réussis.*0 XP/);
+    assert.match((await page.locator('#status').innerText()).replace(/\s+/g,' '),/0\/42 fiches conceptuelles.*0\/79 fiches pratiques.*0\/7 laboratoires réussis.*0 XP/);
     for(const id of ['concepts','catalog','labs','practice']){
       await dashboard.locator('[data-dashboard="'+id+'"] button').click();
       assert.equal(await page.evaluate(()=>state.view),id,`${label}: dashboard ${id} destination`);
@@ -138,6 +138,7 @@ try {
     assert.match(await page.locator('.library-summary').innerText(),/121 fiches pédagogiques/);
     assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),42);
+    assert.deepEqual(await page.locator('.library-tabs button > span:first-child').allTextContents(),['Fiches conceptuelles','Fiches pratiques']);
     assert.equal(await page.locator('#nav [data-nav="library"]').getAttribute('aria-current'),'page');
     assert.ok(await page.locator('.library-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `${label}: library tabs fit the viewport`);
     await page.locator('[data-collection-tab="catalog"]').click();
@@ -211,9 +212,10 @@ try {
     await page.locator('[data-concept-done]').click();
     await page.reload();
     assert.equal(await page.evaluate(() => state.conceptDone.has('C-P6-02')), true);
-    assert.match(await page.locator('#status').innerText(), /1\/42\s+concepts étudiés/);
+    assert.match(await page.locator('#status').innerText(), /1\/42\s+fiches conceptuelles/);
     await page.locator('#nav [data-nav="progress"]').click();
-    assert.equal(await page.locator('[aria-label="P6 concepts étudiés"]').getAttribute('aria-valuenow'),'1');
+    assert.equal(await page.locator('[aria-label="P6 fiches conceptuelles étudiées"]').getAttribute('aria-valuenow'),'1');
+    assert.match(await page.locator('#app').innerText(),/1\/42 fiches conceptuelles étudiées/);
     await page.locator('#app [data-practical-domain="5"]').click();
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#domainselect').inputValue(),'5');
