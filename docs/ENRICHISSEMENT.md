@@ -1,4 +1,6 @@
-# Enrichissement pédagogique — lot 1
+# Enrichissement pédagogique
+
+## Historique — lot 1
 - 42 concepts originaux (6 par chapitre), rattachés aux sections pré-Lab des supports LaTeX et aux fiches pratiques historiques. Identifiants C-Pn-nn distincts des liens 1–79.
 - 140 questions formatives indépendantes, 20 par chapitre : 11 QCU, 5 QCM, 2 V/F, 2 RC ; 6 Comprendre, 8 Appliquer, 6 Analyser. Objectif ultérieur : 490 après recette pédagogique.
 - Les banques Moodle privées ne sont ni copiées, ni importées dans ce site public. Les réponses formatives locales sont inspectables dans le code : ce module n'est pas une évaluation officielle sécurisée.
@@ -12,7 +14,7 @@
 - Les associations entre les deux bibliothèques sont réciproques. Les liens transversaux historiques restent disponibles, y compris les exemples relatifs au démarrage qui se travaillent dans les domaines processus et services.
 - L'accueil, la progression par domaine et les compteurs distinguent fiches pratiques validées et concepts déclarés étudiés. Une étape terminée suppose maintenant aussi d'avoir étudié ses six concepts. Cela ne change ni les validations historiques ni les XP.
 - L'audit local des intitulés des sept supports LaTeX (avant les sections Lab) est reproductible avec `python tests/verify-course-alignment.py /chemin/vers/les/archives`. Aucun support privé n'est ajouté au dépôt. L'audit vérifie les références, pas l'exhaustivité de tous les sujets du cours ni la validation pédagogique par l'enseignant.
-- Le lot de 140 questions reste inchangé. Les 350 questions supplémentaires, les simulateurs et les laboratoires enrichis relèvent des phases suivantes.
+- Le lot initial de 140 questions reste inchangé. L’extension de 350 questions est traitée en phase 2 ; les simulateurs et les laboratoires enrichis relèvent des phases suivantes.
 
 ### Bibliothèque unifiée
 La navigation latérale propose une seule entrée **Bibliothèque**, avec deux onglets : **Fiches conceptuelles (42)** pour comprendre et **Fiches pratiques (79)** pour appliquer. L'entrée générale ouvre les concepts ; depuis une fiche détaillée, elle revient à son type et son domaine. Les liens directs historiques `?view=catalog`, `?view=concepts`, `?view=learn&notion=...` et `?view=concept&concept=...` sont conservés. Le filtre de domaine reste commun aux onglets ; la recherche est propre à chaque type et se réinitialise au changement d'onglet. L'entraînement est une rubrique distincte. Aucun contenu, identifiant ni état de progression n'est modifié.
@@ -22,3 +24,25 @@ L'accueil présente quatre cartes dans l'ordre Fiches conceptuelles étudiées (
 La navigation ouvre désormais chaque destination en haut de son panneau de contenu, y compris depuis les cartes situées en bas de l'accueil : le défilement indépendant sur ordinateur et celui de la fenêtre sur mobile sont traités ensemble.
 
 Les intitulés des deux collections sont harmonisés sur les onglets, les retours à la bibliothèque, le parcours et la progression. Les compteurs de l’en-tête emploient les formes courtes « fiches conceptuelles » et « fiches pratiques », tandis que les cartes du tableau de bord précisent « étudiées » et « validées ».
+
+
+## Phase 2 — Évaluation formative et entraînement (recette Preview)
+
+### Banque
+- 490 questions, soit 70 par domaine : 37 QCU, 18 QCM, 8 V/F (4 vraies, 4 fausses) et 7 réponses courtes. Le lot initial de 140 questions est conservé sans changement d'identifiant ni de contenu.
+- Les sept fichiers `courses/linux/practice/p1.js` à `p7.js` ajoutent chacun 50 questions rédigées pour le site (ID EP-Pn-21 à EP-Pn-70). Ils utilisent le même modèle de données et les six fiches conceptuelles du domaine comme références de révision.
+- Le référentiel enseignant inspire les formats, les niveaux cognitifs et les quotas ; les énoncés Moodle ne sont ni copiés ni importés. Un contrôle lexical des énoncés normalisés des deux banques n'a relevé ni égalité exacte ni forte similarité (Jaccard ≥ 0,70 sur les mots significatifs, pour les énoncés d'au moins quatre mots significatifs). Cela ne remplace pas une revue sémantique ou pédagogique par l'enseignant.
+- Le niveau cognitif et la difficulté sont renseignés par question ; les deux axes sont indépendants. Les classifications, les distracteurs et les corrections restent à valider pédagogiquement. Les réponses correctes du site public sont consultables dans son code.
+
+### Sessions
+- Apprentissage guidé et entraînement ciblé : choix du domaine, de la fiche conceptuelle, du niveau cognitif, de la difficulté, du type et de la taille de session (5, 10, 20, 40 ou 70 questions, limitée au stock filtré).
+- Examen blanc : tirage sans remise de 20 questions sur 70, avec 11 QCU, 5 QCM, 2 V/F (une vraie et une fausse) et 2 RC ; 6 Comprendre, 8 Appliquer, 6 Analyser. Les questions et les choix QCU/QCM sont mélangés. Le chronomètre est facultatif.
+- Le moteur cherche une allocation compatible entre types et niveaux. Il exclut les identifiants du dernier examen terminé du même domaine quand une combinaison complète est possible ; sinon il utilise le stock complet. Les quotas ne garantissent pas l'équivalence psychométrique.
+- Correction immédiate en mode guidé/ciblé, à la fin en examen blanc. Réponse attendue, marquage des choix, explication, source de cours et raccourci de révision. Bilan par niveau cognitif et score sur 20 ; possibilité de demander un nouveau tirage.
+- Le barème historique est conservé : 1 point par question, crédit partiel et pénalité de 0,5 pour les QCM avec plancher zéro, réponses courtes sensibles à la casse. Les scores et les identifiants du tirage terminé sont mémorisés localement (100 sessions maximum), sans nouvelle clé ni changement des anciens résultats. Une actualisation interrompt toujours la session en cours : il ne s'agit pas d'une évaluation Moodle/SEB sécurisée.
+- La charte ECE 2026 et l'architecture CSS à trois imports sont conservées. Les 121 fiches, les exercices, les XP et les laboratoires déjà validés ne sont pas modifiés.
+
+### Contrôles
+- Tests automatiques de validation de la structure des 490 questions, des références aux 42 fiches, des quotas, de l'équilibre vrai/faux et du barème.
+- 120 tirages successifs déterministes par domaine (840 au total), contrôle des quotas, de la diversité, de la couverture des 70 questions et de l'absence de répétition immédiate dans cet échantillon.
+- Tests navigateur des filtres, de la correction différée, du nouveau tirage, du chronomètre et de l'historique.

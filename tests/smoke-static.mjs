@@ -9,6 +9,7 @@ const css = read('css/styles.css');
 const app = read('js/app.js');
 const storage = read('js/storage.js');
 const progress = read('js/progress.js');
+const practiceFiles=['courses/linux/practice/data.js',...Array.from({length:7},(_,i)=>'courses/linux/practice/p'+(i+1)+'.js')];
 
 function check(name, fn) {
   try { fn(); console.log('PASS', name); }
@@ -17,7 +18,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', 'courses/linux/practice/data.js', 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -27,9 +28,9 @@ check('All referenced local JavaScript files exist and parse', () => {
 check('HTML loads the stylesheet and application exactly once', () => {
   assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-5"'), true);
   assert.equal(html.includes('src="../js/app.js?v=formation-20261223-7"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 17);
+  assert.equal((html.match(/<script\b/g) || []).length, 24);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 17);
+  assert.equal((html.match(/<\/script>/g) || []).length, 24);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -210,23 +211,30 @@ check('Exact target architecture paths exist', () => {
   ]) assert.ok(read(path).length > 0, path);
 });
 
-check('42 concepts and 140 independent formative questions, source links and stable IDs', () => {
+check('42 concepts and 490 independent formative questions, source links and stable IDs', () => {
  const ctx={window:{}};
- for(const f of ['courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ for(const f of ['courses/linux/concepts/data.js',...practiceFiles,'components/enrichment.js'])runInNewContext(read(f),ctx);
  const {ECE_CONCEPTS:concepts,ECE_PRACTICE:bank}=ctx.window;
  const meta=JSON.parse(read('courses/linux/course.json'));
- assert.equal(meta.totalLearningCards,121);assert.equal(concepts.length,42);assert.equal(bank.length,140);
- assert.equal(new Set(concepts.map(c=>c.id)).size,42);assert.equal(new Set(bank.map(q=>q.id)).size,140);assert.equal(new Set(bank.map(q=>q.prompt)).size,140);
+ assert.equal(meta.totalLearningCards,121);assert.equal(concepts.length,42);assert.equal(bank.length,490);assert.equal(meta.practiceQuestionCount,bank.length);
+ assert.equal(new Set(concepts.map(c=>c.id)).size,42);assert.equal(new Set(bank.map(q=>q.id)).size,490);assert.equal(new Set(bank.map(q=>q.prompt)).size,490);
  for(let part=1;part<=7;part++){
   assert.equal(concepts.filter(c=>c.part===part).length,6);
   const qs=bank.filter(q=>q.part===part);
-  for(const [type,n] of Object.entries({QCU:11,QCM:5,VF:2,RC:2}))assert.equal(qs.filter(q=>q.type===type).length,n);
-  for(const [level,n] of Object.entries({Comprendre:6,Appliquer:8,Analyser:6}))assert.equal(qs.filter(q=>q.level===level).length,n);
+  for(const [type,n] of Object.entries({QCU:37,QCM:18,VF:8,RC:7}))assert.equal(qs.filter(q=>q.type===type).length,n);
+  assert.deepEqual(Array.from(qs.map(q=>q.id)).sort(),Array.from({length:70},(_,i)=>'EP-P'+part+'-'+String(i+1).padStart(2,'0')));
+  assert.equal(qs.filter(q=>q.type==='VF'&&q.correct[0]===0).length,4);
+  assert.equal(qs.filter(q=>q.type==='VF'&&q.correct[0]===1).length,4);
+  for(const level of ['Comprendre','Appliquer','Analyser']) assert.ok(qs.some(q=>q.level===level));
+  for(const c of concepts.filter(c=>c.part===part))assert.ok(qs.filter(q=>q.concept===c.id).length>=6);
+  for(const q of qs)assert.ok(['Standard','Approfondi'].includes(q.difficulty));
   for(const q of qs){
    assert.ok(concepts.some(c=>c.id===q.concept&&c.part===part));
    assert.ok(q.prompt&&q.feedback&&q.correct.length);
    if(q.type!=='RC'){assert.equal(new Set(q.options).size,q.options.length);assert.equal(q.options.length,q.type==='VF'?2:4);assert.ok(q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));}
    else assert.equal(q.options.length,0);
+   if(q.type==='QCM')assert.equal(new Set(q.correct).size,2);
+   if(q.type==='QCU'||q.type==='VF')assert.equal(q.correct.length,1);
   }
   assert.ok(concepts.filter(c=>c.part===part).every(c=>c.source&&c.explanation&&c.example&&c.caution&&c.links.every(id=>id>=1&&id<=79)));
  }
@@ -240,16 +248,39 @@ check('42 concepts and 140 independent formative questions, source links and sta
  assert.equal(runInNewContext('practiceScore(qcu,[1])',ctx),0);
  assert.equal(runInNewContext('practiceScore(rc,rc.correct[0])',ctx),1);
  assert.equal(runInNewContext('practiceScore(rc,"incorrect")',ctx),0);
+ const draw=(options,random)=>{ctx.options=options;ctx.random=random;return Array.from(runInNewContext('chooseQuestions(options,random)',ctx))};
+ let seed=12345678;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(let part=1;part<=7;part++){
-  ctx.part=part;
-  assert.equal(runInNewContext('chooseQuestions({mode:"exam",part,concept:""}).length',ctx),20);
+  const seen=new Set(),variants=new Set();
+  let previous=[];
+  for(let trial=0;trial<120;trial++){
+   const qs=draw({mode:'exam',part,concept:'C-P1-01',level:'Comprendre',difficulty:'Standard',type:'RC',avoidIds:previous},random);
+   assert.equal(qs.length,20);
+   assert.equal(new Set(qs.map(q=>q.id)).size,20);
+   assert.ok(qs.every(q=>q.part===part));
+   for(const [type,n] of Object.entries({QCU:11,QCM:5,VF:2,RC:2}))assert.equal(qs.filter(q=>q.type===type).length,n);
+   for(const [level,n] of Object.entries({Comprendre:6,Appliquer:8,Analyser:6}))assert.equal(qs.filter(q=>q.level===level).length,n);
+   assert.equal(qs.filter(q=>q.type==='VF'&&q.correct[0]===0).length,1);
+   assert.equal(qs.filter(q=>q.type==='VF'&&q.correct[0]===1).length,1);
+   assert.ok(qs.every(q=>!previous.includes(q.id)),'Tirage indépendant du précédent P'+part);
+   previous=qs.map(q=>q.id);
+   for(const id of previous)seen.add(id);
+   variants.add(previous.slice().sort().join(','));
+  }
+  assert.equal(seen.size,70,'Couverture des 70 questions P'+part);
+  assert.equal(variants.size,120,'Tirages variés P'+part);
  }
- assert.equal(runInNewContext('chooseQuestions({mode:"targeted",part:1,concept:"",level:"Analyser",difficulty:"all",type:"all",count:20}).length',ctx),6);
+ const options={mode:'targeted',part:1,concept:'C-P1-02',level:'Analyser',difficulty:'all',type:'all',count:70};
+ const targeted=draw(options,random);
+ assert.equal(targeted.length,bank.filter(q=>q.part===1&&q.concept===options.concept&&q.level===options.level).length);
+ assert.ok(targeted.length>0&&targeted.every(q=>q.part===1&&q.concept===options.concept&&q.level===options.level));
+ assert.equal(draw({...options,concept:'C-P7-06'},random).length,0);
 });
 
 check('Unified library shares domains, filtering, title and two collection tabs', () => {
  const ctx={window:{}};
- for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js',...practiceFiles,'components/enrichment.js'])runInNewContext(read(f),ctx);
  ctx.COMMANDS=ctx.window.ECE_LINUX_DATA.commands;
  ctx.PARTS=ctx.window.ECE_LINUX_DATA.parts;
  ctx.state={domain:4,search:"mémoire"};
@@ -284,12 +315,12 @@ check('Unified library shares domains, filtering, title and two collection tabs'
 });
 
 check('Four dashboard cards distinguish completed learning from available training questions', () => {
- const ctx={window:{},COMMANDS:Array(79),CONCEPTS:Array(42),LABS:Array(7),PRACTICE:Array(140),state:{conceptDone:new Set(['C-P1-01']),done:new Set([0,2]),labDone:new Set([0]),practiceHistory:[{},{}]}};
+ const ctx={window:{},COMMANDS:Array(79),CONCEPTS:Array(42),LABS:Array(7),PRACTICE:Array(490),state:{conceptDone:new Set(['C-P1-01']),done:new Set([0,2]),labDone:new Set([0]),practiceHistory:[{},{}]}};
  runInNewContext(progress,ctx);
  runInNewContext(app.slice(app.indexOf('function homeDashboard(){'),app.indexOf('function home(){')),ctx);
  const html=runInNewContext('homeDashboard()',ctx);
  assert.deepEqual([...html.matchAll(/data-dashboard="([^"]+)"/g)].map(m=>m[1]),['concepts','catalog','labs','practice']);
- assert.deepEqual([...html.matchAll(/dashboard-value">([^<]+)</g)].map(m=>m[1]),['1/42','2/79','1/7','140']);
+ assert.deepEqual([...html.matchAll(/dashboard-value">([^<]+)</g)].map(m=>m[1]),['1/42','2/79','1/7','490']);
  assert.equal((html.match(/role="progressbar"/g)||[]).length,3);
  assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m=>m[1]),['Fiches conceptuelles étudiées','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
  assert.ok(html.includes('2 sessions terminées'));
@@ -297,7 +328,7 @@ check('Four dashboard cards distinguish completed learning from available traini
 
 check('Phase 1: complete source references, objectives and reciprocal navigation for 121 cards', () => {
  const ctx={window:{}};
- for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ for(const f of ['courses/linux/lessons/data.js','courses/linux/concepts/data.js',...practiceFiles,'components/enrichment.js'])runInNewContext(read(f),ctx);
  const {commands,alignment}=ctx.window.ECE_LINUX_DATA,concepts=ctx.window.ECE_CONCEPTS;
  const syllabus=JSON.parse(read('courses/linux/syllabus/syllabus.json')),meta=JSON.parse(read('courses/linux/course.json'));
  assert.equal(meta.alignmentCount,79);assert.equal(meta.conceptDetailsCount,42);

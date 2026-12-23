@@ -17,15 +17,52 @@ function practiceScore(q,response){
 function shuffle(items,random=Math.random){
  const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
 }
-function chooseQuestions(options=practiceState,random=Math.random){
- let pool=PRACTICE.filter(q=>(options.part===0||q.part===options.part)&&(!options.concept||q.concept===options.concept));
- if(options.mode==='exam'){
-   // Le lot 1 contient exactement les quotas d'un examen blanc par chapitre.
-   pool=pool.filter(q=>q.part===options.part);
-   return shuffle(pool,random);
+const examTypes={QCU:11,QCM:5,VF:2,RC:2};
+const cognitiveLevels=['Comprendre','Appliquer','Analyser'];
+const examLevels=[6,8,6];
+function practicePool(options=practiceState){
+ if(options.mode==='exam')return PRACTICE.filter(q=>q.part===options.part);
+ return PRACTICE.filter(q=>(options.part===0||q.part===options.part)&&(!options.concept||q.concept===options.concept)&&(options.level==='all'||q.level===options.level)&&(options.difficulty==='all'||q.difficulty===options.difficulty)&&(options.type==='all'||q.type===options.type));
+}
+// Tirage sans remise, contraintes croisées type / cognitif.
+// Les V/F sont répartis 1 vrai et 1 faux. Les quotas ne sont pas un étalonnage psychométrique.
+function drawExam(pool,random=Math.random){
+ const groups=[
+   {count:11,filter:q=>q.type==='QCU'},
+   {count:5,filter:q=>q.type==='QCM'},
+   {count:1,filter:q=>q.type==='VF'&&q.correct[0]===0},
+   {count:1,filter:q=>q.type==='VF'&&q.correct[0]===1},
+   {count:2,filter:q=>q.type==='RC'}
+ ].map(g=>({...g,buckets:cognitiveLevels.map(level=>shuffle(pool.filter(q=>g.filter(q)&&q.level===level),random))}));
+ const failed=new Set();
+ function find(index,remaining){
+   if(index===groups.length)return remaining.every(n=>n===0)?[]:null;
+   const key=index+':'+remaining.join(',');if(failed.has(key))return null;
+   const {count,buckets}=groups[index],allocations=[];
+   for(let c=0;c<=Math.min(count,remaining[0],buckets[0].length);c++){
+    for(let a=0;a<=Math.min(count-c,remaining[1],buckets[1].length);a++){
+      const n=count-c-a;
+      if(n<=remaining[2]&&n<=buckets[2].length)allocations.push([c,a,n]);
+    }
+   }
+   for(const allocation of shuffle(allocations,random)){
+     const next=find(index+1,remaining.map((n,i)=>n-allocation[i]));
+     if(next)return [...buckets.flatMap((bucket,i)=>bucket.slice(0,allocation[i])),...next];
+   }
+   failed.add(key);return null;
  }
- pool=pool.filter(q=>(options.level==='all'||q.level===options.level)&&(options.difficulty==='all'||q.difficulty===options.difficulty)&&(options.type==='all'||q.type===options.type));
- return shuffle(pool,random).slice(0,options.count);
+ const result=find(0,examLevels);
+ return result?shuffle(result,random):[];
+}
+function chooseQuestions(options=practiceState,random=Math.random){
+ const pool=practicePool(options);
+ if(options.mode==='exam'){
+   // Le dernier examen terminé du même domaine est écarté si un nouveau tirage complet est possible.
+   const avoid=new Set(options.avoidIds||[]);
+   const fresh=avoid.size?drawExam(pool.filter(q=>!avoid.has(q.id)),random):[];
+   return fresh.length?fresh:drawExam(pool,random);
+ }
+ return shuffle(pool,random).slice(0,Math.max(0,Number(options.count)||0));
 }
 // Le même composant de liste et le même référentiel de domaines pour les deux parcours.
 function domainChoices(allValue=-1, firstValue=0, includeAll=true){
@@ -81,32 +118,46 @@ function practiceView(){
  `<div class="practice-options" role="group" aria-label="Propositions">${order.map(i=>`<label class="practice-option"><input name="practice-choice" type="${q.type==='QCM'?'checkbox':'radio'}" value="${i}" ${Array.isArray(response)&&response.includes(i)?'checked':''} ${answered?'disabled':''}><span>${esc(q.options[i])}</span></label>`).join('')}</div>`;
  return `<div class="hero"><h1>${mode==='exam'?'Examen blanc':mode==='guided'?'Apprentissage guidé':'Entraînement ciblé'}</h1><p class="muted">Question ${s.index+1} / ${s.questions.length}</p><div class="progress" role="progressbar" aria-label="Questions répondues" aria-valuemin="0" aria-valuemax="${s.questions.length}" aria-valuenow="${Object.keys(s.responses).length}"><div style="width:${Object.keys(s.responses).length/s.questions.length*100}%"></div></div>${s.deadline?`<p id="practice-clock" aria-live="off">Temps restant : ${clockText(s.deadline)}</p>`:''}</div>
  <div class="card practice-card"><div class="actions">${pill('P'+q.part)}${pill(typeLabels[q.type])}${pill(q.level)}${pill(q.difficulty)}</div><h2>${esc(q.prompt)}</h2><p class="muted small">${q.type==='QCM'?'Sélectionne les propositions correctes.':q.type==='RC'?'Saisis une réponse courte en respectant la casse.':'Sélectionne une proposition.'}</p>${control}<p id="practice-message" role="status"></p>
- ${correction?practiceCorrection(q,response):''}
+ ${correction?practiceCorrection(q,response,order):''}
  <div class="actions">${!answered?'<button class="primary" data-practice-submit="1">Valider la réponse</button>':`<button class="primary" data-practice-next="1">${s.index===s.questions.length-1?'Voir le bilan':'Question suivante →'}</button>`}<button data-practice-stop="1">Terminer la session</button></div></div>`;
 }
 function practiceSetup(){
  const p=practiceState,exam=p.mode==='exam';
- const topic=conceptById(p.concept);
  const select=(id,label,values,selected)=>`<label for="${id}">${label}</label><select id="${id}">${values.map(([value,name])=>`<option value="${esc(value)}" ${String(value)===String(selected)?'selected':''}>${esc(name)}</option>`).join('')}</select>`;
- const available=chooseQuestions({...p,count:999},()=>0.5).length;
- return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div><div class="grid practice-modes">${[['guided','Apprentissage guidé','Correction après chaque réponse.'],['targeted','Entraînement ciblé','Choisis les compétences à travailler.'],['exam','Examen blanc','20 questions par domaine, bilan à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
- <div class="card practice-section"><h2>Configurer la session</h2>${topic?`<p>Concept : <strong>${esc(topic.title)}</strong> <button data-clear-topic="1">Retirer le filtre</button></p>`:''}
+ const available=practicePool(p).length;
+ const sessionCount=exam?drawExam(practicePool(p),()=>0.5).length:Math.min(available,p.count);
+ const topicChoices=[['','Toutes les fiches conceptuelles'],...CONCEPTS.filter(c=>p.part===0||c.part===p.part).map(c=>[c.id,(p.part===0?'P'+c.part+' · ':'')+c.title])];
+ return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div><div class="grid practice-modes">${[['guided','Apprentissage guidé','Correction après chaque réponse.'],['targeted','Entraînement ciblé','Choisis les compétences à travailler.'],['exam','Examen blanc','20 questions tirées par domaine, correction à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
+ <div class="card practice-section"><h2>Configurer la session</h2>
  <div class="practice-fields">${select('practice-part','Domaine',domainChoices(0,1,!exam),p.part)}
- ${exam?select('practice-duration','Chronomètre',[[0,'Sans limite'],[15,'15 minutes'],[20,'20 minutes'],[30,'30 minutes']],p.duration||0):select('practice-level','Niveau cognitif',[['all','Tous'],...['Comprendre','Appliquer','Analyser'].map(x=>[x,x])],p.level)+select('practice-difficulty','Difficulté',[['all','Toutes'],['Standard','Standard'],['Approfondi','Approfondi']],p.difficulty)+select('practice-type','Type',[['all','Tous'],...Object.entries(typeLabels)],p.type)+select('practice-count','Nombre de questions',[[5,'5'],[10,'10'],[20,'20'],[70,'Toutes (jusqu’à 70)']],p.count)}</div>
- <p class="muted">${available} questions disponibles${exam?' · 11 QCU, 5 QCM, 2 V/F, 2 RC · note sur 20':''}. ${exam?'Le lot initial n’offre pas encore de tirages alternatifs par domaine.':''}</p>
- <button class="primary" data-practice-start="1" ${available?'':'disabled'}>Commencer →</button>
+ ${exam?select('practice-duration','Chronomètre',[[0,'Sans limite'],[15,'15 minutes'],[20,'20 minutes'],[30,'30 minutes']],p.duration||0):select('practice-concept','Fiche conceptuelle',topicChoices,p.concept)+select('practice-level','Niveau cognitif',[['all','Tous'],...cognitiveLevels.map(x=>[x,x])],p.level)+select('practice-difficulty','Difficulté',[['all','Toutes'],['Standard','Standard'],['Approfondi','Approfondi']],p.difficulty)+select('practice-type','Type',[['all','Tous'],...Object.entries(typeLabels)],p.type)+select('practice-count','Nombre de questions',[[5,'5'],[10,'10'],[20,'20'],[40,'40'],[70,'70']],p.count)}</div>
+ <p class="muted">${available} questions disponibles · ${sessionCount} questions dans la session.${exam?' Tirage équilibré : 11 QCU, 5 QCM, 2 V/F, 2 RC ; 6 Comprendre, 8 Appliquer, 6 Analyser.':''}</p>
+ <button class="primary" data-practice-start="1" ${sessionCount?'':'disabled'}>Commencer →</button>
  <p class="small muted">Barème : 1 point par question ; QCM +0,5 par choix correct, −0,5 par choix incorrect, minimum zéro. Réponses courtes sensibles à la casse. Les scores sont formatifs et enregistrés sur cet appareil.</p></div>`;
 }
-function practiceCorrection(q,response){
+function practiceCorrection(q,response,order=q.options.map((_,i)=>i)){
  const score=practiceScore(q,response),answer=q.type==='RC'?q.correct.join(' / '):q.correct.map(i=>q.options[i]).join(' · ');
  const c=conceptById(q.concept);
- return `<div class="${score===1?'ok':score>0?'warn':'bad'} practice-section"><strong>${score===1?'Réponse correcte':score>0?'Réponse partiellement correcte':'À revoir'} · ${score}/1</strong><p>Réponse attendue : ${esc(answer)}</p><p>${esc(q.feedback)}</p><p class="small">P${q.part} · ${esc(c.source)} — <button data-concept="${c.id}">Revoir le concept</button></p></div>`;
+ const selected=new Set(Array.isArray(response)?response:[]);
+ const options=q.type==='RC'?'':`<ul class="practice-feedback-options">${order.map(i=>{
+   const correct=q.correct.includes(i),chosen=selected.has(i);
+   const label=correct?(chosen?'Choix correct':'Réponse attendue non sélectionnée'):(chosen?'Choix incorrect':'Non sélectionnée');
+   return `<li><strong>${label} :</strong> ${esc(q.options[i])}</li>`;
+ }).join('')}</ul>`;
+ return `<div class="${score===1?'ok':score>0?'warn':'bad'} practice-section"><strong>${score===1?'Réponse correcte':score>0?'Réponse partiellement correcte':'À revoir'} · ${score.toLocaleString('fr-FR')}/1</strong><p>Réponse attendue : ${esc(answer)}</p>${options}<p><strong>Explication :</strong> ${esc(q.feedback)}</p><p class="small">P${q.part} · ${esc(c.source)} — <button data-concept="${c.id}">Revoir la fiche conceptuelle</button></p></div>`;
 }
 function practiceResults(s){
  const points=s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0),total=s.questions.length;
  const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
- return `<div class="hero"><h1>Bilan d’entraînement</h1><p class="muted">${Object.keys(s.responses).length} / ${total} réponses enregistrées · ${s.mode==='exam'?'Examen blanc':'Session formative'}</p><div class="grid"><div class="card"><div class="big">${fmt(points)}/${total}</div><p>Points obtenus</p></div><div class="card"><div class="big">${fmt(points/total*20)}/20</div><p>Score ramené sur 20</p></div></div><div class="actions"><button class="primary" data-practice-new="1">Nouvelle session</button></div></div>
- <div class="card"><h2>Correction détaillée</h2>${s.questions.map((q,i)=>{const a=s.responses[q.id];return `<details class="practice-review" ${practiceScore(q,a)!==1?'open':''}><summary>Question ${i+1} · ${practiceScore(q,a)}/1 · ${esc(q.prompt)}</summary><p>Ta réponse : ${esc(a===undefined?'Non répondue':q.type==='RC'?a:a.map(j=>q.options[j]).join(' · '))}</p>${practiceCorrection(q,a)}</details>`}).join('')}</div>`;
+ const correctCount=s.questions.filter(q=>practiceScore(q,s.responses[q.id])===1).length;
+ const stats=cognitiveLevels.map(level=>{
+   const questions=s.questions.filter(q=>q.level===level),max=questions.length;
+   const score=questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0);
+   return {level,max,score};
+ }).filter(x=>x.max);
+ return `<div class="hero"><h1>Bilan d’entraînement</h1><p class="muted">${Object.keys(s.responses).length} / ${total} réponses enregistrées · ${s.mode==='exam'?'Examen blanc':'Session formative'}</p><div class="grid"><div class="card"><div class="big">${fmt(points)}/${total}</div><p>Points obtenus</p></div><div class="card"><div class="big">${fmt(points/total*20)}/20</div><p>Score ramené sur 20</p></div><div class="card"><div class="big">${correctCount}/${total}</div><p>Questions entièrement réussies</p></div></div><div class="actions"><button class="primary" data-practice-new="1">Nouvelle session</button>${s.mode==='exam'?'<button data-practice-repeat="1">Nouveau tirage du même domaine →</button>':''}</div></div>
+ <div class="card practice-section"><h2>Bilan par niveau cognitif</h2>${stats.map(x=>`<p><strong>${x.level}</strong> · ${fmt(x.score)}/${x.max}</p><div class="progress" role="progressbar" aria-label="${x.level}" aria-valuemin="0" aria-valuemax="${x.max}" aria-valuenow="${x.score}"><div style="width:${100*x.score/x.max}%"></div></div>`).join('')}</div>
+ <div class="card practice-section"><h2>Correction détaillée</h2>${s.questions.map((q,i)=>{const a=s.responses[q.id];return `<details class="practice-review" ${practiceScore(q,a)!==1?'open':''}><summary>Question ${i+1} · ${fmt(practiceScore(q,a))}/1 · ${esc(q.prompt)}</summary><p>Ta réponse : ${esc(a===undefined?'Non répondue':q.type==='RC'?a:a.map(j=>q.options[j]).join(' · '))}</p>${practiceCorrection(q,a,s.orders[q.id])}</details>`}).join('')}</div>`;
 }
 function clockText(deadline){const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 let practiceTimer=null;
@@ -114,15 +165,17 @@ function finishPractice(){
  const s=practiceState.session;if(!s||s.finished)return;
  s.finished=true;clearInterval(practiceTimer);practiceTimer=null;
  const points=s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0);
- state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length});
+ state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length,questionIds:s.questions.map(q=>q.id)});
  state.practiceHistory=state.practiceHistory.slice(-100);
- render();
+ if(state.view==='practice')render();else save();
 }
 function startPractice(){
- const p=practiceState,qs=chooseQuestions(p);if(!qs.length)return;
- p.session={mode:p.mode,part:p.part,index:0,questions:qs,responses:{},orders:Object.fromEntries(qs.map(q=>[q.id,shuffle(q.options.map((_,i)=>i))])),finished:false,deadline:p.mode==='exam'&&p.duration?Date.now()+p.duration*60000:null};
+ const p=practiceState;
+ const previous=state.practiceHistory.slice().reverse().find(x=>x.mode==='exam'&&x.part===p.part&&Array.isArray(x.questionIds));
+ const qs=chooseQuestions({...p,avoidIds:p.mode==='exam'?previous?.questionIds:[]});if(!qs.length)return;
+ p.session={mode:p.mode,part:p.part,index:0,questions:qs,responses:{},orders:Object.fromEntries(qs.map(q=>[q.id,q.type==='VF'?[0,1]:shuffle(q.options.map((_,i)=>i))])),finished:false,deadline:p.mode==='exam'&&p.duration?Date.now()+p.duration*60000:null};
  clearInterval(practiceTimer);
- if(p.session.deadline)practiceTimer=setInterval(()=>{const s=p.session;if(!s||s.finished)return;if(Date.now()>=s.deadline){if(state.view==='practice')finishPractice();else {s.finished=true;clearInterval(practiceTimer);practiceTimer=null;state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points:s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0),total:s.questions.length});state.practiceHistory=state.practiceHistory.slice(-100);save();}}else if($('practice-clock'))$('practice-clock').textContent='Temps restant : '+clockText(s.deadline)},250);
+ if(p.session.deadline)practiceTimer=setInterval(()=>{const s=p.session;if(!s||s.finished)return;if(Date.now()>=s.deadline)finishPractice();else if($('practice-clock'))$('practice-clock').textContent='Temps restant : '+clockText(s.deadline)},250);
  render();
 }
 function handleEnrichmentClick(d){
@@ -131,7 +184,7 @@ function handleEnrichmentClick(d){
  if(d.practiceConcept){const c=conceptById(d.practiceConcept);Object.assign(practiceState,{mode:'guided',part:c.part,concept:c.id,level:'all',difficulty:'all',type:'all',count:10,session:null});clearInterval(practiceTimer);goto('practice');return true}
  if(d.practiceMode){const p=practiceState;p.mode=d.practiceMode;p.concept='';if(p.mode==='exam'&&!p.part)p.part=1;render();return true}
  if(d.clearTopic){practiceState.concept='';render();return true}
- if(d.practiceStart){startPractice();return true}
+ if(d.practiceStart||d.practiceRepeat){startPractice();return true}
  if(d.practiceSubmit){
   const s=practiceState.session,q=s.questions[s.index];if(Object.hasOwn(s.responses,q.id))return true;
   const response=q.type==='RC'?$('practice-answer').value.trim():[...document.querySelectorAll('input[name="practice-choice"]:checked')].map(input=>Number(input.value));
@@ -145,6 +198,6 @@ function handleEnrichmentClick(d){
 }
 function handleEnrichmentChange(e){
  const id=e.target.id,v=e.target.value;
- const match=/^practice-(part|level|difficulty|type|count|duration)$/.exec(id);
+ const match=/^practice-(part|concept|level|difficulty|type|count|duration)$/.exec(id);
  if(match){const k=match[1];practiceState[k]=['part','count','duration'].includes(k)?Number(v):v;if(k==='part')practiceState.concept='';render()}
 }

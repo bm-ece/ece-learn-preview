@@ -69,7 +69,7 @@ try {
     // Tableau de bord : quatre cartes, compteurs homogènes et destinations distinctes.
     const dashboard = page.locator('.home-dashboard');
     assert.equal(await dashboard.locator('.dashboard-card').count(),4);
-    assert.deepEqual(await dashboard.locator('.dashboard-value').allTextContents(),['0/42','0/79','0/7','140']);
+    assert.deepEqual(await dashboard.locator('.dashboard-value').allTextContents(),['0/42','0/79','0/7','490']);
     assert.deepEqual(await dashboard.locator('h3').allTextContents(),['Fiches conceptuelles étudiées','Fiches pratiques validées','Laboratoires réussis','Questions disponibles']);
     assert.equal(await dashboard.locator('[role="progressbar"]').count(),3);
     assert.match(await dashboard.locator('[data-dashboard="practice"]').innerText(),/0 session terminée/);
@@ -129,7 +129,7 @@ try {
     assert.deepEqual(errors, [], `${label}: history navigation JavaScript errors`);
     // Bibliothèque unique : l'entrée de navigation ouvre les concepts, les anciennes URLs sont conservées.
     await page.goto(base+'linux/',{waitUntil:'load'});
-    assert.deepEqual(await page.locator('.home-dashboard .dashboard-value').allTextContents(),['0/42','1/79','1/7','140']);
+    assert.deepEqual(await page.locator('.home-dashboard .dashboard-value').allTextContents(),['0/42','1/79','1/7','490']);
     assert.equal(await page.locator('#nav [data-nav="library"]').count(),1);
     assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
     await page.locator('#nav [data-nav="library"]').click();
@@ -224,7 +224,8 @@ try {
 
     assert.equal(await page.evaluate(() => state.done.has(11)), true);
     await page.locator('[data-practice-concept]').click();
-    assert.match(await page.locator('#app').innerText(), /Pagination et MMU/);
+    assert.equal(await page.locator('#practice-concept').inputValue(),'C-P6-02');
+    assert.match(await page.locator('#app').innerText(), /490 questions originales/);
     await page.locator('[data-practice-start]').click();
     const question = await page.evaluate(() => practiceState.session.questions[0]);
     if(question.type==='RC') await page.locator('#practice-answer').fill(question.correct[0]);
@@ -237,8 +238,14 @@ try {
     await page.locator('[data-practice-new]').click();
     await page.locator('[data-practice-mode="exam"]').click();
     await page.locator('#practice-part').selectOption('1');
+    assert.match(await page.locator('#app').innerText(),/70 questions disponibles · 20 questions dans la session/);
+    await page.locator('#practice-duration').selectOption('15');
     await page.locator('[data-practice-start]').click();
     assert.equal(await page.evaluate(() => practiceState.session.questions.length),20);
+    const examIds=await page.evaluate(()=>practiceState.session.questions.map(q=>q.id));
+    assert.equal(new Set(examIds).size,20);
+    assert.deepEqual(await page.evaluate(()=>['QCU','QCM','VF','RC'].map(t=>practiceState.session.questions.filter(q=>q.type===t).length)),[11,5,2,2]);
+    assert.deepEqual(await page.evaluate(()=>['Comprendre','Appliquer','Analyser'].map(t=>practiceState.session.questions.filter(q=>q.level===t).length)),[6,8,6]);
     const examQ = await page.evaluate(() => practiceState.session.questions[0]);
     if(examQ.type==='RC') await page.locator('#practice-answer').fill(examQ.correct[0]);
     else for(const i of examQ.correct) await page.locator('input[name="practice-choice"][value="'+i+'"]').check();
@@ -247,8 +254,18 @@ try {
     page.once('dialog', d=>d.accept());
     await page.locator('[data-practice-stop]').click();
     assert.match(await page.locator('#app').innerText(), /Correction détaillée/);
+    assert.match(await page.locator('#app').innerText(), /Bilan par niveau cognitif/);
+    assert.equal(await page.locator('.practice-review').count(),20);
+    await page.locator('[data-practice-repeat]').click();
+    const nextExamIds=await page.evaluate(()=>practiceState.session.questions.map(q=>q.id));
+    assert.equal(nextExamIds.length,20);
+    assert.ok(nextExamIds.every(id=>!examIds.includes(id)),label+': fresh exam draw');
+    assert.ok(await page.locator('#practice-clock').isVisible());
+    await page.evaluate(()=>practiceState.session.deadline=Date.now()-1);
+    await page.locator('#app h1').filter({hasText:'Bilan d’entraînement'}).waitFor();
     await page.reload();
-    assert.equal(await page.evaluate(() => state.practiceHistory.length),2);
+    assert.equal(await page.evaluate(() => state.practiceHistory.length),3);
+    assert.equal(await page.evaluate(() => state.practiceHistory.at(-1).questionIds.length),20);
     assert.deepEqual(errors, [], label+': enrichissement JavaScript errors');
     // Audit exhaustif des 79 fiches : cinq cartes, navigation, QCM et mission de commande.
     await page.evaluate(() => window.ECE_STORAGE.save({ done: [], labDone: [], labStarted: [], attempts: {}, fs: window.ECE_LINUX_INITIAL_FS }));
