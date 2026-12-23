@@ -23,7 +23,7 @@ Application statique HTML, CSS et JavaScript, sans framework, serveur applicatif
 
 ## Contenu et niveaux
 
-Linux : **79 notions, 7 domaines, 14 séances, 7 laboratoires, 28 commandes de référence, terminal, atelier Bash et 4 simulateurs**.
+Linux : **79 fiches pratiques, 42 fiches conceptuelles (121 au total), 140 questions formatives, 7 domaines, 14 séances, 7 laboratoires, 28 commandes de référence, terminal, atelier Bash et 4 simulateurs**.
 
 Le portail propose ING1, ING2 et ING3. **Linux est associé uniquement à ING3**. Les autres matières sont indisponibles et ne sont pas affectées à un niveau.
 
@@ -42,3 +42,5 @@ Tests statiques et navigateurs ordinateur/mobile ; vérification des liens direc
 Référence graphique : commit `52354f55`. Toute évolution suit **développement → CI verte → Preview synchronisée → parité → recette → autorisation explicite**.
 
 La plateforme est encore en test : aucune mise à disposition des étudiants n'est déclarée.
+
+Voir [enrichissement pédagogique](ENRICHISSEMENT.md).

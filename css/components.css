@@ -1114,3 +1114,26 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .back-to-portal:hover{background:#12464A;border-color:#68D4D0}
 .ece-logo-frame{border-color:#5CA9A7;box-shadow:0 0 24px rgba(64,183,191,.16)}
 @media(prefers-reduced-motion:reduce){button,.nav,.domain-card,.progress>div,.status-floating{transition:none}}
+
+/* ECE 2026 – parcours conceptuel et évaluation formative */
+.concept-grid,.concept-section,.practice-section{margin-top:16px}
+.concept-grid>.card{display:flex;flex-direction:column;align-items:flex-start}
+.concept-grid>.card>button{margin-top:auto}
+.concept-example{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;color:var(--fg);padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.practice-modes{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.practice-mode{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;white-space:normal;min-height:96px}
+.practice-mode span{color:var(--muted);font-weight:400}
+.practice-mode.selected{border-color:var(--cyan);background:var(--p2);box-shadow:inset 0 0 0 1px var(--cyan)}
+.practice-fields{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+.practice-fields select{width:100%;min-width:0}
+.practice-options{display:grid;gap:10px;margin:14px 0}
+.practice-option{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;line-height:1.5;overflow-wrap:anywhere}
+.practice-option:has(input:checked){border-color:var(--cyan);background:var(--p2)}
+.practice-option input{width:18px;height:18px;flex-shrink:0;margin:3px 0 0;accent-color:var(--ece-turquoise)}
+.practice-option:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.practice-option span{min-width:0}
+.practice-card h2,.practice-review summary{overflow-wrap:anywhere}
+.practice-review{padding:14px 0;border-bottom:1px solid var(--line)}
+.practice-review summary{cursor:pointer;font-weight:600;line-height:1.5}
+#practice-message{color:var(--gold)}
+@media(max-width:600px){.practice-fields{grid-template-columns:minmax(0,1fr);gap:8px}.practice-card .actions{flex-wrap:wrap}}

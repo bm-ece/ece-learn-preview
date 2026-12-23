@@ -106,6 +106,40 @@ try {
     assert.equal(await page.evaluate(() => state.done.has(11)), true, `${label}: navigation keeps notion progress`);
     assert.equal(await page.evaluate(() => state.labDone.has(0)), true, `${label}: navigation keeps lab progress`);
     assert.deepEqual(errors, [], `${label}: history navigation JavaScript errors`);
+    // Enrichissement : concepts, persistance, quiz guidé et examen blanc.
+    await page.goto(base + 'linux/?view=concept&concept=C-P6-02', { waitUntil: 'load' });
+    assert.match(await page.locator('#app h1').innerText(), /Pagination et MMU/);
+    await page.locator('[data-concept-done]').click();
+    await page.reload();
+    assert.equal(await page.evaluate(() => state.conceptDone.has('C-P6-02')), true);
+    assert.equal(await page.evaluate(() => state.done.has(11)), true);
+    await page.locator('[data-practice-concept]').click();
+    assert.match(await page.locator('#app').innerText(), /Pagination et MMU/);
+    await page.locator('[data-practice-start]').click();
+    const question = await page.evaluate(() => practiceState.session.questions[0]);
+    if(question.type==='RC') await page.locator('#practice-answer').fill(question.correct[0]);
+    else for(const i of question.correct) await page.locator('input[name="practice-choice"][value="'+i+'"]').check();
+    await page.locator('[data-practice-submit]').click();
+    assert.match(await page.locator('#app').innerText(), /Réponse correcte/);
+    page.once('dialog', d=>d.accept());
+    await page.locator('[data-practice-stop]').click();
+    assert.match(await page.locator('#app h1').innerText(), /Bilan/);
+    await page.locator('[data-practice-new]').click();
+    await page.locator('[data-practice-mode="exam"]').click();
+    await page.locator('#practice-part').selectOption('1');
+    await page.locator('[data-practice-start]').click();
+    assert.equal(await page.evaluate(() => practiceState.session.questions.length),20);
+    const examQ = await page.evaluate(() => practiceState.session.questions[0]);
+    if(examQ.type==='RC') await page.locator('#practice-answer').fill(examQ.correct[0]);
+    else for(const i of examQ.correct) await page.locator('input[name="practice-choice"][value="'+i+'"]').check();
+    await page.locator('[data-practice-submit]').click();
+    assert.equal(await page.locator('.practice-card .ok').count(),0);
+    page.once('dialog', d=>d.accept());
+    await page.locator('[data-practice-stop]').click();
+    assert.match(await page.locator('#app').innerText(), /Correction détaillée/);
+    await page.reload();
+    assert.equal(await page.evaluate(() => state.practiceHistory.length),2);
+    assert.deepEqual(errors, [], label+': enrichissement JavaScript errors');
     // Audit exhaustif des 79 fiches : cinq cartes, navigation, QCM et mission de commande.
     await page.evaluate(() => window.ECE_STORAGE.save({ done: [], labDone: [], labStarted: [], attempts: {}, fs: window.ECE_LINUX_INITIAL_FS }));
     for (let notion = 1; notion <= 79; notion++) {

@@ -17,7 +17,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', 'courses/linux/practice/data.js', 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -26,10 +26,10 @@ check('All referenced local JavaScript files exist and parse', () => {
 });
 check('HTML loads the stylesheet and application exactly once', () => {
   assert.equal(html.includes('href="../css/styles.css"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=modular-20261120-2"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 14);
+  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-1"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 17);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 14);
+  assert.equal((html.match(/<\/script>/g) || []).length, 17);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -208,4 +208,41 @@ check('Exact target architecture paths exist', () => {
     'docs/ARCHITECTURE.md','docs/DEPLOIEMENT-PREVIEW.md',
     '.github/workflows/verify-development.yml','README.md'
   ]) assert.ok(read(path).length > 0, path);
+});
+
+check('42 concepts and 140 independent formative questions, source links and stable IDs', () => {
+ const ctx={window:{}};
+ for(const f of ['courses/linux/concepts/data.js','courses/linux/practice/data.js','components/enrichment.js'])runInNewContext(read(f),ctx);
+ const {ECE_CONCEPTS:concepts,ECE_PRACTICE:bank}=ctx.window;
+ const meta=JSON.parse(read('courses/linux/course.json'));
+ assert.equal(meta.totalLearningCards,121);assert.equal(concepts.length,42);assert.equal(bank.length,140);
+ assert.equal(new Set(concepts.map(c=>c.id)).size,42);assert.equal(new Set(bank.map(q=>q.id)).size,140);assert.equal(new Set(bank.map(q=>q.prompt)).size,140);
+ for(let part=1;part<=7;part++){
+  assert.equal(concepts.filter(c=>c.part===part).length,6);
+  const qs=bank.filter(q=>q.part===part);
+  for(const [type,n] of Object.entries({QCU:11,QCM:5,VF:2,RC:2}))assert.equal(qs.filter(q=>q.type===type).length,n);
+  for(const [level,n] of Object.entries({Comprendre:6,Appliquer:8,Analyser:6}))assert.equal(qs.filter(q=>q.level===level).length,n);
+  for(const q of qs){
+   assert.ok(concepts.some(c=>c.id===q.concept&&c.part===part));
+   assert.ok(q.prompt&&q.feedback&&q.correct.length);
+   if(q.type!=='RC'){assert.equal(new Set(q.options).size,q.options.length);assert.equal(q.options.length,q.type==='VF'?2:4);assert.ok(q.correct.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));}
+   else assert.equal(q.options.length,0);
+  }
+  assert.ok(concepts.filter(c=>c.part===part).every(c=>c.source&&c.explanation&&c.example&&c.caution&&c.links.every(id=>id>=1&&id<=79)));
+ }
+ const qcm=bank.find(q=>q.type==='QCM'),rc=bank.find(q=>q.type==='RC'),qcu=bank.find(q=>q.type==='QCU');
+ ctx.qcm=qcm;ctx.rc=rc;ctx.qcu=qcu;
+ assert.equal(runInNewContext('practiceScore(qcm,[0,1])',ctx),1);
+ assert.equal(runInNewContext('practiceScore(qcm,[0])',ctx),.5);
+ assert.equal(runInNewContext('practiceScore(qcm,[0,2])',ctx),0);
+ assert.equal(runInNewContext('practiceScore(qcm,[2,3])',ctx),0);
+ assert.equal(runInNewContext('practiceScore(qcu,[0])',ctx),1);
+ assert.equal(runInNewContext('practiceScore(qcu,[1])',ctx),0);
+ assert.equal(runInNewContext('practiceScore(rc,rc.correct[0])',ctx),1);
+ assert.equal(runInNewContext('practiceScore(rc,"incorrect")',ctx),0);
+ for(let part=1;part<=7;part++){
+  ctx.part=part;
+  assert.equal(runInNewContext('chooseQuestions({mode:"exam",part,concept:""}).length',ctx),20);
+ }
+ assert.equal(runInNewContext('chooseQuestions({mode:"targeted",part:1,concept:"",level:"Analyser",difficulty:"all",type:"all",count:20}).length',ctx),6);
 });

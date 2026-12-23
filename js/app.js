@@ -6,6 +6,10 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const persisted=window.ECE_STORAGE.load();
 const state={
   view:'home',
+  conceptId:CONCEPTS[0].id,
+  conceptDomain:0,
+  conceptDone:new Set(Array.isArray(persisted.conceptDone)?persisted.conceptDone.filter(id=>conceptById(id)):[]),
+  practiceHistory:Array.isArray(persisted.practiceHistory)?persisted.practiceHistory.filter(x=>x&&Number.isFinite(x.points)&&Number.isFinite(x.total)&&x.total>0).slice(-100):[],
   active:0,
   domain:-1,
   search:'',
@@ -45,13 +49,15 @@ state.fs=JSON.parse(JSON.stringify(persisted.fs||initialFS));
 function save() {
   window.ECE_STORAGE.save({
     done: [...state.done],
+    conceptDone:[...state.conceptDone],
+    practiceHistory:state.practiceHistory,
     labDone: [...state.labDone],
     labStarted: [...state.labStarted],
     attempts: state.attempts,
     fs: state.fs
   });
   const n = window.ECE_PROGRESS.summary(state, COMMANDS.length).notions;
-  document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${n}/${COMMANDS.length}</span> notions validées</span>` +
+  document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${n}/${COMMANDS.length}</span> fiches pratiques</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
     `<span class="status-item"><span class="status-value">${state.labDone.size}/7</span> labs réussis</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
@@ -60,6 +66,8 @@ function save() {
 const NAV=[
   ['home','⌂','Accueil'],
   ['catalog','▦','Bibliothèque'],
+  ['concepts','◇','Concepts'],
+  ['practice','✓','Entraînement'],
   ['terminal','⌘','Terminal'],
   ['labs','⚗','Laboratoires'],
   ['sim','◈','Simulateurs'],
@@ -102,12 +110,12 @@ function learningPath(){
 function home(){
   return `<div class="hero"><div class="eyebrow">EXPLORE · COMPRENDS · EXPÉRIMENTE</div><h1>Linux s'apprend<br><span style="color:var(--cyan)">en le pratiquant.</span></h1>` +
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
-    `<div class="actions"><button class="primary" data-nav="catalog">Explorer les ${COMMANDS.length} notions →</button>` +
-    `<button data-nav="labs">Lancer un laboratoire</button>` +
-    `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}<div class="grid"><div class="card"><div class="big">${COMMANDS.length}</div><span class="muted">fiches de commandes et mécanismes</span></div>` +
-    `<div class="card"><div class="big">${state.done.size}</div><span class="muted">fiches validées</span><div class="progress"><div style="width:${state.done.size/COMMANDS.length*100}%"></div></div></div>` +
+    `<div class="actions"><button class="primary" data-nav="catalog">Explorer les ${COMMANDS.length} fiches pratiques →</button>` +
+    `<button data-nav="concepts">42 concepts →</button><button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
+    `<button data-nav="terminal">Ouvrir le terminal</button></div></div>${learningPath()}<div class="grid"><div class="card"><div class="big">${COMMANDS.length}</div><span class="muted">fiches pratiques</span></div>` +
+    `<div class="card"><div class="big">${state.done.size}</div><span class="muted">fiches pratiques validées</span><div class="progress"><div style="width:${state.done.size/COMMANDS.length*100}%"></div></div></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><span class="muted">laboratoires résolus</span></div></div>` +
-    `<h2>Choisir un premier défi</h2>` +
+    `<section class="grid concept-grid" aria-label="Nouveaux parcours"><article class="card"><div class="big">${CONCEPTS.length}</div><h3>Concepts Linux</h3><p class="muted">Mécanismes, architecture et diagnostic.</p><button data-nav="concepts">Étudier les concepts →</button></article><article class="card"><div class="big">${PRACTICE.length}</div><h3>Questions d’entraînement</h3><p class="muted">Réviser avec des questions originales et un examen blanc par chapitre.</p><button data-nav="practice">S’entraîner →</button></article></section><h2>Choisir un premier défi</h2>` +
     `<div class="grid"><div class="card"><div class="iconbox">📂</div><h3>Je découvre les fichiers</h3><p class="muted">Chemins, répertoires, fichiers et métadonnées.</p>` +
     `<button data-learn="1">Commencer avec ls →</button></div>` +
     `<div class="card"><div class="iconbox">🔎</div><h3>J'enquête sur des erreurs</h3><p class="muted">grep, wc, pipes et journaux.</p>` +
@@ -119,7 +127,7 @@ function catalog(){
   return `<div class="hero"><div class="eyebrow">BIBLIOTHÈQUE INTERACTIVE</div><h1>Comprendre chaque commande.</h1>` +
     `<p class="muted">Les fiches commencent par le rôle de la commande, puis présentent un exemple, un piège et un exercice. Recherche une notion et choisis ton domaine.</p>` +
     `<div class="grid"><input id="search" placeholder="Rechercher : grep, permissions, mémoire, fork..." value="${esc(state.search)}" aria-label="Rechercher une commande"><select id="domainselect" aria-label="Filtrer par domaine"><option value="-1">Tous les domaines</option>${PARTS.map((p,i)=>`<option value="${i}" ${state.domain===i?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('')}</select></div></div>` +
-    `<p id="count" class="muted small"></p>` +
+    `<div class="actions"><button data-nav="concepts">Voir les fiches conceptuelles →</button></div><p id="count" class="muted small"></p>` +
     `<div class="grid" id="cards"></div>`;
 }
 function filterCards(){
@@ -601,10 +609,10 @@ function progressView(){
   let counts=window.ECE_PROGRESS.byDomain(PARTS, COMMANDS, state.done);
   return `<div class="hero"><div class="eyebrow">MON PARCOURS</div><h1>Apprendre à ton rythme.</h1>` +
     `<p class="muted">Progression enregistrée localement sur cet appareil. Tu peux exporter ton bilan, mais ce navigateur n'envoie aucune note à un serveur.</p>` +
-    `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Notions travaillées</p></div>` +
+    `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Fiches pratiques travaillées</p></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><p>Laboratoires terminés</p></div>` +
     `<div class="card"><div class="big">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</div><p>Points d'expérience</p></div></div></div>` +
-    `<div class="card"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>`<p><strong>P${i+1} · ${esc(p.title)}</strong><span style="float:right">${n}/${total}</span></p>` +
+    `<div class="card concept-section"><h2>Concepts et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} concepts étudiés · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Concepts</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>`<p><strong>P${i+1} · ${esc(p.title)}</strong><span style="float:right">${n}/${total}</span></p>` +
     `<div class="progress"><div style="width:${n/total*100}%"></div></div>`).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
 }
 function render(){
@@ -615,6 +623,9 @@ function render(){
   app.innerHTML=state.view==='home'?home()
     :state.view==='catalog'?catalog()
     :state.view==='learn'?lesson()
+    :state.view==='concepts'?conceptCatalog()
+    :state.view==='concept'?conceptView()
+    :state.view==='practice'?practiceView()
     :state.view==='terminal'?terminalView()
     :state.view==='labs'?labs()
     :state.view==='lab'?labView()
@@ -637,6 +648,7 @@ document.addEventListener('click',e=>{
   let b=e.target.closest('button');
   if(!b)return;
   let d=b.dataset;
+  if(handleEnrichmentClick(d))return;
   if(d.nav){
     if(d.nav==='catalog'){state.domain=-1;state.search=''}
     goto(d.nav);
@@ -660,10 +672,11 @@ document.addEventListener('click',e=>{
   else if(d.script)runScript();
   else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
-  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),laboratoires:[...state.labDone].map(i=>LABS[i].title),xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
+  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,laboratoires:[...state.labDone].map(i=>LABS[i].title),xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
   else if(d.resetprogress){
     if(confirm('Effacer les validations et points ?')){
       state.done.clear();
+      state.conceptDone.clear();state.practiceHistory=[];clearInterval(practiceTimer);practiceState.session=null;
       state.labDone.clear();
       state.labStarted.clear();
       state.attempts={};
@@ -678,6 +691,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='script')state.scriptSource=e.target.value
 });
 document.addEventListener('change',e=>{
+  handleEnrichmentChange(e);
   if(e.target.id==='domainselect'){state.domain=+e.target.value;filterCards();navRender();window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()))}
   if(e.target.dataset.perm!==undefined){let a=(state.perm||'754').split('');a[+e.target.dataset.perm]=e.target.value;state.perm=a.join('');$('simcontent').innerHTML=simContent()}
 });
@@ -720,7 +734,7 @@ function syncFooterAtEnd(){
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFooterAtEnd,{passive:true});
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFloatingStatus,{passive:true});
 if(typeof window.addEventListener==='function')window.addEventListener('resize',syncFooterAtEnd);
-const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.sim=initialRoute.sim;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
+const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.sim=initialRoute.sim;state.conceptId=initialRoute.conceptId;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
 render();
 syncFooterAtEnd();
 syncFloatingStatus();
