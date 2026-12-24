@@ -235,17 +235,34 @@ check('42 concepts and 490 independent formative questions, source links and sta
    else assert.equal(q.options.length,0);
    if(q.type==='QCM')assert.equal(new Set(q.correct).size,2);
    if(q.type==='QCU'||q.type==='VF')assert.equal(q.correct.length,1);
+   if(q.source!==undefined)assert.ok(typeof q.source==='string' && q.source.trim());
+   ctx.testQ=q;
+   assert.equal(runInNewContext('practiceScore(testQ,testQ.type==="RC"?testQ.correct[0]:testQ.correct)',ctx),1);
+   if(q.type==='RC')for(const accepted of q.correct){ctx.accepted=accepted;assert.equal(runInNewContext('practiceScore(testQ,accepted)',ctx),1);}
+   else {
+    ctx.testWrong=q.options.map((_,i)=>i).filter(i=>!q.correct.includes(i));
+    assert.equal(runInNewContext('practiceScore(testQ,testWrong)',ctx),0);
+    if(q.type==='QCM'){
+      for(let bits=0;bits<16;bits++){
+        ctx.testSelection=q.options.map((_,i)=>i).filter(i=>bits & (1<<i));
+        const expected=Math.max(0,Math.min(1,ctx.testSelection.reduce((n,i)=>n+(q.correct.includes(i)?.5:-.5),0)));
+        assert.equal(runInNewContext('practiceScore(testQ,testSelection)',ctx),expected);
+      }
+    }
+   }
   }
   assert.ok(concepts.filter(c=>c.part===part).every(c=>c.source&&c.explanation&&c.example&&c.caution&&c.links.every(id=>id>=1&&id<=79)));
  }
  const qcm=bank.find(q=>q.type==='QCM'),rc=bank.find(q=>q.type==='RC'),qcu=bank.find(q=>q.type==='QCU');
  ctx.qcm=qcm;ctx.rc=rc;ctx.qcu=qcu;
- assert.equal(runInNewContext('practiceScore(qcm,[0,1])',ctx),1);
- assert.equal(runInNewContext('practiceScore(qcm,[0])',ctx),.5);
- assert.equal(runInNewContext('practiceScore(qcm,[0,2])',ctx),0);
- assert.equal(runInNewContext('practiceScore(qcm,[2,3])',ctx),0);
- assert.equal(runInNewContext('practiceScore(qcu,[0])',ctx),1);
- assert.equal(runInNewContext('practiceScore(qcu,[1])',ctx),0);
+ ctx.wrongQcm=qcm.options.map((_,i)=>i).filter(i=>!qcm.correct.includes(i));
+ ctx.wrongQcu=qcu.options.map((_,i)=>i).find(i=>!qcu.correct.includes(i));
+ assert.equal(runInNewContext('practiceScore(qcm,qcm.correct)',ctx),1);
+ assert.equal(runInNewContext('practiceScore(qcm,[qcm.correct[0]])',ctx),.5);
+ assert.equal(runInNewContext('practiceScore(qcm,[qcm.correct[0],wrongQcm[0]])',ctx),0);
+ assert.equal(runInNewContext('practiceScore(qcm,wrongQcm)',ctx),0);
+ assert.equal(runInNewContext('practiceScore(qcu,qcu.correct)',ctx),1);
+ assert.equal(runInNewContext('practiceScore(qcu,[wrongQcu])',ctx),0);
  assert.equal(runInNewContext('practiceScore(rc,rc.correct[0])',ctx),1);
  assert.equal(runInNewContext('practiceScore(rc,"incorrect")',ctx),0);
  const draw=(options,random)=>{ctx.options=options;ctx.random=random;return Array.from(runInNewContext('chooseQuestions(options,random)',ctx))};

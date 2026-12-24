@@ -29,7 +29,7 @@ Les intitulés des deux collections sont harmonisés sur les onglets, les retour
 ## Phase 2 — Évaluation formative et entraînement (recette Preview)
 
 ### Banque
-- 490 questions, soit 70 par domaine : 37 QCU, 18 QCM, 8 V/F (4 vraies, 4 fausses) et 7 réponses courtes. Le lot initial de 140 questions est conservé sans changement d'identifiant ni de contenu.
+- 490 questions, soit 70 par domaine : 37 QCU, 18 QCM, 8 V/F (4 vraies, 4 fausses) et 7 réponses courtes. Les identifiants des 140 questions initiales sont conservés ; les contenus ont été révisés lors de la recette pédagogique du 24 décembre.
 - Les sept fichiers `courses/linux/practice/p1.js` à `p7.js` ajoutent chacun 50 questions rédigées pour le site (ID EP-Pn-21 à EP-Pn-70). Ils utilisent le même modèle de données et les six fiches conceptuelles du domaine comme références de révision.
 - Le référentiel enseignant inspire les formats, les niveaux cognitifs et les quotas ; les énoncés Moodle ne sont ni copiés ni importés. Un contrôle lexical des énoncés normalisés des deux banques n'a relevé ni égalité exacte ni forte similarité (Jaccard ≥ 0,70 sur les mots significatifs, pour les énoncés d'au moins quatre mots significatifs). Cela ne remplace pas une revue sémantique ou pédagogique par l'enseignant.
 - Le niveau cognitif et la difficulté sont renseignés par question ; les deux axes sont indépendants. Les classifications, les distracteurs et les corrections restent à valider pédagogiquement. Les réponses correctes du site public sont consultables dans son code.
@@ -46,3 +46,12 @@ Les intitulés des deux collections sont harmonisés sur les onglets, les retour
 - Tests automatiques de validation de la structure des 490 questions, des références aux 42 fiches, des quotas, de l'équilibre vrai/faux et du barème.
 - 120 tirages successifs déterministes par domaine (840 au total), contrôle des quotas, de la diversité, de la couverture des 70 questions et de l'absence de répétition immédiate dans cet échantillon.
 - Tests navigateur des filtres, de la correction différée, du nouveau tirage, du chronomètre et de l'historique.
+
+### Recette pédagogique — 24 décembre 2026
+
+- Relecture des 490 questions, confrontées aux chapitres LaTeX ; 381 fiches de question ont été modifiées (dont 120 énoncés, 310 ensembles de propositions et 48 explications). Les identifiants, les types, les quotas et le barème restent stables. La réussite historique d'une session n'est pas recalculée.
+- Rédaction en français naturel et distracteurs fondés sur des confusions techniques plausibles ; correction des ambiguïtés et des références à l'ordre des réponses. Les exercices sur les outils et les scénarios sont écrits à partir des cours, indépendamment des évaluations notées.
+- Couverture renforcée : GNU, FHS, démarrage et manuel ; xargs, awk et sed ; conditions, boucles, cron, débogage et shebang ; signaux et terminaison des processus ; umask, propriétaires/groupes et fstab ; mmap et sysctl ; SSH, Docker, traceroute et recherche DNS. 35 questions comportent une référence de cours spécifique, vérifiée dans les sources LaTeX ; la fiche conceptuelle reste accessible.
+- Classification affinée : 158 Comprendre, 211 Appliquer, 121 Analyser ; les niveaux et les difficultés sont des indications pédagogiques et non des mesures psychométriques issues d'étudiants.
+- Contrôle d'indépendance effectué après rédaction : comparaison des 490 énoncés formatifs aux 490 énoncés des évaluations officielles (240 100 paires, normalisation, similarité de mots significatifs, sous-chaînes et n-grammes). Aucun doublon exact ni alerte forte après revue. Aucun texte, corrigé, fichier ou identifiant Moodle n'est ajouté au site. Les recouvrements de notions et de vocabulaire Linux restent naturels ; le contrôle lexical n'est pas une preuve d'absence de toute proximité sémantique.
+- 840 tirages vérifiés après révision ; les quotas historiques et la séparation des évaluations notées ne changent pas. La reprise d'une session interrompue par actualisation reste hors de ce lot.

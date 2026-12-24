@@ -144,7 +144,7 @@ function practiceCorrection(q,response,order=q.options.map((_,i)=>i)){
    const label=correct?(chosen?'Choix correct':'Réponse attendue non sélectionnée'):(chosen?'Choix incorrect':'Non sélectionnée');
    return `<li><strong>${label} :</strong> ${esc(q.options[i])}</li>`;
  }).join('')}</ul>`;
- return `<div class="${score===1?'ok':score>0?'warn':'bad'} practice-section"><strong>${score===1?'Réponse correcte':score>0?'Réponse partiellement correcte':'À revoir'} · ${score.toLocaleString('fr-FR')}/1</strong><p>Réponse attendue : ${esc(answer)}</p>${options}<p><strong>Explication :</strong> ${esc(q.feedback)}</p><p class="small">P${q.part} · ${esc(c.source)} — <button data-concept="${c.id}">Revoir la fiche conceptuelle</button></p></div>`;
+ return `<div class="${score===1?'ok':score>0?'warn':'bad'} practice-section"><strong>${score===1?'Réponse correcte':score>0?'Réponse partiellement correcte':'À revoir'} · ${score.toLocaleString('fr-FR')}/1</strong><p>Réponse attendue : ${esc(answer)}</p>${options}<p><strong>Explication :</strong> ${esc(q.feedback)}</p><p class="small">P${q.part} · ${esc(q.source||c.source)} — <button data-concept="${c.id}">Revoir la fiche conceptuelle</button></p></div>`;
 }
 function practiceResults(s){
  const points=s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0),total=s.questions.length;

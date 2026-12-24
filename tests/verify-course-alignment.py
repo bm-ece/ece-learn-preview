@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 archives = sorted(Path(sys.argv[1]).glob("*.zip"))
 assert len(archives) == 7, "Provide exactly seven chapter archives"
 data = json.loads(subprocess.check_output(
-    ["node", "-e", 'global.window={};require("./courses/linux/concepts/data.js");require("./courses/linux/lessons/data.js");console.log(JSON.stringify({concepts:window.ECE_CONCEPTS,alignment:window.ECE_LINUX_DATA.alignment}))'],
+    ["node", "-e", 'global.window={};require("./courses/linux/concepts/data.js");require("./courses/linux/lessons/data.js");require("./courses/linux/practice/data.js");for(let p=1;p<=7;p++)require("./courses/linux/practice/p"+p+".js");console.log(JSON.stringify({concepts:window.ECE_CONCEPTS,alignment:window.ECE_LINUX_DATA.alignment,practice:window.ECE_PRACTICE}))'],
     cwd=root,
 ))
 def normalize(s):
@@ -52,3 +52,11 @@ for c in data["concepts"]:
     for source in [c["source"], *c["additionalSources"]]:
         assert source in headings, f"Unmatched concept source {c['id']}: {source}"
 print("PASS: 79 practical cards and 42 concept cards reference real pre-Lab headings in the seven courses.")
+
+assert len(data["practice"]) == 490
+concepts = {c["id"]: c for c in data["concepts"]}
+for q in data["practice"]:
+    source = q.get("source", concepts[q["concept"]]["source"])
+    headings = {title for _, title in headers[q["part"]]}
+    assert source in headings, f"Unmatched question source {q['id']}: {source}"
+print("PASS: 490 formative questions reference pre-Lab course headings.")
