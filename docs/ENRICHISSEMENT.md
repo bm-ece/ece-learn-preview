@@ -57,3 +57,25 @@ Les intitulés des deux collections sont harmonisés sur les onglets, les retour
 - Classification affinée : 158 Comprendre, 211 Appliquer, 121 Analyser ; les niveaux et les difficultés sont des indications pédagogiques et non des mesures psychométriques issues d'étudiants.
 - Contrôle d'indépendance effectué après rédaction : comparaison des 490 énoncés formatifs aux 490 énoncés des évaluations officielles (240 100 paires, normalisation, similarité de mots significatifs, sous-chaînes et n-grammes). Aucun doublon exact ni alerte forte après revue. Aucun texte, corrigé, fichier ou identifiant Moodle n'est ajouté au site. Les recouvrements de notions et de vocabulaire Linux restent naturels ; le contrôle lexical n'est pas une preuve d'absence de toute proximité sémantique.
 - 840 tirages vérifiés après révision ; les quotas historiques et la séparation des évaluations notées ne changent pas. La reprise d'une session interrompue par actualisation reste hors de ce lot.
+
+
+## Phase 3 — Simulateurs interactifs (recette Preview)
+
+Dix expériences locales, couvrant les sept domaines et reliées dans les deux sens aux fiches conceptuelles. Les quatre entrées historiques (`process`, `permissions`, `memory`, `network`) sont conservées ; `process` reste l’ordonnanceur. Les états des expériences ne modifient ni les fichiers virtuels du terminal, ni les XP, ni la progression, ni les questions formatives. Réinitialisation indépendante et état éphémère au rechargement.
+
+| Domaine | Simulateur / ID | Expérience |
+| --- | --- | --- |
+| P1 | Architecture Linux / architecture | Démarrage firmware → chargeur → noyau → PID 1 → services ; appels read, write, getpid. |
+| P2 | Tubes et redirections / pipes | grep puis wc, stdout/stderr, >, >> et ordre de 2>&1. Fichier virtuel isolé. |
+| P3 | Environnement Bash / shell | export, expansion entre guillemets, statut de pipeline et pipefail. |
+| P4 | Ordonnancement CPU / process | FCFS, SJF non préemptif et Round Robin, quantum, arrivées, chronogramme et temps de réponse/attente/séjour. |
+| P4 | Cycle des processus / lifecycle | fork, exec, SIGSTOP, SIGCONT, exit, zombie, wait bloquant et récupération du statut. |
+| P5 | Inodes et fichiers / filesystem | Deux noms physiques, lien symbolique pendant, descripteur conservant un fichier sans nom. |
+| P5 | Permissions et umask / permissions | Classes rwx, fichier/répertoire, vérification des accès et masque de création. |
+| P6 | Mémoire virtuelle / memory | Adresses, pages et cadres, déplacement, défauts de page, FIFO/LRU, accès et pression illustrative. |
+| P7 | Diagnostic réseau / network | Scénarios de DNS, routage, interface et service, diagnostic par étapes. |
+| P7 | Conteneurs Linux / containers | Visibilité des PID, namespaces, quota cgroup CPU illustratif, noyau partagé. |
+
+Les références conceptuelles renvoient aux sections des sept supports LaTeX. Les algorithmes d'ordonnancement et de remplacement constituent des extensions didactiques : ils ne prétendent pas reproduire le comportement de la version actuelle du noyau. Pages de 256 octets pour faciliter les calculs ; ordonnanceur mono-CPU sans coûts de commutation ; droits classiques hors ACL et root ; scénarios Bash/réseau/conteneurs déterministes. Les dix expériences ne constituent pas une émulation système complète.
+
+Contrôles : essais déterministes des modèles (chronogrammes, états, inodes, masques, traduction d’adresse, défauts FIFO/LRU et ordre des flux) ; essais navigateur sur ordinateur/mobile des dix activités et de leurs liens directs, avec retour vers la fiche associée. La validation visuelle et pédagogique reste à effectuer sur Preview.

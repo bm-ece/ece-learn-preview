@@ -658,6 +658,7 @@ document.addEventListener('click',e=>{
   if(!b)return;
   let d=b.dataset;
   if(handleEnrichmentClick(d))return;
+  if(handleSimClick(d,b))return;
   if(d.collectionTab){
     if(d.collectionTab===state.view)return;
     state.search=''; // Une recherche est propre au type de fiche ; le domaine reste commun.
@@ -695,9 +696,6 @@ document.addEventListener('click',e=>{
     let l=LABS[state.lab],step=labSteps[state.lab]||0;state.labLog=(state.labLog||'')+'Solution de référence : '+l.steps[step][1]+'\n';labSteps[state.lab]=step+1;if(step+1===l.steps.length){state.labDone.add(state.lab);save()}render()}
   else if(d.clear){state.termLog='';render()}
   else if(d.resetfs){if(confirm('Réinitialiser les fichiers virtuels ?')){state.fs=JSON.parse(JSON.stringify(initialFS));save();render()}}
-  else if(d.sim){state.sim=d.sim;goto('sim')}
-  else if(d.tick){state.simTick++;render()}
-  else if(d.tickreset){state.simTick=0;render()}
   else if(d.script)runScript();
   else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
@@ -716,13 +714,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='search'){state.search=e.target.value;filterCards()}
-  if(e.target.id==='ram'){state.ram=+e.target.value;let focused=document.activeElement;let pos=state.ram;$('simcontent').innerHTML=simContent();$('ram').focus()}
+  handleSimInput(e);
   if(e.target.id==='script')state.scriptSource=e.target.value
 });
 document.addEventListener('change',e=>{
   handleEnrichmentChange(e);
   if(e.target.id==='domainselect'){state.domain=+e.target.value;filterCards();navRender();window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()))}
-  if(e.target.dataset.perm!==undefined){let a=(state.perm||'754').split('');a[+e.target.dataset.perm]=e.target.value;state.perm=a.join('');$('simcontent').innerHTML=simContent()}
+  handleSimChange(e);
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='cmd'){

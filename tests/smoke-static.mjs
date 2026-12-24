@@ -26,8 +26,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=formation-20261223-5"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=formation-20261223-7"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261224-1"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261224-1"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 24);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 24);
@@ -382,4 +382,56 @@ check('Phase 1: complete source references, objectives and reciprocal navigation
    assert.ok(linked.length&&linked.every(id=>id>=1&&id<=commands.length));
    for(const id of linked){ctx.lessonId=id;assert.ok(runInNewContext('linkedConcepts(lessonId).some(c=>c.id===conceptId)',ctx))}
  }
+});
+
+check('Phase 3: 10 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+ const ctx={window:{}};
+ runInNewContext(read('courses/linux/concepts/data.js'),ctx);
+ runInNewContext(read('courses/linux/simulators/index.js'),ctx);
+ ctx.assert=assert;
+ runInNewContext(`
+ const ids=SIMULATORS.map(s=>s.id);
+ assert.equal(ids.length,10);
+ assert.equal(new Set(ids).size,10);
+ assert.equal(new Set(SIMULATORS.map(s=>s.part)).size,7);
+ for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
+ for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
+ assert.equal(simulatorExists('not-a-simulator'),false);
+ for(const policy of ['rr','fcfs','sjf'])for(const q of [1,2,3,4]){
+   const s=newScheduler(policy,q);
+   while(scheduleTick(s))assert.ok(s.time<=12);
+   assert.equal(s.time,12);
+   assert.equal(s.history.length,12);
+   for(const j of s.jobs){
+     assert.equal(j.left,0);assert.equal(s.history.filter(pid=>pid===j.pid).length,j.burst);
+     assert.ok(j.start>=j.arrival&&j.end-j.arrival-j.burst>=0);
+   }
+   if(policy==='fcfs')assert.equal(s.history.join(','),'101,101,101,101,102,102,103,103,103,103,103,103');
+ }
+ const rr=newScheduler('rr',2);while(scheduleTick(rr)){};assert.equal(rr.history.join(','),'101,101,102,102,103,103,101,101,103,103,103,103');
+ const life=newLifecycle();assert.ok(lifecycleAction(life,'fork'));assert.equal(life.child.pid,201);
+ lifecycleAction(life,'exec');assert.equal(life.child.pid,201);assert.equal(life.child.program,'grep');
+ lifecycleAction(life,'stop');assert.equal(life.child.status,'STOPPED');lifecycleAction(life,'continue');assert.equal(life.child.status,'READY');
+ lifecycleAction(life,'exit');assert.equal(life.child.status,'ZOMBIE');lifecycleAction(life,'wait');assert.equal(life.child,null);assert.ok(life.waited);
+ const wait=newLifecycle();lifecycleAction(wait,'fork');lifecycleAction(wait,'wait');assert.equal(wait.parent,'WAITING');lifecycleAction(wait,'exit');assert.equal(wait.parent,'RUNNING');assert.ok(wait.waited);
+ const f=newFilesystem();for(const a of ['hard','sym','open','write','unlink'])fsAction(f,a);
+ assert.equal(f.entries['rapport.txt'],undefined);assert.equal(f.entries['copie.txt'].inode,41);assert.equal(f.entries.raccourci.target,'rapport.txt');assert.equal(f.nodes[41].text,'rapport modifié via copie.txt');
+ fsAction(f,'unlinkhard');assert.ok(f.nodes[41]);fsAction(f,'close');assert.equal(f.nodes[41],undefined);
+ assert.equal(maskedMode('666','022'),'644');assert.equal(maskedMode('777','022'),'755');assert.equal(maskedMode('666','137'),'640');
+ assert.equal(permissionAllowed('754','group','dir','write'),false);assert.equal(permissionAllowed('730','group','dir','write'),true);
+ assert.equal(permissionAllowed('740','owner','file','write'),true);assert.equal(permissionAllowed('740','group','file','execute'),false);
+ for(const policy of ['fifo','lru']){
+   const m=newMemory(policy,3);for(const p of [0,1,2,0,3,0])assert.ok(accessPage(m,p*256+42));
+   assert.equal(m.faults,policy==='fifo'?5:4);assert.equal(m.hits,policy==='fifo'?1:2);
+   assert.equal(m.last.physical,m.last.frame*256+42);assert.equal(m.last.offset,42);
+   assert.equal(accessPage(m,2048),false);assert.equal(m.time,6);
+ }
+ assert.equal(pipeScenario('pipeline').terminal,'2');
+ assert.equal(pipeScenario('redirect').fd2,'rapport.txt');assert.equal(pipeScenario('reverse').fd2,'terminal');
+ assert.match(pipeScenario('reverse').terminal,/introuvable/);assert.doesNotMatch(pipeScenario('reverse').file,/introuvable/);
+ assert.ok(pipeScenario('append','ancien').file.startsWith('ancien'));
+ assert.ok(!pipeScenario('redirect','ancien').file.includes('ancien'));
+ assert.equal(architectureSteps({mode:'boot'}).length,5);
+ assert.equal(architectureSteps({mode:'call',operation:'pid'})[1][1],'getpid()');
+ `,ctx);
 });

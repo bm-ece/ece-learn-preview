@@ -1171,3 +1171,51 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .dashboard-card button{justify-self:start;max-width:100%;white-space:normal}
 @media(max-width:1199px){.home-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.home-dashboard{grid-template-columns:minmax(0,1fr)}}
+
+/* Phase 3 — laboratoire de simulation. Couleurs des tokens ECE, aucun CSS parallèle. */
+.sim-hero{padding-bottom:24px}
+.sim-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:20px;position:relative;z-index:1}
+.sim-nav-item{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:6px;min-width:0;white-space:normal;padding:12px 14px;min-height:106px}
+.sim-nav-item strong{font-size:14px;line-height:1.35;color:var(--fg)}
+.sim-nav-desc{font-size:12px;color:var(--muted);line-height:1.35}
+.sim-domain{font-size:11px;font-weight:800;color:var(--cyan)}
+.sim-nav-item.selected,.sim-tile.selected,.sim-page.selected{border-color:var(--cyan);background:var(--p2);box-shadow:inset 0 0 0 1px var(--cyan)}
+.sim-panel,.sim-related{margin-bottom:14px}
+.sim-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.sim-panel-head h2{margin:0 0 6px}
+.sim-panel-head p{margin:0}
+.sim-panel h3{margin:18px 0 10px}
+.sim-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:12px 0}
+.sim-field{display:flex;flex-direction:column;gap:6px;flex:1 1 190px;min-width:0;font-size:13px;color:var(--muted)}
+.sim-field input,.sim-field select{width:100%;min-width:0}
+.sim-stats,.sim-mini-grid,.sim-frame-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:14px 0}
+.sim-stat,.sim-tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.sim-stat{display:flex;flex-direction:column;gap:6px}.sim-stat strong{font-size:clamp(17px,2.4vw,25px);color:var(--cyan);line-height:1.3}
+.sim-stat span,.sim-tile span,.sim-tile small{font-size:13px;color:var(--muted)}
+.sim-tile h3{margin:6px 0 12px}.sim-tile p:last-child{margin-bottom:0}
+.sim-tile .code{margin:8px 0}
+.sim-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;list-style:none;padding:0;counter-reset:none;margin:16px 0}
+.sim-flow li{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.sim-flow li strong{color:var(--fg);font-size:14px}.sim-flow li span{font-size:12px;line-height:1.45}
+.sim-flow li.current{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan);background:var(--p2)}
+.sim-flow li.completed{border-color:var(--green)}
+.sim-output,.sim-log{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:8px;padding:12px 14px;margin:14px 0;overflow-wrap:anywhere}
+.sim-log{max-height:230px;overflow:auto;line-height:1.75;font-family:ui-monospace,monospace;font-size:13px}
+.sim-good{border-color:var(--green);color:var(--green)}.sim-error{border-color:var(--red);color:var(--red)}
+.sim-observe{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}.sim-observe summary{cursor:pointer;font-weight:700;color:var(--cyan)}
+.sim-note{margin-top:20px;line-height:1.5}
+.sim-timeline{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sim-slot{display:flex;flex-direction:column;align-items:center;min-width:43px;padding:8px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.sim-slot span{font-size:11px;color:var(--muted)}.sim-slot strong{font-size:13px;color:var(--fg)}
+.sim-slot.pid-101{border-color:var(--cyan)}.sim-slot.pid-102{border-color:var(--green)}.sim-slot.pid-103{border-color:var(--gold)}
+.sim-table{overflow-x:auto;margin-top:15px}.sim-table table{min-width:360px}.sim-table td,.sim-table th{padding:9px}
+.sim-node{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--line);padding:10px 0}
+.sim-node code{white-space:normal;overflow-wrap:anywhere}
+.sim-page-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:8px;margin:12px 0}
+.sim-page{display:flex;align-items:flex-start;flex-direction:column;gap:5px;padding:10px;white-space:normal;min-width:0}
+.sim-page small,.sim-page span{font-size:11px;color:var(--muted)}.sim-page.resident{border-color:var(--green)}
+.sim-frame-grid .sim-tile{display:flex;flex-direction:column;gap:8px}
+.sim-kernel{display:grid;gap:6px;text-align:center;padding:14px;border:1px solid var(--cyan);border-radius:12px;background:var(--p2)}
+.sim-kernel span{color:var(--muted)}.sim-kernel strong:last-child{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:600px){.sim-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sim-nav-item{padding:10px;min-height:112px}.sim-nav-desc{font-size:11px}.sim-panel{padding:14px}.sim-panel-head>button{width:100%}.sim-field{flex-basis:100%}.sim-hero{padding:16px}.sim-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.sim-nav,.sim-flow{grid-template-columns:minmax(0,1fr)}}

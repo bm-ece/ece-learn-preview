@@ -423,8 +423,8 @@ try {
     assert.deepEqual(failedAssets, [], `${label}: laboratory assets`);
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
-    assert.equal(await page.locator('[data-sim]').count(), 4, `${label}: four simulator choices`);
-    for (const kind of ['permissions', 'memory', 'network', 'process']) {
+    assert.equal(await page.locator('[data-sim]').count(), 10, `${label}: ten simulator choices`);
+    for (const kind of ['architecture','pipes','shell','permissions','filesystem','memory','network','containers','lifecycle','process']) {
       await page.locator(`[data-sim="${kind}"]`).click();
       assert.ok((await page.locator('#simcontent').innerText()).trim().length > 100, `${label}: ${kind} simulator empty`);
     }
@@ -449,6 +449,62 @@ try {
     for (const stage of ['DNS', 'ROUTAGE', 'INTERFACE', 'SOCKET']) {
       assert.ok((await page.locator('#simcontent').innerText()).includes(stage), `${label}: network stage ${stage}`);
     }
+    // Phase 3: vérifier de vraies transitions, les routes et chaque nouveau modèle.
+    const action = key => page.locator('[data-sim-action="'+key+'"]').click();
+    const field = (key,value) => page.locator('[data-sim-field="'+key+'"]').selectOption(value);
+    const openSim = id => page.locator('[data-sim="'+id+'"]').click();
+    await openSim('architecture');
+    await field('archMode','boot'); await action('archNext');
+    assert.match(await page.locator('.sim-flow [aria-current="step"]').innerText(),/Chargeur/);
+    await openSim('process'); await field('policy','fcfs'); await action('scheduleAll');
+    assert.equal(await page.evaluate(()=>simState.scheduler.time),12);
+    assert.equal(await page.locator('.sim-slot').count(),12);
+    await field('policy','rr'); await action('scheduleAll');
+    assert.equal(await page.evaluate(()=>simState.scheduler.jobs.every(j=>j.left===0)),true);
+    await openSim('lifecycle'); await action('life-fork'); await action('life-exec'); await action('life-exit');
+    assert.match(await page.locator('#simcontent').innerText(),/ZOMBIE/);
+    await action('life-wait'); assert.equal(await page.evaluate(()=>simState.lifecycle.child),null);
+    await action('reset'); await action('life-fork'); await action('life-wait');
+    assert.match(await page.locator('#simcontent').innerText(),/WAITING/);
+    await action('life-exit'); assert.equal(await page.evaluate(()=>simState.lifecycle.waited),true);
+    await openSim('filesystem'); await action('fs-hard'); await action('fs-sym'); await action('fs-open'); await action('fs-unlink');
+    assert.match(await page.locator('#simcontent').innerText(),/Lien pendant/);
+    await action('fs-unlinkhard'); assert.equal(await page.evaluate(()=>!!simState.filesystem.nodes[41]),true);
+    await action('fs-close'); assert.equal(await page.evaluate(()=>!!simState.filesystem.nodes[41]),false);
+    await openSim('permissions'); await field('mask','077');
+    assert.match(await page.locator('#simcontent').innerText(),/600 · rw-------/);
+    await field('permSubject','others'); assert.match(await page.locator('.sim-output').innerText(),/Accès refusé/);
+    await openSim('memory'); await field('memFrames','3'); await field('memPolicy','fifo'); await action('mem-demo');
+    assert.equal(await page.evaluate(()=>simState.memory.faults),5);
+    await field('memPolicy','lru'); await action('mem-demo');
+    assert.equal(await page.evaluate(()=>simState.memory.faults),4);
+    await page.locator('#sim-address').fill('769'); await action('mem-address');
+    assert.equal(await page.evaluate(()=>simState.memory.last.offset),1);
+    await openSim('pipes'); await field('pipeMode','reverse'); await action('pipe-run');
+    assert.match(await page.locator('.sim-output, .sim-tile').allTextContents().then(x=>x.join(' ')),/introuvable/);
+    assert.equal(await page.evaluate(()=>simState.pipes.last.fd2),'terminal');
+    await field('pipeMode','redirect'); await action('pipe-run');
+    assert.equal(await page.evaluate(()=>simState.pipes.last.fd2),'rapport.txt');
+    await openSim('shell'); await field('shellExport','yes'); await field('shellQuote','no'); await field('shellFail','yes'); await action('shell-run');
+    assert.match(await page.locator('#simcontent').innerText(),/1 \(échec\)/);
+    await openSim('network'); await field('networkFault','ROUTAGE'); await action('network-next'); await action('network-next');
+    assert.match(await page.locator('.sim-output').innerText(),/Échec détecté : ROUTAGE/);
+    await action('network-repair'); for(let i=0;i<4;i++)await action('network-next');
+    assert.match(await page.locator('.sim-output').innerText(),/Toutes les étapes/);
+    await openSim('containers'); await field('containerNS','no'); await field('containerLimit','no');
+    assert.match(await page.locator('#simcontent').innerText(),/PID 4201/);
+    assert.match(await page.locator('#simcontent').innerText(),/100%/);
+    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers']){
+      await page.goto(base+'linux/?view=sim&simulateur='+id);
+      assert.equal(await page.evaluate(()=>state.sim),id);
+      assert.equal(await page.locator('[data-sim="'+id+'"]').getAttribute('aria-pressed'),'true');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': no horizontal overflow '+id);
+    }
+    await page.goto(base+'linux/?view=sim&simulateur=invalid');assert.equal(await page.evaluate(()=>state.view),'home');
+    await page.goto(base+'linux/?view=concept&concept=C-P6-02');await page.locator('[data-sim="memory"]').click();
+    assert.equal(await page.evaluate(()=>state.sim),'memory');
+    await page.locator('.sim-related [data-concept="C-P6-02"]').click();
+    assert.equal(await page.evaluate(()=>state.conceptId),'C-P6-02');
     assert.deepEqual(errors, [], `${label}: simulator JavaScript errors`);
     // Préparer une seconde matière sans publier de cours fictif ni modifier le catalogue réel.
     const futurePage = await browser.newPage({ viewport });

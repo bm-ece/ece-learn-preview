@@ -79,7 +79,7 @@ Le portail propose **ING1, ING2 et ING3**. Le cours Linux est associé **à ING3
 
 ## Cours Linux
 
-Le cours contient **79 notions**, réparties en **7 domaines et 14 séances**, ainsi que **7 laboratoires**, **28 commandes de référence**, un terminal, l'atelier Bash et **4 simulateurs**. Les données sont organisées sous `courses/linux/`.
+Le cours contient **79 notions**, réparties en **7 domaines et 14 séances**, ainsi que **7 laboratoires**, **28 commandes de référence**, un terminal, l'atelier Bash et **10 simulateurs**. Les données sont organisées sous `courses/linux/`.
 
 La navigation directe est prise en charge :
 
@@ -87,7 +87,9 @@ La navigation directe est prise en charge :
 | --- | --- |
 | Notion 12 | `/ece-learn/linux/?view=learn&notion=12` |
 | Laboratoire 3 | `/ece-learn/linux/?view=lab&lab=3` |
-| Simulateur de processus | `/ece-learn/linux/?view=sim&simulateur=process` |
+| Ordonnancement CPU (route historique) | `/ece-learn/linux/?view=sim&simulateur=process` |
+| Cycle des processus | `/ece-learn/linux/?view=sim&simulateur=lifecycle` |
+| Mémoire virtuelle | `/ece-learn/linux/?view=sim&simulateur=memory` |
 | Bibliothèque | `/ece-learn/linux/?view=catalog` |
 
 ## Persistance

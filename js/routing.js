@@ -22,7 +22,7 @@ function routeFromURL(){
  if(view==='learn'){const n=Number(p.get('notion'));if(!Number.isInteger(n)||n<1||n>COMMANDS.length)return null;route.active=n-1}
  if(isCollectionView(view)&&p.has('domaine')){const n=Number(p.get('domaine'));if(!Number.isInteger(n)||n<1||n>PARTS.length)return null;route.domain=n-1}
  if(view==='lab'){const n=Number(p.get('lab'));if(!Number.isInteger(n)||n<1||n>LABS.length)return null;route.lab=n-1}
- if(view==='sim'&&p.has('simulateur'))route.sim=p.get('simulateur');
+ if(view==='sim'&&p.has('simulateur')){const id=p.get('simulateur');if(!simulatorExists(id))return null;route.sim=id}
  return route;
 }
 // Le panneau principal défile indépendamment sur ordinateur ; sur mobile, c'est la fenêtre.
