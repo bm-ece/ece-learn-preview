@@ -293,6 +293,21 @@ check('42 concepts and 490 independent formative questions, source links and sta
  assert.equal(targeted.length,bank.filter(q=>q.part===1&&q.concept===options.concept&&q.level===options.level).length);
  assert.ok(targeted.length>0&&targeted.every(q=>q.part===1&&q.concept===options.concept&&q.level===options.level));
  assert.equal(draw({...options,concept:'C-P7-06'},random).length,0);
+ for(let part=1;part<=7;part++){
+  for(const count of [5,10,20,40,70]){
+   const guided=draw({...options,mode:'guided',part,concept:'',level:'Analyser',difficulty:'Approfondi',type:'RC',count},random);
+   const levels=['Comprendre','Appliquer','Analyser'];
+   assert.equal(guided.length,count);
+   assert.equal(new Set(guided.map(q=>q.id)).size,count);
+   assert.ok(guided.every(q=>q.part===part));
+   assert.equal(new Set(guided.map(q=>q.level)).size,3);
+   assert.ok(guided.every((q,i)=>i===0||levels.indexOf(guided[i-1].level)<=levels.indexOf(q.level)));
+  }
+ }
+ const guidedTopic=draw({...options,mode:'guided'},random);
+ assert.equal(guidedTopic.length,bank.filter(q=>q.part===1&&q.concept===options.concept).length);
+ assert.ok(guidedTopic.every(q=>q.concept===options.concept));
+
 });
 
 check('Unified library shares domains, filtering, title and two collection tabs', () => {

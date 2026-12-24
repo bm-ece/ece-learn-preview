@@ -35,17 +35,19 @@ Les intitulés des deux collections sont harmonisés sur les onglets, les retour
 - Le niveau cognitif et la difficulté sont renseignés par question ; les deux axes sont indépendants. Les classifications, les distracteurs et les corrections restent à valider pédagogiquement. Les réponses correctes du site public sont consultables dans son code.
 
 ### Sessions
-- Apprentissage guidé et entraînement ciblé : choix du domaine, de la fiche conceptuelle, du niveau cognitif, de la difficulté, du type et de la taille de session (5, 10, 20, 40 ou 70 questions, limitée au stock filtré).
+- Apprentissage guidé : choix du domaine, de la fiche conceptuelle et de la taille de session. Tirage sans remise réparti entre les niveaux disponibles, puis ordonné Comprendre → Appliquer → Analyser. Rappel facultatif des points clés de la fiche conceptuelle avant la réponse.
+- Entraînement ciblé : choix du domaine, de la fiche conceptuelle, du niveau cognitif, de la difficulté, du type et de la taille de session. Travail autonome sans indice ni indication de réussite avant le bilan.
+- Pour ces deux modes, 5, 10, 20, 40 ou 70 questions, dans la limite du stock filtré.
 - Examen blanc : tirage sans remise de 20 questions sur 70, avec 11 QCU, 5 QCM, 2 V/F (une vraie et une fausse) et 2 RC ; 6 Comprendre, 8 Appliquer, 6 Analyser. Les questions et les choix QCU/QCM sont mélangés. Le chronomètre est facultatif.
 - Le moteur cherche une allocation compatible entre types et niveaux. Il exclut les identifiants du dernier examen terminé du même domaine quand une combinaison complète est possible ; sinon il utilise le stock complet. Les quotas ne garantissent pas l'équivalence psychométrique.
-- Correction immédiate en mode guidé/ciblé, à la fin en examen blanc. Réponse attendue, marquage des choix, explication, source de cours et raccourci de révision. Bilan par niveau cognitif et score sur 20 ; possibilité de demander un nouveau tirage.
+- Correction immédiate en mode guidé, uniquement à la fin en mode ciblé et en examen blanc. Réponse attendue, marquage des choix, explication, source de cours et raccourci de révision. Bilan par niveau cognitif et score sur 20 ; possibilité de demander un nouveau tirage.
 - Le barème historique est conservé : 1 point par question, crédit partiel et pénalité de 0,5 pour les QCM avec plancher zéro, réponses courtes sensibles à la casse. Les scores et les identifiants du tirage terminé sont mémorisés localement (100 sessions maximum), sans nouvelle clé ni changement des anciens résultats. Une actualisation interrompt toujours la session en cours : il ne s'agit pas d'une évaluation Moodle/SEB sécurisée.
 - La charte ECE 2026 et l'architecture CSS à trois imports sont conservées. Les 121 fiches, les exercices, les XP et les laboratoires déjà validés ne sont pas modifiés.
 
 ### Contrôles
 - Tests automatiques de validation de la structure des 490 questions, des références aux 42 fiches, des quotas, de l'équilibre vrai/faux et du barème.
 - 120 tirages successifs déterministes par domaine (840 au total), contrôle des quotas, de la diversité, de la couverture des 70 questions et de l'absence de répétition immédiate dans cet échantillon.
-- Tests navigateur des filtres, de la correction différée, du nouveau tirage, du chronomètre et de l'historique.
+- Tests navigateur de la progression guidée, du rappel facultatif, des filtres ciblés, de la correction différée, du nouveau tirage, du chronomètre et de l'historique.
 
 ### Recette pédagogique — 24 décembre 2026
 
