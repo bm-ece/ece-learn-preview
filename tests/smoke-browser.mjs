@@ -436,6 +436,43 @@ try {
     const xpBefore=await page.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp);
     await page.goto(base+'linux/?view=labs');
     assert.equal(await page.locator('[data-labproject]').count(),7);
+    // Pistes partagées : mêmes séparateurs, titres de section et boutons par rangée.
+    const verifyLabAlignment=async()=>{
+      const cards=await page.locator('.lab-cards > article').evaluateAll(elements=>elements.map(card=>{
+        const r=card.getBoundingClientRect(),pos=el=>el.getBoundingClientRect();
+        const sections=[...card.querySelectorAll('.lab-card-actions > div')];
+        return {top:r.top,bottom:r.bottom,tag:pos(card.querySelector('.tag')).top,
+          title:pos(card.querySelector('h3')).top,description:pos(card.querySelector(':scope > p')).top,
+          positions:sections.flatMap(section=>{
+            const button=pos(section.querySelector('button'));
+            return [pos(section).top,pos(section.querySelector('strong')).top,pos(section.querySelector('p')).top,button.top,button.bottom];
+          }),
+          contained:sections.every(section=>{const b=pos(section.querySelector('button'));return b.left>=r.left&&b.right<=r.right+1&&b.bottom<r.bottom}),
+          overflow:card.scrollWidth>card.clientWidth+1};
+      }));
+      assert.equal(cards.length,7);
+      const rows=new Map();
+      for(const c of cards){
+        const row=[...rows.keys()].find(top=>Math.abs(top-c.top)<1)??c.top;
+        if(!rows.has(row))rows.set(row,[]);
+        rows.get(row).push(c);
+        assert.ok(c.contained&&!c.overflow,label+': lab card content stays inside');
+      }
+      for(const row of rows.values())for(const c of row){
+        for(const key of ['bottom','tag','title','description'])assert.ok(Math.abs(c[key]-row[0][key])<=1,label+': lab aligned '+key);
+        for(const [i,y] of c.positions.entries())assert.ok(Math.abs(y-row[0].positions[i])<=1,label+': lab aligned section/button '+i);
+      }
+      return Math.max(...[...rows.values()].map(row=>row.length));
+    };
+    assert.ok(await verifyLabAlignment()>=(label==='desktop'?2:1));
+    if(label==='desktop'){
+      await page.setViewportSize({width:1920,height:1080});
+      assert.ok(await verifyLabAlignment()>=4);
+      await page.setViewportSize({width:1652,height:872});
+      assert.ok(await verifyLabAlignment()>=4);
+      await page.setViewportSize(viewport);
+    }
+
     for(let i=0;i<7;i++){
       await page.goto(base+'linux/?view=labproject&lab='+(i+1));
       assert.equal(await page.evaluate(()=>state.view),'labproject');
