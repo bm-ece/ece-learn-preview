@@ -228,7 +228,7 @@ function submitCommand(line){
 const LABS=window.ECE_LINUX_LABS;
 if(!Array.isArray(LABS)||LABS.length!==7) throw new Error('Linux laboratories failed to load');
 let labSteps={};
-// Le filtre de domaine est commun au parcours pratique et au catalogue des diagnostics.
+// Le filtre de domaine est réservé au catalogue général des laboratoires.
 function labDomainFilter(id,count,total,noun){
  return `<div class="case-filter"><label for="${id}">Domaine d’apprentissage</label><select id="${id}"><option value="0">Tous les domaines</option>${PARTS.map((p,i)=>`<option value="${i+1}" ${state.labCaseDomain===i+1?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('')}</select><span class="muted small" role="status">${count} ${noun[count===1?0:1]} sur ${total}</span></div>`;
 }
@@ -243,7 +243,7 @@ function labLevelSummary(){
 function labs(){
  const domains=LABS.map((l,i)=>({l,i})).filter(({i})=>!state.labCaseDomain||state.labCaseDomain===i+1);
  return `<div class="hero lab-hero"><h1>Laboratoires Linux</h1><p class="muted">Développer ses compétences pratiques en Linux à travers des situations professionnelles simulées : apprendre pas à pas, mobiliser ses acquis et résoudre des problèmes en autonomie.</p>${labLevelSummary()}${labDomainFilter('lab-domain',domains.length,LABS.length,['domaine affiché','domaines affichés'])}</div>
- <div class="grid lab-cards">${domains.map(({l,i})=>{
+ <div class="grid lab-cards${domains.length===1?' lab-cards-focused':''}">${domains.map(({l,i})=>{
   const cases=LAB_CASES.filter(c=>c.part===i+1),done=cases.filter(c=>state.labCaseDone.has(c.id)).length,p=LAB_PROJECTS[i];
   return `<article class="card"><header class="lab-domain-heading"><span class="tag">P${i+1}</span><h3>${esc(PARTS[i].title)}</h3></header><div class="lab-card-actions">
   <div><strong>01 · Laboratoire guidé</strong><h4>${esc(l.title)}</h4><p class="small muted">${state.labDone.has(i)?'✓ Réussi':state.labStarted.has(i)?'En cours':'À commencer'} · ${l.steps.length} étapes</p><button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div>
@@ -251,4 +251,23 @@ function labs(){
   <div><strong>03 · Diagnostics autonomes</strong><h4>${cases.length} situations professionnelles</h4><p class="small muted">${done}/${cases.length} diagnostics résolus</p><button data-case-domain="${i+1}">Explorer les diagnostics →</button></div>
  </div></article>`;
  }).join('')}</div>`;
+}
+
+// En-tête et navigation partagés par les trois niveaux, à domaine constant.
+function labNavigation(part,current,extra=''){
+ const i=part-1;
+ return '<div class="actions lab-navigation"><button data-labs-domain="'+part+'">← Laboratoires Linux</button>'+
+ (current==='lab'?'':'<button data-lab="'+i+'">Laboratoire guidé</button>')+
+ (current==='labproject'?'':'<button data-labproject="'+i+'">Atelier d’application</button>')+
+ (current==='labcases'?'':'<button data-case-domain="'+part+'">'+(current==='labcase'?'← Diagnostics du domaine':'Diagnostics du domaine →')+'</button>')+
+ extra+'</div>';
+}
+function labHeader({part,kind,title,description,detail='',progress,nav}){
+ const {done,total,label,text}=progress;
+ return '<div class="hero lab-activity-hero"><div class="eyebrow">P'+part+' · '+esc(kind)+'</div><h1>'+esc(title)+'</h1><p class="muted">'+esc(description)+'</p>'+detail+
+ '<p class="lab-activity-progress">'+text+'</p><div class="progress" role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+done+'" aria-valuemin="0" aria-valuemax="'+total+'"><div style="width:'+done/total*100+'%"></div></div>'+nav+'</div>';
+}
+// Même bouton déroulant, au clavier comme à la souris ; contenu propre à chaque activité.
+function labHint(content,attributes=''){
+ return '<details class="lab-assistance" '+attributes+'><summary><span class="hint-show">Afficher un indice</span><span class="hint-hide">Masquer l’indice</span></summary><div class="lab-hint-content">'+content+'</div></details>';
 }

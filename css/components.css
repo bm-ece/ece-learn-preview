@@ -1334,12 +1334,30 @@ input,textarea,select{background:#071F23;border-color:#34696D}
   .lab-card-actions>div{grid-row:span 4;grid-template-rows:subgrid;row-gap:8px}
 }
 @media(max-width:750px){.lab-level-summary{grid-template-columns:1fr}}
+/* Un domaine filtré utilise toute la largeur : trois activités de même hauteur. */
+.lab-cards.lab-cards-focused{grid-template-columns:minmax(0,1fr)}
+.lab-cards.lab-cards-focused>.card{grid-row:auto;grid-template-rows:auto auto;gap:14px}
+.lab-cards-focused .lab-domain-heading{display:flex;align-items:center;gap:12px}
+.lab-cards-focused .lab-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:14px}
+.lab-cards-focused .lab-card-actions>div{grid-row:auto;grid-template-rows:auto 1fr auto auto;border:1px solid var(--line);border-radius:11px;background:var(--p);padding:16px;gap:10px}
+.lab-activity-progress{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin:12px 0 8px}
+.lab-navigation{flex-wrap:wrap}
+@media(max-width:850px){.lab-cards-focused .lab-card-actions{grid-template-columns:1fr}}
 .lab-workshop,.lab-workspace{min-width:0}
 .lab-workspace{display:grid;gap:12px;align-content:start}
 .lab-workspace .termout{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .lab-files{white-space:pre-wrap;overflow-wrap:anywhere;max-height:15rem;overflow:auto}
 .lab-assistance{margin:14px 0}
-.lab-assistance summary{cursor:pointer;color:var(--cyan)}
+.lab-assistance>summary{display:inline-flex;align-items:center;gap:8px;list-style:none;cursor:pointer;color:var(--fg);background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px}
+.lab-assistance>summary::-webkit-details-marker{display:none}
+.lab-assistance>summary::before{content:"+ ";color:var(--cyan);font-weight:bold}
+.lab-assistance[open]>summary::before{content:"− "}
+.lab-assistance .hint-hide,.lab-assistance[open] .hint-show{display:none}
+.lab-assistance[open] .hint-hide{display:inline}
+.lab-assistance>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.lab-hint-content{margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.lab-hint-content p{margin:0}
+.case-goal .lab-assistance{margin:8px 0 0 36px}
 .lab-assistance details{margin:10px 0}
 .termline label{font:12px ui-monospace;color:var(--green);overflow-wrap:anywhere}
 .termline button{flex:none}

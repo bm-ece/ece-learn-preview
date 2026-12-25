@@ -59,3 +59,9 @@ Le lot doit être livré sur développement et Preview, avec code applicatif ide
 - Les trois niveaux (laboratoire guidé, atelier d’application, diagnostic autonome) sont visibles dans chaque domaine, avec compteurs globaux issus de la progression locale et compteur de diagnostics par domaine. Aucun prérequis obligatoire, aucun changement de barème ni de données.
 - Le filtre par domaine est commun au catalogue pratique et à celui des diagnostics, avec une URL partageable et une restauration après rechargement. Les descriptions détaillées restent dans les activités.
 - La disposition utilise les composants et tokens ECE existants, des pistes CSS partagées pour aligner les sections, états et boutons, et une grille responsive. Tests de navigation, alignement, compteurs, rechargement et non-régression sur ordinateur et mobile.
+
+### Recette d’harmonisation des vues par domaine
+- Le catalogue général est le seul espace doté d’un filtre par domaine. Un domaine sélectionné s’étend sur toute la largeur, avec les trois activités côte à côte sur ordinateur et empilées sur petit écran.
+- Les sept pages thématiques des diagnostics présentent un objectif propre, deux scénarios, leur progression et les raccourcis vers le laboratoire guidé et l’atelier du même domaine. L’ancien lien global des diagnostics rejoint le catalogue général.
+- Les en-têtes, libellés de progression, navigations et contrôles d’indices partagent les mêmes composants ; le compteur des indices autonomes reste enregistré sans double comptage. Les 28 activités pédagogiques et leur validation ne changent pas.
+- La recette navigateur couvre la largeur du domaine filtré, l’alignement des activités, les sept pages sans filtre redondant, la navigation et la persistance des indices.
