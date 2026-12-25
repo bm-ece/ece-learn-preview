@@ -490,6 +490,8 @@ try {
     assert.match(await page.locator('.lab-activity-hero .eyebrow').innerText(),/P3 · DIAGNOSTICS AUTONOMES/);
     await page.locator('.lab-navigation [data-lab="2"]').click();
     assert.match(await page.locator('.lab-activity-hero .eyebrow').innerText(),/P3 · LABORATOIRE GUIDÉ/);
+    // Les sept missions ont déjà été réussies par la recette : rouvrir une étape pour tester l’indice.
+    await page.locator('[data-labreset]').click();
     assert.equal(await page.locator('.lab-assistance > summary').count(),1);
     await page.locator('.lab-assistance > summary').click();
     assert.equal(await page.locator('.lab-assistance[open]').count(),1);
