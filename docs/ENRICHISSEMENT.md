@@ -83,3 +83,7 @@ Contrôles : essais déterministes des modèles (chronogrammes, états, inodes, 
 ### Architecture Linux — ajustement visuel du 25 décembre
 
 Les étapes affichent un résumé court ; le panneau actif apporte une explication distincte pour les deux parcours (démarrage, appel système). Une flèche relie chaque transition parcourue jusqu’à l’étape active, horizontalement sur écran large et verticalement sur écran étroit. Navigation par cartes ou boutons précédent/suivant, remise à zéro lors du changement de parcours ou d’opération.
+
+### Catalogue des simulateurs — filtrage par domaine
+
+La présentation explicite le rôle pédagogique de l’espace. Le sélecteur reprend les sept domaines du référentiel commun, avec un compteur dynamique. Le filtre s’appuie sur les métadonnées des simulateurs ; il inclura automatiquement les activités ajoutées. Si le simulateur actif ne correspond plus au domaine, le premier du domaine est ouvert sans réinitialiser les modèles. Le filtre est conservé dans l’URL, et les anciens liens directs restent compatibles.

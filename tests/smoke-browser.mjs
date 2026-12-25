@@ -424,6 +424,28 @@ try {
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
     assert.equal(await page.locator('[data-sim]').count(), 10, `${label}: ten simulator choices`);
+    assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
+    const domainFilter=page.locator('#sim-domain-filter');
+    assert.equal(await domainFilter.locator('option').count(),8);
+    for(const [part,expected] of [[1,1],[2,1],[3,1],[4,2],[5,2],[6,1],[7,2]]){
+      await domainFilter.selectOption(String(part));
+      assert.equal(await page.locator('.sim-nav [data-sim]').count(),expected);
+      assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
+      assert.equal(await page.locator('.sim-nav [aria-pressed="true"]').count(),1);
+      assert.match(await page.locator('.sim-catalog-filter [role="status"]').innerText(),new RegExp('^'+expected+' simulateur'));
+      assert.equal(new URL(page.url()).searchParams.get('domaine'),String(part));
+    }
+    await page.locator('.sim-nav [data-sim="containers"]').click();
+    assert.equal(await domainFilter.inputValue(),'7');
+    await page.reload({waitUntil:'load'});
+    assert.equal(await domainFilter.inputValue(),'7');
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),2);
+    assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
+    await domainFilter.selectOption('0');
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),10);
+    assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
+    assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
+
     for (const kind of ['architecture','pipes','shell','permissions','filesystem','memory','network','containers','lifecycle','process']) {
       await page.locator(`[data-sim="${kind}"]`).click();
       assert.ok((await page.locator('#simcontent').innerText()).trim().length > 100, `${label}: ${kind} simulator empty`);

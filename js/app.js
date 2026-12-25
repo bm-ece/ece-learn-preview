@@ -29,6 +29,7 @@ const state={
   scriptOutput:'',
   scriptSource:'#!/usr/bin/env bash\n# Script de découverte\nNOM=Linux\necho "Bonjour $NOM"\nfor x in 1 2 3; do\n  echo "Étape $x"\ndone',
   sim:'process',
+  simDomain:0,
   simTick:0
 };
 const initialFS=window.ECE_LINUX_INITIAL_FS;
@@ -761,7 +762,7 @@ function syncFooterAtEnd(){
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFooterAtEnd,{passive:true});
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFloatingStatus,{passive:true});
 if(typeof window.addEventListener==='function')window.addEventListener('resize',syncFooterAtEnd);
-const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.sim=initialRoute.sim;state.conceptId=initialRoute.conceptId;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
+const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.sim=initialRoute.sim;state.simDomain=initialRoute.simDomain;state.conceptId=initialRoute.conceptId;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
 render();
 syncFooterAtEnd();
 syncFloatingStatus();

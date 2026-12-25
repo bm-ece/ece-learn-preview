@@ -1174,7 +1174,11 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 
 /* Phase 3 — laboratoire de simulation. Couleurs des tokens ECE, aucun CSS parallèle. */
 .sim-hero{padding-bottom:24px}
-.sim-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:20px;position:relative;z-index:1}
+.sim-catalog-filter{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.sim-catalog-filter .sim-field{flex:1 1 320px;max-width:740px}
+.sim-catalog-filter p{margin:0 0 8px}
+.sim-catalog-note{margin:14px 0 0}
+.sim-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:10px;margin-top:14px;position:relative;z-index:1}
 .sim-nav-item{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:6px;min-width:0;white-space:normal;padding:12px 14px;min-height:106px}
 .sim-nav-item strong{font-size:14px;line-height:1.35;color:var(--fg)}
 .sim-nav-desc{font-size:12px;color:var(--muted);line-height:1.35}

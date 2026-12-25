@@ -13,6 +13,7 @@ const SIMULATORS=[
  {id:'containers',part:7,title:'Conteneurs Linux',desc:'Namespaces, cgroups et noyau partagé',refs:['C-P7-04','C-P7-05']}
 ];
 const simulatorExists=id=>SIMULATORS.some(s=>s.id===id);
+const simulatorsForDomain=part=>SIMULATORS.filter(s=>part===0||s.part===part);
 const simulatorRefs=id=>SIMULATORS.filter(s=>s.refs.includes(id));
 const simState={architecture:{mode:'call',operation:'read',step:0},scheduler:null,lifecycle:null,filesystem:null,
  permissions:{mask:'022',subject:'group',kind:'file',op:'read'},memory:null,pipes:{mode:'pipeline',file:'',runs:0},shell:{exported:false,quoted:true,pipefail:false,ran:false},network:{fault:'none',step:0},containers:{namespace:true,limited:true,selected:'A'}};
@@ -25,7 +26,9 @@ const simTable=(heads,rows)=>`<div class="sim-table"><table><thead><tr>${heads.m
 const simNote=text=>`<p class="sim-note muted small">${esc(text)}</p>`;
 function simView(){
  const active=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
- return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted">${SIMULATORS.length} expériences interactives · 7 domaines. Modèles pédagogiques, sans exécution sur ta machine.</p><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${SIMULATORS.map(s=>`<button data-sim="${s.id}" aria-pressed="${s.id===active.id}" class="sim-nav-item ${s.id===active.id?'selected':''}"><span class="sim-domain">P${s.part}</span><strong>${s.title}</strong><span class="sim-nav-desc">${s.desc}</span></button>`).join('')}</div></div><div id="simcontent">${simContent()}</div>`;
+ const visible=simulatorsForDomain(state.simDomain);
+ const count=visible.length;
+ return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted sim-intro">Comprendre le fonctionnement interne de Linux par l’expérimentation et la visualisation interactive.</p><p class="muted small">${SIMULATORS.length} expériences interactives · ${PARTS.length} domaines d’apprentissage</p><div class="sim-catalog-filter"><label class="sim-field"><span>Domaine d’apprentissage</span><select id="sim-domain-filter" aria-label="Filtrer les simulateurs par domaine">${domainChoices(0,1).map(([id,label])=>`<option value="${id}" ${state.simDomain===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="muted small" role="status" aria-live="polite">${count} simulateur${count===1?'':'s'} affiché${count===1?'':'s'} sur ${SIMULATORS.length}</p></div><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${visible.map(s=>`<button data-sim="${s.id}" aria-pressed="${s.id===active.id}" class="sim-nav-item ${s.id===active.id?'selected':''}"><span class="sim-domain">P${s.part}</span><strong>${s.title}</strong><span class="sim-nav-desc">${s.desc}</span></button>`).join('')}</div><p class="sim-catalog-note muted small">Modèles pédagogiques, sans exécution sur ta machine.</p></div><div id="simcontent">${simContent()}</div>`;
 }
 function simContent(){
  const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
@@ -194,7 +197,7 @@ function simulatorReset(id){
  }
 }
 function handleSimClick(d,target){
- if(d.sim){if(simulatorExists(d.sim)){state.sim=d.sim;goto('sim')}return true}
+ if(d.sim){if(simulatorExists(d.sim)){if(!simulatorsForDomain(state.simDomain).some(s=>s.id===d.sim))state.simDomain=0;state.sim=d.sim;goto('sim')}return true}
  if(!d.simAction&&!d.tick&&!d.tickreset)return false;
  const a=d.simAction,s=simState;
  if(d.tick){if(scheduleTick(s.scheduler))state.simTick++;}
@@ -218,6 +221,15 @@ function handleSimClick(d,target){
 }
 function handleSimChange(e){
  const t=e.target,k=t.dataset?.simField,v=t.value,s=simState;
+ if(t.id==='sim-domain-filter'){
+   const part=Number(v),visible=simulatorsForDomain(part);
+   if(!visible.length)return true;
+   state.simDomain=part;
+   if(!visible.some(x=>x.id===state.sim))state.sim=visible[0].id;
+   goto('sim');
+   document.getElementById('sim-domain-filter')?.focus({preventScroll:true});
+   return true;
+ }
  if(t.dataset?.perm!==undefined){const a=(state.perm||'754').split('');a[+t.dataset.perm]=v;state.perm=a.join('');}
  else if(k==='archMode'){s.architecture.mode=v;s.architecture.step=0;}
  else if(k==='archOp'){s.architecture.operation=v;s.architecture.step=0;}

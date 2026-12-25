@@ -26,8 +26,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-arch"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261224-1"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-filter"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-filter"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 24);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 24);
@@ -397,6 +397,13 @@ check('Phase 3: 10 simulator models cover all 7 domains and preserve existing ro
  for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
  for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
  assert.equal(simulatorExists('not-a-simulator'),false);
+ assert.equal(simulatorsForDomain(0).length,10);
+ for(let part=1;part<=7;part++){
+   const visible=simulatorsForDomain(part);
+   assert.ok(visible.length>0);
+   assert.ok(visible.every(s=>s.part===part));
+ }
+ assert.equal(simulatorsForDomain(99).length,0);
  for(const policy of ['rr','fcfs','sjf'])for(const q of [1,2,3,4]){
    const s=newScheduler(policy,q);
    while(scheduleTick(s))assert.ok(s.time<=12);
