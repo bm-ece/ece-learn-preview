@@ -139,3 +139,21 @@ L'objectif est une métadonnée obligatoire, rendue une seule fois par le pannea
 | P7 | Services systemd et journaux | start/stop/restart, enable/disable, boot et diagnostic d'échec | SSH, cycle de vie des conteneurs, Linux embarqué. |
 
 29 simulateurs au total (3/6/3/5/4/4/4). Chaque ajout possède un défi, un modèle calculé ou une trace pédagogique déterministe, une note de limites et des liens vers les concepts du domaine. Les simulations n'exécutent aucune commande sur la machine. Les nouvelles activités utilisent des exemples fictifs originaux et ne reprennent aucune question Moodle officielle. La couverture exhaustive demeure un chantier ; l'inventaire des mécanismes restants sera actualisé après chaque lot.
+
+### Phase 3.5 — Couverture des mécanismes restants de l’inventaire
+
+Les 15 activités suivantes complètent les thèmes encore ouverts dans le tableau de la phase 3.4. Chaque mécanisme est relié aux fiches conceptuelles du domaine ; les exemples et mesures sont synthétiques, sans exécution sur le système de l’étudiant.
+
+| Partie | Simulateurs ajoutés | Mécanismes couverts |
+|---|---|---|
+| P1 | Philosophie Unix et composition | Contrat de format, séparation des responsabilités, ordre de cut/sort/uniq. |
+| P2 | Extraction et comptage | Séparateurs, champs, lignes rejetées, wc -l/-w/-m/-c et UTF-8. |
+| P3 | Boucles while et until ; Débogage et trap ; Planification avec cron | Tests et terminaison bornée, trace set -x, INT/EXIT, cinq champs temporels (mois et jour du mois *), contexte et journal. |
+| P4 | Lecture de traces strace ; Jobs et signaux | Appels système et errno, filtres, état et terminal, fg/bg, SIGTSTP/SIGCONT/SIGTERM/SIGKILL. |
+| P5 | Explorer procfs et sysfs ; Diagnostic des montages | Attributs virtuels, durée de vie du processus, réseau et stockage, source/point/type et EBUSY. |
+| P6 | Page cache et swap ; Charge moyenne et activité CPU ; Paramètres du noyau avec sysctl | Cache propre récupérable, transferts et occupation, charge exponentielle simplifiée R/D, valeur active et configuration persistante. |
+| P7 | Connexion SSH et confiance ; Cycle de vie des conteneurs ; Construire un Linux embarqué | Vérification hôte/utilisateur, image et couche, opérations Docker, BusyBox, Buildroot, architecture et budget fictif. |
+
+Le catalogue contient 44 activités (4/7/6/7/6/7/7). Les 15 activités constituent un module dédié `mechanisms.js`, branché sur les mêmes contrôles et objectifs communs. Les 29 identifiants existants, les fiches, les laboratoires et les 490 questions formatives restent inchangés. Le registre central valide les paramètres autorisés et maintient les états indépendants.
+
+L'ensemble des thèmes de l'inventaire 3.4 dispose désormais d'au moins une expérience pédagogique. Ce constat ne signifie pas une émulation exhaustive de Linux ni une vérification ligne à ligne de chaque support ; notamment cron, strace, la récupération mémoire et les contraintes embarquées sont des modèles bornés. Une prochaine étape utile serait l'enrichissement des défis intégrateurs, et une recette pédagogique par chapitre sur les supports.

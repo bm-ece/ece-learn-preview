@@ -18,7 +18,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -26,11 +26,11 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-coverage"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-coverage"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 25);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-mechanisms"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-mechanisms"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 26);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 25);
+  assert.equal((html.match(/<\/script>/g) || []).length, 26);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -384,30 +384,49 @@ check('Phase 1: complete source references, objectives and reciprocal navigation
  }
 });
 
-check('Phase 3: 29 simulator models cover all 7 domains and preserve existing route IDs',()=>{
- assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,29);
+check('Phase 3: 44 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+ assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,44);
  const ctx={window:{}};
  runInNewContext(read('courses/linux/concepts/data.js'),ctx);
+ runInNewContext(read('courses/linux/simulators/mechanisms.js'),ctx);
  runInNewContext(read('courses/linux/simulators/advanced.js'),ctx);
  runInNewContext(read('courses/linux/simulators/index.js'),ctx);
  ctx.assert=assert;
  runInNewContext(`
  const ids=SIMULATORS.map(s=>s.id);
- assert.equal(ids.length,29);
- assert.equal(new Set(ids).size,29);
+ assert.equal(ids.length,44);
+ assert.equal(new Set(ids).size,44);
  assert.equal(new Set(SIMULATORS.map(s=>s.part)).size,7);
  for(const s of SIMULATORS)assert.ok(s.goal.length>30);
  for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
  for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
  assert.equal(simulatorExists('not-a-simulator'),false);
- assert.equal(simulatorsForDomain(0).length,29);
+ assert.equal(simulatorsForDomain(0).length,44);
  for(let part=1;part<=7;part++){
    const visible=simulatorsForDomain(part);
    assert.ok(visible.length>0);
    assert.ok(visible.every(s=>s.part===part));
  }
  assert.equal(simulatorsForDomain(99).length,0);
- assert.equal(ADVANCED_SIMULATORS.length,19);
+ assert.equal(ADVANCED_SIMULATORS.length,34);
+ assert.equal(MEC_SIMULATORS.length,15);
+ assert.equal(JSON.stringify([1,2,3,4,5,6,7].map(p=>simulatorsForDomain(p).length)),JSON.stringify([4,7,6,7,6,7,7]));
+ const u=MEC_FACTORIES['unix-composition']();assert.equal(unixComposition(u).groups.length,3);u.order='raw';assert.equal(unixComposition(u).groups.length,6);u.delimiter='wrong';assert.equal(unixComposition(u).groups.length,6);
+ const ct=MEC_FACTORIES['cut-wc']();ct.field='1';ct.only='yes';const cv=cutCount(ct);assert.equal(cv.lines,4);assert.equal(cv.bytes,cv.chars+1);ct.delim='comma';assert.equal(cutCount(ct).lines,0);
+ const loop=MEC_FACTORIES['bash-loops']();assert.ok(loopTrace(loop).stopped);assert.equal(loopTrace(loop).rows.length,4);loop.kind='until';assert.equal(loopTrace(loop).rows.length,4);loop.increment='no';assert.ok(!loopTrace(loop).stopped);
+ const dbg=MEC_FACTORIES['bash-debug']();dbg.event='int';assert.equal(debugTrace(dbg).status,130);assert.ok(debugTrace(dbg).cleaned);dbg.trap='no';assert.ok(!debugTrace(dbg).cleaned);
+ const cron=MEC_FACTORIES['cron-planner']();assert.equal(cronSchedule(cron).length,20);cron.hour='all';cron.day='all';assert.equal(cronSchedule(cron).length,672);
+ const tr=MEC_FACTORIES['strace-reading']();assert.equal(traceCalls(tr).filter(x=>x[0]==='read').length,2);tr.result='missing';tr.filter='file';assert.match(traceCalls(tr)[0][1],/ENOENT/);
+ const j=MEC_FACTORIES['job-control']();jobAction(j,'fg-start');jobAction(j,'stop');jobAction(j,'term');assert.equal(j.status,'stopped');assert.ok(j.pending);jobAction(j,'bg');assert.equal(j.status,'done');
+ const ps=MEC_FACTORIES['pseudo-filesystems']();assert.match(pseudoRead(ps)[1],/Pid:/);ps.alive=false;assert.match(pseudoRead(ps)[1],/No such file/);ps.file='sys-net';ps.link='down';assert.equal(pseudoRead(ps)[1],'down');
+ const mt=MEC_FACTORIES['mount-errors']();mt.setup='missing';mountTroubleAction(mt,'mount');assert.ok(mt.error&&!mt.mounted);mt.setup='ok';mountTroubleAction(mt,'mount');mountTroubleAction(mt,'open');mountTroubleAction(mt,'unmount');assert.ok(mt.error&&mt.mounted);mountTroubleAction(mt,'close');mountTroubleAction(mt,'unmount');assert.ok(!mt.mounted);
+ const ca=MEC_FACTORIES['page-cache-swap']();for(let i=0;i<4;i++){cacheAction(ca,'alloc');assert.equal(ca.anon+ca.cache+ca.free,8);}assert.equal(ca.swap,1);assert.equal(ca.so,1);cacheAction(ca,'observe');assert.equal(ca.so,0);assert.equal(ca.swap,1);cacheAction(ca,'free');cacheAction(ca,'swapin');assert.equal(ca.si,1);assert.equal(ca.swap,0);assert.equal(ca.anon+ca.cache+ca.free,8);
+ const la=MEC_FACTORIES['load-average']();la.ready='1';la.blocked='6';for(let i=0;i<5;i++)loadTick(la);assert.ok(la.avg[0]>la.avg[1]&&la.avg[1]>la.avg[2]);la.ready='0';la.blocked='0';const before=la.avg[0];loadTick(la);assert.ok(la.avg[0]>0&&la.avg[0]<before);
+ const sc=MEC_FACTORIES['sysctl-parameters']();sysctlAction(sc,'write');assert.equal(sc.active,60);sc.auth='yes';sysctlAction(sc,'write');assert.equal(sc.active,20);sysctlAction(sc,'boot');assert.equal(sc.active,60);sysctlAction(sc,'save');assert.equal(sc.active,60);sysctlAction(sc,'boot');assert.equal(sc.active,20);
+ const sh=MEC_FACTORIES['ssh-session']();assert.equal(sshStages(sh).length,4);sh.host='changed';assert.equal(sshStages(sh).length,2);assert.equal(sshStages(sh).at(-1)[2],false);sh.reach='no';assert.equal(sshStages(sh).length,1);
+ const dc=MEC_FACTORIES['docker-lifecycle']();for(const a of ['pull','create','start','write','stop','start'])dockerAction(dc,a);assert.ok(dc.data&&dc.image);dockerAction(dc,'stop');dockerAction(dc,'rm');assert.ok(!dc.data&&dc.image);dockerAction(dc,'rmi');assert.ok(!dc.image);
+ const em=MEC_FACTORIES['embedded-linux']();assert.ok(embeddedResult(em).ok);em.utils='full';assert.ok(!embeddedResult(em).ok);em.budget='64';assert.ok(embeddedResult(em).ok);
+ 
  for(const load of ['light','heavy'])for(const io of ['one','two']){
    const r=resourceFactory(load,io);while(resourceTick(r))assert.ok(r.time<=15);
    assert.ok(r.jobs.every(j=>j.cpu===0&&j.io===0));assert.equal(r.log.filter(x=>x[1]!=='Inactif').length,load==='light'?4:10);

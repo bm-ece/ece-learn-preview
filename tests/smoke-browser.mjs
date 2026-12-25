@@ -425,11 +425,11 @@ try {
     assert.deepEqual(failedAssets, [], `${label}: laboratory assets`);
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
-    assert.equal(await page.locator('[data-sim]').count(), 29, `${label}: twenty-nine simulator choices`);
+    assert.equal(await page.locator('[data-sim]').count(), 44, `${label}: forty-four simulator choices`);
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
     assert.equal(await domainFilter.locator('option').count(),8);
-    for(const [part,expected] of [[1,3],[2,6],[3,3],[4,5],[5,4],[6,4],[7,4]]){
+    for(const [part,expected] of [[1,4],[2,7],[3,6],[4,7],[5,6],[6,7],[7,7]]){
       await domainFilter.selectOption(String(part));
       assert.equal(await page.locator('.sim-nav [data-sim]').count(),expected);
       assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
@@ -441,10 +441,10 @@ try {
     assert.equal(await domainFilter.inputValue(),'7');
     await page.reload({waitUntil:'load'});
     assert.equal(await domainFilter.inputValue(),'7');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),4);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),7);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
     await domainFilter.selectOption('0');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),29);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),44);
     assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
 
@@ -607,7 +607,23 @@ try {
     assert.equal(await page.evaluate(()=>advancedState['mount-persistence'].content),false);assert.equal(await page.evaluate(()=>advancedState['mount-persistence'].mounted),true);
     await openSim('cow');await action('adv-cow-fork');await action('adv-cow-child-write');assert.equal(await page.evaluate(()=>advancedState.cow.copies),1);await action('adv-cow-parent-write');assert.equal(await page.evaluate(()=>advancedState.cow.copies),1);
     await openSim('services');await action('adv-service-enable');assert.equal(await page.evaluate(()=>advancedState.services.status),'inactive');await action('adv-service-boot');assert.equal(await page.evaluate(()=>advancedState.services.status),'active');await field('adv-service-config','bad');await action('adv-service-restart');assert.equal(await page.evaluate(()=>advancedState.services.status),'failed');
-    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools','resources','awk-aggregate','script-flow','fd-inheritance','mount-persistence','cow','services']){
+    // Remaining mechanisms: validate the actual interaction wiring, not just model functions.
+    await openSim('unix-composition');await field('adv-mec-unix-composition--delimiter','wrong');assert.match(await page.locator('.sim-output').innerText(),/séparateur est incorrect/);
+    await openSim('cut-wc');await field('adv-mec-cut-wc--field','1');await field('adv-mec-cut-wc--only','yes');assert.match(await page.locator('.sim-table').innerText(),/wc -m/);
+    await openSim('bash-loops');await field('adv-mec-bash-loops--increment','no');await action('adv-mec-bash-loops--all');assert.match(await page.locator('.sim-output').innerText(),/boucle sans fin/);
+    await openSim('bash-debug');await field('adv-mec-bash-debug--event','int');await action('adv-mec-bash-debug--run');assert.match(await page.locator('.sim-log').innerText(),/130/);
+    await openSim('cron-planner');await field('adv-mec-cron-planner--path','relative');await action('adv-mec-cron-planner--next');assert.match(await page.locator('.sim-output').innerText(),/127/);
+    await openSim('strace-reading');await field('adv-mec-strace-reading--result','missing');await action('adv-mec-strace-reading--all');assert.match(await page.locator('#simcontent').innerText(),/ENOENT/);
+    await openSim('job-control');await action('adv-mec-job-control--fg-start');await action('adv-mec-job-control--stop');await action('adv-mec-job-control--bg');assert.match(await page.locator('.sim-log').innerText(),/SIGCONT/);
+    await openSim('pseudo-filesystems');await action('adv-mec-pseudo-filesystems--exit');assert.match(await page.locator('#simcontent').innerText(),/No such file/);
+    await openSim('mount-errors');await action('adv-mec-mount-errors--mount');await action('adv-mec-mount-errors--open');await action('adv-mec-mount-errors--unmount');assert.match(await page.locator('.sim-output').innerText(),/EBUSY/);
+    await openSim('page-cache-swap');for(let i=0;i<4;i++)await action('adv-mec-page-cache-swap--alloc');assert.equal(await page.evaluate(()=>advancedState['page-cache-swap'].swap),1);await action('adv-mec-page-cache-swap--observe');assert.equal(await page.evaluate(()=>advancedState['page-cache-swap'].so),0);
+    await openSim('load-average');await field('adv-mec-load-average--blocked','6');await action('adv-mec-load-average--five');assert.ok(await page.evaluate(()=>advancedState['load-average'].avg[0]>4));
+    await openSim('sysctl-parameters');await field('adv-mec-sysctl-parameters--auth','yes');await action('adv-mec-sysctl-parameters--save');await action('adv-mec-sysctl-parameters--boot');assert.equal(await page.evaluate(()=>advancedState['sysctl-parameters'].active),20);
+    await openSim('ssh-session');await field('adv-mec-ssh-session--host','changed');await action('adv-mec-ssh-session--all');assert.match(await page.locator('.sim-output').innerText(),/Empreinte différente/);
+    await openSim('docker-lifecycle');for(const a of ['pull','create','start','write','stop','start'])await action('adv-mec-docker-lifecycle--'+a);assert.ok(await page.evaluate(()=>advancedState['docker-lifecycle'].data));await action('adv-mec-docker-lifecycle--stop');await action('adv-mec-docker-lifecycle--rm');assert.ok(await page.evaluate(()=>!advancedState['docker-lifecycle'].data&&advancedState['docker-lifecycle'].image));
+    await openSim('embedded-linux');await field('adv-mec-embedded-linux--utils','full');await action('adv-mec-embedded-linux--build');assert.match(await page.locator('.sim-output').innerText(),/Budget dépassé/);
+    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools','resources','awk-aggregate','script-flow','fd-inheritance','mount-persistence','cow','services','unix-composition','cut-wc','bash-loops','bash-debug','cron-planner','strace-reading','job-control','pseudo-filesystems','mount-errors','page-cache-swap','load-average','sysctl-parameters','ssh-session','docker-lifecycle','embedded-linux']){
       await page.goto(base+'linux/?view=sim&simulateur='+id);
       assert.equal(await page.evaluate(()=>state.sim),id);
       assert.equal(await page.locator('.sim-panel .sim-goal').count(),1,label+': single objective '+id);

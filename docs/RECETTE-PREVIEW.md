@@ -18,7 +18,7 @@
 | Navigation | Ouverture de Linux et retour au portail |
 | Notions | 79 fiches, cinq cartes pédagogiques, quiz et missions |
 | Laboratoires | 7 laboratoires et 28 commandes de référence |
-| Outils | Terminal, atelier Bash et 29 simulateurs (7 domaines, scénarios, réinitialisation et liens conceptuels) |
+| Outils | Terminal, atelier Bash et 44 simulateurs (7 domaines, scénarios, réinitialisation et liens conceptuels) |
 | Progression | Sauvegarde et rechargement dans le navigateur |
 | Liens directs | Notions, laboratoires, simulateurs et bibliothèque |
 | Preview | Clé de progression distincte du site officiel de test |

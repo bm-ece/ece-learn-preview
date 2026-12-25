@@ -1,5 +1,6 @@
 // Approfondissements interactifs : modèles déterministes, aucune exécution sur l'hôte.
 const ADVANCED_SIMULATORS=[
+ ...MEC_SIMULATORS,
  {id:'resources',part:1,title:'Partage des ressources',desc:'CPU, périphériques et demandes concurrentes',goal:'Observer comment le noyau coordonne des applications qui se disputent le CPU et les entrées-sorties.',refs:['C-P1-01','C-P1-02']},
  {id:'awk-aggregate',part:2,title:'Calculs et regroupements awk',desc:'Validation, filtres temporels et moyennes',goal:'Valider les champs, filtrer des mesures et calculer des agrégats par groupe sans fausser les résultats.',refs:['C-P2-04','C-P2-06']},
  {id:'script-flow',part:3,title:'Contrôle du flux Bash',desc:'case, conditions, boucles, fonctions et erreurs',goal:'Suivre un script pas à pas et choisir une stratégie de traitement des erreurs qui préserve le statut de sortie.',refs:['C-P3-03','C-P3-04','C-P3-06']},
@@ -21,6 +22,7 @@ const ADVANCED_SIMULATORS=[
  {id:'virtualization',part:7,title:'Machines virtuelles et conteneurs',desc:'Noyaux, isolation et domaine de panne',goal:'Comparer noyaux, isolation et conséquences d’une panne dans deux modèles de virtualisation.',refs:['C-P7-04','C-P7-05']}
 ];
 const advancedFactories={
+ ...MEC_FACTORIES,
  resources:()=>resourceFactory(),
  'awk-aggregate':()=>({hour:'all',service:'all',group:'service'}),
  'script-flow':()=>({mode:'all',missing:'none',policy:'continue',step:0}),
@@ -442,9 +444,10 @@ function servicesView(){
  ${advActions(['service-start','start',s.status==='active',true],['service-stop','stop',s.status==='inactive'],['service-restart','restart'],['service-enable','enable',s.enabled],['service-disable','disable',!s.enabled],['service-boot','Redémarrer (fictif)'])}<h3>journalctl -u demo.service</h3>${advLog(s.log)}${simObserve('Un service enabled est-il nécessairement active ?','Non. enable configure l’activation lors du démarrage ; start lance le service maintenant. Un service peut échouer même s’il est activé.')}${simNote('Service simple sans dépendances, socket activation ni politique Restart. Le journal synthétique conserve les messages sur plusieurs démarrages à titre pédagogique ; modifier la configuration ne redémarre pas le service.')}`;
 }
 
-const ADVANCED_VIEWS={resources:resourcesView,"awk-aggregate":awkView,"script-flow":scriptFlowView,"fd-inheritance":fdView,"mount-persistence":mountsView,cow:cowView,services:servicesView,privileges:privilegesView,regex:regexView,'log-analysis':logsView,'find-files':findView,'text-tools':textToolsView,'shell-expansion':expansionView,synchronization:synchronizationView,deadlock:deadlockView,paths:pathsView,'address-space':addressView,observatory:observatoryView,virtualization:virtualizationView};
+const ADVANCED_VIEWS={...MEC_VIEWS,resources:resourcesView,"awk-aggregate":awkView,"script-flow":scriptFlowView,"fd-inheritance":fdView,"mount-persistence":mountsView,cow:cowView,services:servicesView,privileges:privilegesView,regex:regexView,'log-analysis':logsView,'find-files':findView,'text-tools':textToolsView,'shell-expansion':expansionView,synchronization:synchronizationView,deadlock:deadlockView,paths:pathsView,'address-space':addressView,observatory:observatoryView,virtualization:virtualizationView};
 function advancedReset(id){if(!advancedFactories[id])return false;advancedState[id]=advancedFactories[id]();return true}
 function advancedAction(a){
+ if(a.startsWith("mec-"))return mechanismAction(a.slice(4));
  const s=advancedState;
  if(a==='resource-tick')resourceTick(s.resources);
  else if(a==='resource-all'){while(resourceTick(s.resources)){}}
@@ -476,6 +479,7 @@ function advancedAction(a){
  return true;
 }
 function advancedChange(k,v){
+ if(k.startsWith("mec-"))return mechanismChange(k.slice(4),v);
  const s=advancedState;
  if(k==='resource-cpu'||k==='resource-io')s.resources=resourceFactory(k==='resource-cpu'?v:s.resources.load,k==='resource-io'?v:s.resources.io);
  else if(k.startsWith('awk-'))s['awk-aggregate'][k.slice(4)]=v;
