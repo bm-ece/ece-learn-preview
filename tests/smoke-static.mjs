@@ -543,9 +543,19 @@ check('Phase 3: 44 discovery guides and challenges, 7 cross-domain missions and 
    assert.ok(!prompts.has(g[2]));prompts.add(g[2]);
    assert.equal(challengeAnswer(id,-1),false);
    assert.equal(challengeAnswer(id,(g[4]+1)%3),false);assert.equal(state.simValidated.has(id),false);
-   assert.equal(challengeAnswer(id,g[4]),true);assert.ok(state.simValidated.has(id)&&state.simExplored.has(id));
+   assert.equal(challengeAnswer(id,g[4]),true);assert.equal(state.simValidated.has(id),false);
+   assert.equal(challengeAnswer(id,g[4]),false);assert.equal(challengeNext(id),true);
+   assert.equal(challengeNext(id),false);
+   const t=SIM_TRANSFER[id];assert.equal(t.length,4);assert.equal(t[1].length,3);assert.ok(t[1][t[2]]&&t[3].length>20);
+   assert.equal(challengeAnswer(id,(t[2]+1)%3),false);assert.equal(state.simValidated.has(id),false);
+   assert.equal(challengeAnswer(id,t[2]),true);assert.ok(state.simValidated.has(id)&&state.simExplored.has(id));
  }
  assert.equal(state.simValidated.size,44);
+ assert.equal(Object.keys(SIM_TRANSFER).length,44);
+ for(let part=1;part<=7;part++){const p=simDomainProgress(part);assert.equal(p.total,p.validated);assert.equal(p.total,p.explored);}
+ delete challengeRuns.architecture;restoreChallengeRuns({architecture:{stage:1,choice:SIM_TRANSFER.architecture[2],ok:false},bogus:{stage:1}});
+ assert.equal(challengeRuns.architecture.ok,true);assert.equal(challengeRuns.bogus,undefined);
+ restoreChallengeRuns({architecture:{stage:9}});assert.equal(challengeRuns.architecture.stage,1);
  assert.equal(DIAGNOSTIC_MISSIONS.length,7);
  assert.equal(new Set(DIAGNOSTIC_MISSIONS.map(m=>m.id)).size,7);
  const parts=new Set();
@@ -569,7 +579,7 @@ check('Phase 3: 44 discovery guides and challenges, 7 cross-domain missions and 
  assert.equal(parts.size,7);assert.equal(state.missionDone.size,7);
  `,ctx);
  const meta=JSON.parse(read('courses/linux/course.json'));
- assert.equal(meta.diagnosticMissionCount,7);assert.equal(meta.simulatorChallengeCount,44);
+ assert.equal(meta.diagnosticMissionCount,7);assert.equal(meta.simulatorChallengeCount,44);assert.equal(meta.simulatorChallengeQuestionCount,88);
 });
 
 check('Phase 3: verify the expected outcome of each challenge against independent model states',()=>{

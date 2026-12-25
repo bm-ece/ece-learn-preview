@@ -46,6 +46,55 @@ const SIM_GUIDES={
  'docker-lifecycle':['Une image sert de modèle ; un conteneur a un état et une couche inscriptible propre. La suppression du conteneur retire cette couche.','Télécharge une image, crée puis démarre un conteneur, écris une donnée, arrête-le puis supprime-le.','Que reste-t-il dans le modèle après rm ?',['La donnée dans le conteneur supprimé','L’image, sans la donnée de la couche supprimée','Ni image ni donnée'],1,'rm retire l’instance et sa couche ; l’image n’est supprimée que séparément.'],
  'embedded-linux':['Une image embarquée doit correspondre à la cible et à son budget de stockage. BusyBox regroupe des utilitaires ; Buildroot assemble les composants.','Garde le budget 16 Mio et l’architecture ARM. Compare BusyBox et les utilitaires complets avec le capteur.','Quel choix dépasse le budget dans cette configuration ?',['BusyBox seul','Les deux choix','Les utilitaires complets'],2,'Le modèle attribue une taille supérieure à l’ensemble complet, qui dépasse les 16 Mio.']
 };
+// Deuxième question : transfert du mécanisme à une situation nouvelle, hors banque Moodle.
+// [question, choix, index correct, correction]
+const SIM_TRANSFER={
+ architecture:['Un programme a besoin de lire un fichier sur un disque. Peut-il manipuler directement le contrôleur du disque en mode utilisateur ?',['Oui, si le fichier est lisible','Non, il demande un service au noyau','Oui, si le programme possède un PID'],1,'Les permissions sur un fichier ne confèrent pas un privilège matériel : le noyau arbitre les opérations sur le périphérique.'],
+ resources:['A attend la fin d’une lecture disque et B est prête. Que peut faire le processeur pendant cette attente ?',['Exécuter B','Exécuter A comme si la lecture était terminée','Rester nécessairement inactif'],0,'Une attente d’E/S de A ne bloque pas la progression des tâches prêtes indépendantes.'],
+ privileges:['Une application lancée par root s’exécute. Dans quel mode CPU tourne son code ordinaire ?',['Toujours en mode noyau','Dans les deux modes simultanément','En mode utilisateur, sauf transitions contrôlées'],2,'L’identité privilégiée d’un processus ne transforme pas son code en code noyau.'],
+ 'unix-composition':['Un flux contient web, api, web sur trois lignes. Comment obtenir le nombre total de lignes web avec uniq -c ?',['Utiliser uniq -c directement','Trier les lignes avant uniq -c','Placer uniq -c avant le tri'],1,'Le tri rapproche les répétitions non adjacentes avant leur comptage.'],
+ pipes:['Tu veux conserver les erreurs dans erreurs.txt, tout en laissant les résultats ordinaires au terminal. Quelle redirection convient ?',['commande 2>erreurs.txt','commande >erreurs.txt','commande 2>&1 >erreurs.txt'],0,'Le descripteur 2 est stderr. Rediriger uniquement celui-ci laisse stdout inchangé.'],
+ regex:['Dans un fichier pouvant contenir du texte et des codes HTTP, quelle expression régulière étendue sélectionne uniquement les lignes égales à 404 ou 503 ?',['404|503','^[45][0-9]{2}$','^(404|503)$'],2,'L’alternative est groupée et les deux ancres s’appliquent aux deux codes.'],
+ 'log-analysis':['Un journal contient 12 erreurs valides et 3 lignes illisibles. Tu veux annoncer la proportion de codes 503 parmi les erreurs valides. Quel dénominateur utiliser ?',['15, toutes les lignes','12, les seules erreurs valides','3, les lignes illisibles'],1,'La proportion porte sur la population explicitement retenue ; les lignes non valides restent à signaler séparément.'],
+ 'find-files':['Un répertoire s’appelle sauvegarde.log et un fichier porte le même suffixe. Comment ne retenir que les fichiers ordinaires ?',['Associer -type f et -name "*.log"','Utiliser uniquement -name "*.log"','Utiliser -type d et -name "*.log"'],0,'Le nom ne suffit pas à caractériser le type de l’entrée.'],
+ 'text-tools':['Des chemins comportent des espaces et même des retours à la ligne. Quel séparateur permet de les transmettre sans ambiguïté à xargs ?',['Un espace','Un retour à la ligne','L’octet NUL avec find -print0 et xargs -0'],2,'Les noms de fichiers Unix ne peuvent pas contenir un octet NUL.'],
+ 'awk-aggregate':['Un service répond en 20 ms, puis 80 ms. Une troisième mesure est invalide. Quelle moyenne afficher ?',['33,3 ms','50 ms','100 ms'],1,'On divise la somme des deux mesures valides, 100, par deux.'],
+ 'cut-wc':['Un rapport UTF-8 comporte des lettres accentuées. Pour mesurer son volume en octets, quelle commande choisir ?',['wc -c','wc -m','wc -l'],0,'wc -c compte les octets, wc -m les caractères et wc -l les fins de ligne.'],
+ shell:['Un script définit MODE=debug sans export. Un autre programme lancé ensuite lit son environnement. Que faut-il faire pour lui transmettre MODE ?',['Entourer MODE de guillemets','Activer pipefail','Exporter MODE avant le lancement'],2,'Le processus fils reçoit un environnement contenant les variables exportées.'],
+ 'shell-expansion':['La variable fichier contient "bilan annuel.txt". Comment passer son contenu comme un seul argument à une commande Bash ?',['"$fichier"','\'$fichier\'','$fichier sans guillemets'],0,'Les guillemets doubles permettent l’expansion sans découpage en mots ni expansion des motifs de chemin.'],
+ 'script-flow':['Une fonction retourne 1 car une vérification a échoué. Que doit faire le script appelant s’il veut signaler cet échec ?',['Ignorer le retour et terminer à 0','Tester le statut et le propager ou le traiter','Redéfinir la fonction sans arguments'],1,'Les statuts de retour sont un moyen de communiquer la réussite ou l’échec ; ils doivent être traités explicitement.'],
+ 'bash-loops':['Une boucle while teste i < 5 mais ne modifie jamais i, initialement égal à 0. Quel problème peut apparaître ?',['Le test devient faux automatiquement','La boucle s’exécute exactement cinq fois','La boucle ne termine pas sans autre sortie'],2,'La condition reste vraie tant que i ne change pas et qu’aucune autre sortie n’intervient.'],
+ 'bash-debug':['Après une erreur, le script doit nettoyer un fichier temporaire tout en conservant le statut d’échec. Quel mécanisme est pertinent ?',['Un trap EXIT qui préserve le statut','set -x seul','Une instruction exit 0 systématique'],0,'Le nettoyage et la propagation de l’échec sont distincts ; tracer ne corrige rien.'],
+ 'cron-planner':['Une commande réussit dans un terminal mais échoue sous cron. Quel premier contrôle est utile ?',['Modifier au hasard la fréquence','Vérifier le répertoire courant, PATH et le journal','Supposer que cron ignore toujours la tâche'],1,'Le contexte d’exécution peut différer de la session interactive même si le calendrier est correct.'],
+ process:['Deux tâches prêtes utilisent uniquement le CPU. Avec Round Robin, que peut provoquer un quantum très petit sur une machine réelle ?',['La disparition de toute commutation','L’exécution simultanée sur un seul cœur','Des commutations plus fréquentes et davantage de surcoût'],2,'Un petit quantum favorise l’alternance mais augmente potentiellement le coût d’ordonnancement.'],
+ lifecycle:['Un processus appelle exec avec succès. Que devient son PID ?',['Il reste le même','Il est remplacé par le PID 1','Le noyau crée nécessairement un nouveau PID'],0,'exec remplace l’image du programme, pas l’identité du processus.'],
+ synchronization:['Deux threads doivent modifier un compteur commun après lecture. Où placer le mutex ?',['Seulement autour de la lecture','Autour de toute la séquence lecture-modification-écriture','Seulement après l’écriture'],1,'La section critique doit couvrir l’ensemble de la mise à jour pour éviter les pertes.'],
+ deadlock:['Deux threads ont besoin des verrous A et B. Quelle règle réduit le risque d’attente circulaire dans ce cas ?',['Toujours acquérir les verrous dans un ordre commun','Prendre A puis B pour l’un, B puis A pour l’autre','Ajouter un délai identique avant chaque verrou'],0,'Un ordre total commun empêche ce cycle d’acquisition sans garantir à lui seul l’absence de tout blocage.'],
+ 'fd-inheritance':['Après fork, le fils ferme son descripteur hérité. Le parent en possède toujours un ouvert. Que se passe-t-il ?',['Le fichier est supprimé','Le descripteur du parent est fermé aussi','Le parent peut continuer à lire'],2,'Chaque processus a ses propres entrées de descripteurs ; la description ouverte reste référencée.'],
+ 'strace-reading':['Une trace indique read(3, ..., 4096) = 0 sur un fichier ordinaire. Qu’en déduire dans ce contexte ?',['Une fin de fichier à cette lecture','Un refus d’accès EACCES','Une lecture de 4096 octets'],0,'Le retour zéro indique ici la fin de fichier, distincte d’un retour négatif signalant une erreur.'],
+ 'job-control':['Un travail arrêté par Ctrl+Z doit continuer en arrière-plan. Quelle action convient dans le shell qui le contrôle ?',['fg','bg','kill -STOP'],1,'bg reprend le job arrêté en arrière-plan ; fg le reprend au premier plan.'],
+ filesystem:['Deux noms sont des liens physiques du même fichier. Tu modifies le contenu via l’un. Que lit-on via l’autre ?',['Une copie indépendante inchangée','Une erreur de lien symbolique','Le contenu modifié'],2,'Les deux noms référencent le même inode et les mêmes données.'],
+ permissions:['Un processus demande 0666 et son umask vaut 0022, sans ACL par défaut. Quel mode de création obtient-il ?',['0644','0622','0444'],0,'Le masque retire les bits d’écriture du groupe et des autres : 0666 & ~0022 = 0644.'],
+ paths:['Tu connais le nom exact d’un fichier, mais tu n’as pas le droit x sur un répertoire parent. Que se passe-t-il ?',['Le droit r du fichier suffit toujours','La traversée du chemin est refusée','Le noyau transforme le fichier en lien'],1,'Le droit de recherche x est nécessaire sur chaque répertoire traversé.'],
+ 'mount-persistence':['Un fichier a été écrit dans un tmpfs et une entrée fstab prévoit son remontage. Après redémarrage normal, que devient ce fichier ?',['Il revient automatiquement grâce à fstab','Il reste caché sur le disque','Il est perdu, même si tmpfs est remonté'],2,'fstab configure un montage ; il ne rend pas les données volatiles persistantes.'],
+ 'pseudo-filesystems':['Tu cherches les paramètres exposés par un périphérique du noyau. Quelle arborescence est particulièrement adaptée ?',['/sys','/home','/tmp'],0,'sysfs expose des objets du noyau et leurs attributs ; il ne s’agit pas de fichiers ordinaires conservés sur disque.'],
+ 'mount-errors':['Le démontage normal échoue car un processus utilise le volume. Quelle vérification est pertinente avant de réessayer ?',['Changer le type de système de fichiers','Identifier les usages ouverts et les terminer proprement','Effacer le point de montage'],1,'Libérer les références actives permet de tenter un démontage normal sans masquer la cause.'],
+ memory:['Un défaut de page se produit sur une page valide mais absente des cadres du modèle. Est-ce forcément un accès interdit ?',['Oui, toute absence est une violation','Oui, tout défaut entraîne une lecture disque','Non, le noyau peut fournir la page puis reprendre'],2,'Un défaut peut être résolu par allocation, copie ou chargement ; une violation d’accès est un autre cas.'],
+ 'address-space':['Un processus réserve un grand espace virtuel avec un mécanisme d’allocation paresseuse. Est-il certain que toute la RAM correspondante est immédiatement résidente ?',['Non, des pages peuvent être matérialisées à la demande','Oui, chaque octet virtuel occupe toujours un octet physique dédié','Oui, mais seulement dans la pile'],0,'Taille virtuelle et ensemble résident sont des grandeurs différentes.'],
+ observatory:['Une machine affiche beaucoup de cache, une mémoire disponible confortable et aucun échange de swap récent. Quel diagnostic est justifié ?',['La mémoire est nécessairement saturée','Ces seuls indices ne démontrent pas une pénurie de RAM','Il faut désactiver immédiatement le cache'],1,'Le cache peut être récupérable ; disponibilité et activité de swap aident à interpréter l’occupation.'],
+ cow:['Après fork, le fils ne fait que lire une page privée partagée avec le parent. Dans le modèle COW, que se passe-t-il ?',['Les deux cadres sont systématiquement copiés','Le fils ne peut pas lire la page','Aucune copie n’est nécessaire pour cette lecture'],2,'La copie privée n’est nécessaire qu’en cas d’écriture nécessitant une séparation.'],
+ 'page-cache-swap':['Le swap reste occupé alors que si et so sont à zéro sur la dernière mesure. Que peux-tu conclure ?',['Aucun transfert de swap n’est observé sur cet intervalle','Le swap est vide','Toute la RAM est libre'],0,'L’occupation mesure un stock, tandis que si et so mesurent une activité sur un intervalle.'],
+ 'load-average':['Un hôte affiche une charge moyenne élevée mais peu de CPU occupé. Quelle hypothèse mérite d’être examinée ?',['La charge est forcément fausse','Des tâches en attente non interruptible','Le CPU fonctionne nécessairement à 100 %'],1,'La charge moyenne Linux inclut notamment les tâches en attente non interruptible, pas uniquement celles qui utilisent le CPU.'],
+ 'sysctl-parameters':['Tu souhaites conserver une valeur sysctl après un redémarrage. Que faut-il prévoir en plus de l’écriture de la valeur active ?',['Répéter la lecture de la valeur','Fermer le terminal','Une configuration persistante appropriée'],2,'La valeur active du noyau et la configuration chargée au démarrage sont distinctes.'],
+ network:['La résolution DNS réussit, mais la connexion HTTP échoue. Quelle conclusion est correcte ?',['Le nom est résolu, mais l’accessibilité du service reste à vérifier','HTTP fonctionne nécessairement','Le service écoute forcément sur le port attendu'],0,'Une résolution correcte ne démontre ni l’acheminement ni l’écoute ni le bon fonctionnement applicatif.'],
+ containers:['Deux conteneurs partagent le noyau hôte, mais ont des namespaces PID distincts. Limiter le CPU de A change-t-il nécessairement ce que B voit dans ps ?',['Oui, ils partagent tous leurs PID','Non, quota et visibilité des PID sont indépendants','Oui, B devient automatiquement privilégié'],1,'Les cgroups et namespaces agissent sur des mécanismes distincts.'],
+ virtualization:['Un noyau invité de VM se bloque. Est-ce nécessairement une panne du noyau hôte ?',['Oui, tous les invités ont le même noyau','Oui, si deux VM sont lancées','Non, la panne peut rester confinée à cet invité'],2,'Une VM classique a son propre noyau invité, même si elle dépend des ressources de l’hôte.'],
+ services:['Un service est actif mais désactivé. Quelle action configure son démarrage futur sans confondre cela avec son état actuel ?',['systemctl enable service','systemctl stop service','systemctl status service'],0,'enable configure l’activation future ; start et stop modifient l’état d’exécution.'],
+ 'ssh-session':['Un serveur connu présente une nouvelle empreinte de clé d’hôte. Quelle décision permet de reprendre en confiance ?',['Accepter pour éviter un retard','Vérifier la nouvelle empreinte auprès de l’administrateur par un canal indépendant','Changer la clé privée utilisateur pour ignorer l’alerte'],1,'L’identité du serveur doit être confirmée indépendamment avant d’accepter la nouvelle clé.'],
+ 'docker-lifecycle':['Une donnée doit survivre à la suppression puis à la recréation d’un conteneur. Où la conserver ?',['Uniquement dans sa couche inscriptible','Dans le processus PID 1','Dans un volume persistant correctement conservé'],2,'La suppression retire la couche du conteneur ; un volume géré séparément peut conserver les données.'],
+ 'embedded-linux':['Une image tient dans le stockage disponible mais a été construite pour une autre architecture CPU. Le budget suffit-il à valider le déploiement ?',['Non, la cible matérielle et la compatibilité doivent aussi être vérifiées','Oui, si BusyBox est présent','Oui, la taille est le seul critère'],0,'Le budget, l’architecture, les pilotes et les exigences fonctionnelles sont des contraintes distinctes.']
+};
+
 const SIM_MODES=['discovery','experiment','challenge'];
 const simModeLabels={discovery:'Découverte',experiment:'Expérimentation',challenge:'Défi'};
 const challengeRuns={};
@@ -53,12 +102,34 @@ const simulatorProgress=id=>state.simValidated?.has(id)?'Validé':state.simExplo
 function recordSimulationExploration(id){
  if(!state.simExplored.has(id)){state.simExplored.add(id);save();}
 }
+const challengeRun=id=>challengeRuns[id]??={stage:0,choice:null,ok:false};
+function challengeQuestion(id,stage){
+ return stage===1?SIM_TRANSFER[id]:SIM_GUIDES[id]?.slice(2);
+}
 function challengeAnswer(id,choice){
- const guide=SIM_GUIDES[id];
- if(!guide||!Number.isInteger(choice)||choice<0||choice>=guide[3].length)return false;
- const ok=choice===guide[4];challengeRuns[id]={choice,ok};
- if(ok){state.simValidated.add(id);state.simExplored.add(id);save();}
- return ok;
+ if(!Object.hasOwn(SIM_GUIDES,id))return false;
+ const r=challengeRun(id),q=challengeQuestion(id,r.stage);
+ if(r.ok||!Number.isInteger(choice)||choice<0||choice>=q[1].length)return false;
+ r.choice=choice;r.ok=choice===q[2];
+ if(r.ok&&r.stage===1){state.simValidated.add(id);state.simExplored.add(id);}
+ save();return r.ok;
+}
+function challengeNext(id){
+ if(!Object.hasOwn(SIM_GUIDES,id))return false;
+ const r=challengeRun(id);
+ if(r.stage!==0||!r.ok)return false;
+ r.stage=1;r.choice=null;r.ok=false;save();return true;
+}
+function restoreChallengeRuns(data){
+ for(const [id,r] of Object.entries(data&&typeof data==='object'?data:{})){
+  if(!Object.hasOwn(SIM_GUIDES,id)||!r||![0,1].includes(r.stage))continue;
+  const q=challengeQuestion(id,r.stage),choice=Number.isInteger(r.choice)&&r.choice>=0&&r.choice<q[1].length?r.choice:null;
+  challengeRuns[id]={stage:r.stage,choice,ok:choice===q[2]};
+ }
+}
+function simDomainProgress(part){
+ const sims=SIMULATORS.filter(s=>s.part===part);
+ return {total:sims.length,explored:sims.filter(s=>state.simExplored.has(s.id)).length,validated:sims.filter(s=>state.simValidated.has(s.id)).length};
 }
 function simModeBar(){
  return '<div class="sim-mode-bar" role="group" aria-label="Mode pédagogique">'+SIM_MODES.map(m=>'<button data-sim-mode="'+m+'" aria-pressed="'+(state.simMode===m)+'" class="'+(state.simMode===m?'selected':'')+'">'+simModeLabels[m]+'</button>').join('')+'</div>';
@@ -68,8 +139,13 @@ function simDiscovery(s){
  return '<div class="sim-learning"><h3>Comprendre le mécanisme</h3><p>'+esc(guide)+'</p><h3>Première expérience</h3><p>'+esc(task)+'</p><div class="actions"><button class="primary" data-sim-mode="experiment">Expérimenter →</button></div></div>';
 }
 function simChallenge(s){
- const [,task,question,choices,,feedback]=SIM_GUIDES[s.id],r=challengeRuns[s.id];
- return '<div class="sim-learning" aria-label="Défi formatif"><h3>Défi d’application</h3><p class="muted small">Réinitialise le modèle si nécessaire, puis reproduis la situation suivante.</p><p>'+esc(task)+'</p><p><strong>'+esc(question)+'</strong></p><div class="sim-answer-list" role="group" aria-label="Choisir une réponse">'+choices.map((c,i)=>'<button data-sim-answer="'+i+'" aria-pressed="'+(r?.choice===i)+'" class="'+(r?.choice===i?'selected':'')+'" '+(r?.ok?'disabled':'')+'>'+esc(c)+'</button>').join('')+'</div><p class="sim-feedback '+(r?.ok?'sim-good':r?'sim-error':'muted')+'" role="status">'+(r?.ok?'✓ Défi réussi. '+esc(feedback):r?'Réponse à revoir. Reproduis l’expérience indiquée, examine le résultat et réessaie.':'Utilise le simulateur ci-dessous pour vérifier ton hypothèse.')+'</p>'+(r?.ok?'<div class="actions"><button data-sim-challenge-retry="1">Rejouer le défi</button></div>':'')+'</div>';
+ const r=challengeRuns[s.id]||{stage:0,choice:null,ok:false};
+ const [question,choices,,feedback]=challengeQuestion(s.id,r.stage);
+ const task=SIM_GUIDES[s.id][1],finished=r.stage===1&&r.ok;
+ return '<div class="sim-learning" aria-label="Défi formatif"><h3>Défi · '+(r.stage===0?'1 / 2 · Appliquer':'2 / 2 · Raisonner')+'</h3>'+
+ (r.stage===0?'<p class="muted small">Réinitialise le modèle si nécessaire, puis reproduis la situation suivante.</p><p>'+esc(task)+'</p>':'<p class="muted small">Mobilise le mécanisme dans une nouvelle situation ; utilise le modèle si cela t’aide.</p>')+
+ '<p><strong>'+esc(question)+'</strong></p><div class="sim-answer-list" role="group" aria-label="Choisir une réponse">'+choices.map((c,i)=>'<button data-sim-answer="'+i+'" aria-pressed="'+(r.choice===i)+'" class="'+(r.choice===i?'selected':'')+'" '+(r.ok?'disabled':'')+'>'+esc(c)+'</button>').join('')+'</div><p class="sim-feedback '+(r.ok?'sim-good':r.choice!==null?'sim-error':'muted')+'" role="status">'+(r.ok?(finished?'✓ Défi réussi. ':'✓ Première réponse validée. ')+esc(feedback):r.choice!==null?'Réponse à revoir. '+(r.stage===0?'Reproduis l’expérience indiquée, examine le résultat et réessaie.':'Reviens au mécanisme étudié et réessaie.'):'Choisis la réponse qui explique le résultat.')+'</p>'+
+ (r.ok?'<div class="actions">'+(finished?'<button data-sim-challenge-retry="1">Rejouer le défi</button>':'<button class="primary" data-sim-challenge-next="1">Question suivante →</button>')+'</div>':'')+'</div>';
 }
 
 function updateSimProgressUI(){

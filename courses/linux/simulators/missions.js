@@ -107,13 +107,21 @@ function missionAnswer(id,choice){
  const m=missionById(id);if(!m)return false;
  const r=missionRun(id),step=m.steps[r.step];
  if(r.finished||r.passed||!Number.isInteger(choice)||!step[4][choice])return false;
- r.choice=choice;r.passed=choice===step[5];return r.passed;
+ r.choice=choice;r.passed=choice===step[5];save();return r.passed;
 }
 function missionNext(id){
  const m=missionById(id),r=missionRun(id);if(!m||!r.passed||r.finished)return false;
- if(r.step===m.steps.length-1){r.finished=true;state.missionDone.add(id);save();}
+ if(r.step===m.steps.length-1){r.finished=true;state.missionDone.add(id);}
  else{r.step++;r.choice=null;r.passed=false;}
- return true;
+ save();return true;
+}
+function restoreMissionRuns(data){
+ for(const [id,r] of Object.entries(data&&typeof data==='object'?data:{})){
+  const m=missionById(id);
+  if(!m||!r||!Number.isInteger(r.step)||r.step<0||r.step>=m.steps.length)continue;
+  const step=m.steps[r.step],choice=Number.isInteger(r.choice)&&r.choice>=0&&r.choice<step[4].length?r.choice:null,passed=choice===step[5];
+  missionRuns[id]={step:r.step,choice,passed,finished:r.finished===true&&passed&&r.step===m.steps.length-1&&state.missionDone.has(id)};
+ }
 }
 function missionView(){
  const m=missionById(state.mission)||DIAGNOSTIC_MISSIONS[0],r=missionRun(m.id),[sim,title,evidence,prompt,choices]=m.steps[r.step];

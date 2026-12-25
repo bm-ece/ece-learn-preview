@@ -31,11 +31,28 @@ Clarifications apportées : les paramètres qui réinitialisent un scénario (ty
 
 - Aucun shell, système de fichiers, appel système, connexion réseau ou conteneur réel n'est lancé. Les valeurs illustratives et les traces ne sont pas des mesures de l'ordinateur de l'étudiant.
 - Round Robin, FIFO et LRU sont des algorithmes didactiques. Les pages de 256 octets, les tailles flash, les courbes de charge, les états de mémoire/cache et les traces sont bornés par les scénarios. Ils ne décrivent pas exactement les politiques d'un noyau Linux actuel.
-- Pas de contrôle d'identité côté serveur, pas de notes officielles. La progression demeure déclarative pour l'exploration et formative pour les défis et les missions, conservée dans le navigateur. Les états intermédiaires reprennent lors d'un aller-retour dans la session, pas après rechargement. Les corrections sont accessibles dans le code source public.
+- Pas de contrôle d'identité côté serveur, pas de notes officielles. La progression demeure déclarative pour l'exploration et formative pour les défis et les missions, conservée dans le navigateur. Les étapes et réponses des défis et missions sont conservées localement après rechargement. L’état manipulable des simulateurs repart de son scénario initial : les expériences ne sont pas des machines virtuelles persistantes. Les validations antérieures restent acquises. Les corrections sont accessibles dans le code source public.
 - Les 490 questions formatives existantes, 42 fiches conceptuelles, 79 fiches pratiques, 7 labos et leur progression restent inchangés. Aucun accès ni modification des questions officielles Moodle pour ce lot.
 
 ## Recette fonctionnelle et non-régression
 
-- Tests statiques : références de fichiers, trois CSS, 44 objectifs et guides, 44 scénarios, tous les liens conceptuels, 7 missions et 21 transitions, persistance des identifiants et tests historiques.
-- Suite navigateur : modes et validations des 44 simulateurs, liens directs, filtre, retour de mission vers expérience, refus de progression après mauvaise réponse, missions et bilans, actualisation, progression, affichage ordinateur/mobile et non-régression des fiches, exercices, labo, terminal et entraînement.
+- Tests statiques : références de fichiers, trois CSS, 44 objectifs et guides, 44 scénarios, 88 questions de défi (application et transfert), tous les liens conceptuels, 7 missions et 21 transitions, persistance des identifiants et tests historiques.
+- Suite navigateur : modes et validations des 44 simulateurs en deux questions, reprise des défis et missions après rechargement, liens directs, filtre, retour de mission vers expérience, refus de progression après mauvaise réponse, missions et bilans, actualisation, progression globale et par domaine, affichage ordinateur/mobile et non-régression des fiches, exercices, labo, terminal et entraînement.
 - Les résultats d'exécution de la suite navigateur et de la parité sont consultables dans les workflows GitHub Actions de développement et de Preview associés au commit. La recette humaine sur Preview et l'accord de l'enseignant précèdent la synchronisation officielle.
+
+
+## Clôture approfondie — étapes 3.6 à 3.9 (25 décembre 2026)
+
+| Étape | Travail effectué |
+|---|---|
+| 3.6 | Relecture des 44 scénarios et corrections de précision : P3 cron (script sous scripts/, répertoire initial HOME explicite et chemin relatif introuvable), P6 observatoire (MemAvailable estimée, valeurs distinctes de la RAM libre, et interprétation), P7 réseau (route vers la destination distincte de l’accès au résolveur ; ss observe les sockets de la machine du service). |
+| 3.7 | 44 défis à deux questions : appliquer sur le modèle, puis transférer le mécanisme à une autre situation. Les deux réponses sont nécessaires pour une nouvelle validation ; explication après chaque réussite et réessai sans pénalité. 88 questions distinctes de la banque d'entraînement et rédigées pour les modèles, sans consultation ni reproduction des questions Moodle officielles. |
+| 3.8 | Progression globale et par domaine (exploration, défis validés), conservation des étapes et réponses de défis et missions après actualisation, reset et export du bilan inchangés ; aucune nouvelle attribution d’XP ni suppression des validations historiques. |
+| 3.9 | Tests statiques des deux questions de chaque défi et des transitions (réponse incorrecte, verrouillage des succès, reprise, progression), tests navigateur mis à jour pour les 44 défis, les 7 missions, la persistance et les 7 domaines. Validation des workflows et recette visuelle à réaliser sur le commit correspondant, avant toute publication officielle. |
+
+Références techniques pour les précisions :
+- Documentation du noyau Linux, [procfs et MemAvailable](https://docs.kernel.org/filesystems/proc.html).
+- Manuel Linux [ss(8)](https://man7.org/linux/man-pages/man8/ss.8.html), qui donne les statistiques des sockets de l'environnement où la commande s'exécute.
+- Manuel Linux [crontab(5)](https://man7.org/linux/man-pages/man5/crontab.5.html) ; le répertoire initial est ici fixé explicitement par le scénario, sans prétendre décrire toute configuration de cron.
+
+Les autres limites documentées (pas de noyau ni d’exécution réelle, politiques de remplacement/ordonnancement idéalisées, données fictives, aucune certification officielle et options hors périmètre) sont intentionnelles : elles ne constituent pas des anomalies à corriger par une simulation de système d'exploitation réel.

@@ -631,8 +631,8 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': no horizontal overflow '+id);
     }
     // Les trois modes sont distincts et les 44 défis sont réellement validables.
-    const allGuides=await page.evaluate(()=>Object.entries(SIM_GUIDES).map(([id,g])=>[id,g[4]]));
-    for(const [id,correct] of allGuides){
+    const allGuides=await page.evaluate(()=>Object.entries(SIM_GUIDES).map(([id,g])=>[id,g[4],SIM_TRANSFER[id][2]]));
+    for(const [id,correct,second] of allGuides){
       await page.goto(base+'linux/?view=sim&simulateur='+id+'&mode=discovery');
       assert.equal(await page.locator('.sim-mode-bar [aria-pressed=true]').innerText(),'Découverte');
       assert.equal(await page.locator('.sim-learning h3').first().innerText(),'Comprendre le mécanisme');
@@ -648,6 +648,16 @@ try {
       assert.match(await page.locator('.sim-feedback').innerText(),/à revoir/);
       assert.equal(await page.evaluate(id=>state.simValidated.has(id),id),false);
       await page.locator('[data-sim-answer="'+correct+'"]').click();
+      assert.match(await page.locator('.sim-feedback').innerText(),/Première réponse validée/);
+      assert.equal(await page.evaluate(id=>state.simValidated.has(id),id),false);
+      if(id==='architecture'){await page.reload();assert.match(await page.locator('.sim-feedback').innerText(),/Première réponse validée/);}
+      await page.locator('[data-sim-challenge-next]').click();
+      assert.match(await page.locator('.sim-learning h3').innerText(),/2 \/ 2/);
+      await page.locator('[data-sim-answer="'+((second+1)%3)+'"]').click();
+      assert.match(await page.locator('.sim-feedback').innerText(),/à revoir/);
+      assert.equal(await page.evaluate(id=>state.simValidated.has(id),id),false);
+      if(id==='architecture'){await page.reload();assert.match(await page.locator('.sim-feedback').innerText(),/à revoir/);}
+      await page.locator('[data-sim-answer="'+second+'"]').click();
       assert.match(await page.locator('.sim-feedback').innerText(),/Défi réussi/);
       assert.equal(await page.locator('[data-sim-panel-status]').innerText(),'Validé');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': challenge overflow '+id);
@@ -657,7 +667,7 @@ try {
     assert.equal(await page.evaluate(()=>state.simExplored.size),44);
     assert.equal(await page.locator('[data-sim-validated-count]').innerText(),'44/44');
     await page.locator('.sim-mode-bar [data-sim-mode=challenge]').click();
-    assert.equal(await page.locator('.sim-feedback').innerText(),'Utilise le simulateur ci-dessous pour vérifier ton hypothèse.');
+    assert.match(await page.locator('.sim-feedback').innerText(),/Défi réussi/);
     const missions=await page.evaluate(()=>DIAGNOSTIC_MISSIONS.map(m=>[m.id,m.steps.map(s=>s[5])]));
     for(const [id,answers] of missions){
       await page.goto(base+'linux/?view=missions&mission='+id);
@@ -675,6 +685,7 @@ try {
         assert.equal(await page.locator('[data-mission-advance]').count(),0);
         await page.locator('[data-mission-answer="'+correct+'"]').click();
         assert.match(await page.locator('.mission-panel .sim-feedback').innerText(),/Décision cohérente/);
+        if(i===0){await page.reload();assert.match(await page.locator('.mission-panel .sim-feedback').innerText(),/Décision cohérente/);}
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': mission overflow '+id);
         await page.locator('[data-mission-advance]').click();
       }
@@ -684,6 +695,7 @@ try {
     assert.equal(await page.evaluate(()=>state.missionDone.size),7);
     await page.locator('.nav[data-nav=progress]').click();
     assert.match(await page.locator('#app').innerText(),/44\/44 simulateurs explorés · 44\/44 défis validés · 7\/7 missions réussies/);
+    assert.equal(await page.locator('[aria-label^=P][aria-label$="défis validés"]').count(),7);
     await page.goto(base+'linux/?view=missions&mission=invalid');assert.equal(await page.evaluate(()=>state.view),'home');
     await page.goto(base+'linux/?view=sim&simulateur=invalid');assert.equal(await page.evaluate(()=>state.view),'home');
     await page.goto(base+'linux/?view=concept&concept=C-P6-02');await page.locator('[data-sim="memory"]').click();

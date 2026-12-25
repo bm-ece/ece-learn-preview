@@ -42,5 +42,6 @@
   "conceptDetailsCount": 42,
   "simulatorCount": 44,
   "diagnosticMissionCount": 7,
-  "simulatorChallengeCount": 44
+  "simulatorChallengeCount": 44,
+  "simulatorChallengeQuestionCount": 88
 }

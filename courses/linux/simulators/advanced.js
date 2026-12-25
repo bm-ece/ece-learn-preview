@@ -174,19 +174,19 @@ function addressView(){
 
 // P6 – Scénarios de diagnostic, mesures cohérentes mais fictives.
 const observationScenarios={
- cpu:{label:'Calcul intensif',metrics:[95,45,0,8],runq:9,swap:'0 / 0',wait:1,command:'top / ps',answer:'cpu',detail:'CPU presque saturé et file d’exécution longue ; la pression mémoire et l’attente E/S sont faibles.'},
- memory:{label:'Pression mémoire',metrics:[38,97,30,62],runq:1,swap:'320 / 460',wait:19,command:'free -h / vmstat 1',answer:'memory',detail:'Mémoire disponible faible et activité de swap soutenue ; observer si/so, pas seulement la mémoire utilisée.'},
- io:{label:'En attente d’entrées-sorties',metrics:[20,55,0,96],runq:1,swap:'0 / 0',wait:34,command:'vmstat 1 / top',answer:'io',detail:'Attente E/S importante et disque très occupé ; le CPU n’est pas saturé.'},
- normal:{label:'Charge normale',metrics:[25,48,0,10],runq:1,swap:'0 / 0',wait:1,command:'top / vmstat 1',answer:'normal',detail:'Aucun des indicateurs de ce scénario ne suggère un goulot d’étranglement manifeste.'}
+ cpu:{label:'Calcul intensif',metrics:[95,45,0,8],available:68,runq:9,swap:'0 / 0',wait:1,command:'top / ps',answer:'cpu',detail:'CPU presque saturé et file d’exécution longue ; la pression mémoire et l’attente E/S sont faibles.'},
+ memory:{label:'Pression mémoire',metrics:[38,97,30,62],available:4,runq:1,swap:'320 / 460',wait:19,command:'free -h / vmstat 1',answer:'memory',detail:'Mémoire disponible faible et activité de swap soutenue ; observer si/so, pas seulement la mémoire utilisée.'},
+ io:{label:'En attente d’entrées-sorties',metrics:[20,55,0,96],available:58,runq:1,swap:'0 / 0',wait:34,command:'vmstat 1 / top',answer:'io',detail:'Attente E/S importante et disque très occupé ; le CPU n’est pas saturé.'},
+ normal:{label:'Charge normale',metrics:[25,48,0,10],available:64,runq:1,swap:'0 / 0',wait:1,command:'top / vmstat 1',answer:'normal',detail:'Aucun des indicateurs de ce scénario ne suggère un goulot d’étranglement manifeste.'}
 };
 const diagnosisChoices=[['','Choisir une hypothèse'],['cpu','Saturation CPU'],['memory','Pression mémoire'],['io','Attente d’entrées-sorties'],['normal','Pas de saturation manifeste']];
 function observatoryView(){
  const s=advancedState.observatory,r=observationScenarios[s.scenario];
- return `<div class="sim-controls">${simSelect('adv-observe-scenario','Situation',Object.entries(observationScenarios).map(([id,o],i)=>[id,'Scénario '+(i+1)]),s.scenario)}</div><div class="sim-mini-grid">${['CPU occupé (hors iowait)','RAM occupée (illustration)','Swap occupé','Activité disque'].map((m,i)=>`<article class="sim-tile">${advMeter(m,r.metrics[i])}</article>`).join('')}</div><div class="sim-stats">${simStat('File exécutable r',r.runq)}${simStat('Swap si / so (Kio/s)',r.swap)}${simStat('I/O wait',r.wait+' %')}</div><div class="sim-controls">${simSelect('adv-diagnosis','Hypothèse',diagnosisChoices,s.diagnosis)}</div>`+
+ return `<div class="sim-controls">${simSelect('adv-observe-scenario','Situation',Object.entries(observationScenarios).map(([id,o],i)=>[id,'Scénario '+(i+1)]),s.scenario)}</div><div class="sim-mini-grid">${['CPU occupé (hors iowait)','RAM occupée (illustration)','Swap occupé','Activité disque'].map((m,i)=>`<article class="sim-tile">${advMeter(m,r.metrics[i])}</article>`).join('')}</div><div class="sim-stats">${simStat('MemAvailable (estimée)',r.available+' %')}${simStat('File exécutable r',r.runq)}${simStat('Swap si / so (Kio/s)',r.swap)}${simStat('I/O wait',r.wait+' %')}</div><div class="sim-controls">${simSelect('adv-diagnosis','Hypothèse',diagnosisChoices,s.diagnosis)}</div>`+
  advActions(['diagnose','Vérifier mon diagnostic',!s.diagnosis,true])+
  advOutput(s.checked?(s.diagnosis===r.answer?'Diagnostic cohérent. ':'Diagnostic à revoir. ')+r.detail+' Commandes utiles : '+r.command:'Observe les indicateurs, sélectionne le problème principal, puis vérifie ton hypothèse.',s.checked?(s.diagnosis===r.answer?'sim-good':'sim-error'):'')+
  simObserve('Une RAM très occupée signifie-t-elle toujours une pénurie de mémoire ?','Non. Le cache réutilisable est normal ; il faut considérer la mémoire disponible, la pression et l’activité de swap.')+
- simNote('Mesures synthétiques sur un hôte fictif, pas des mesures du navigateur. Les seuils ne sont pas universels ; un diagnostic réel exige des séries temporelles et du contexte.');
+ simNote('MemAvailable estime la RAM utilisable sans swap, en tenant compte notamment du cache récupérable ; ce n’est pas simplement la RAM non occupée. Mesures synthétiques, pas celles du navigateur. Les seuils ne sont pas universels ; un diagnostic réel exige des séries temporelles et du contexte.');
 }
 
 // P7 – Comparaison d'architecture et portée d'une panne de noyau.
