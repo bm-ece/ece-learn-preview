@@ -54,3 +54,8 @@ Relecture des objectifs et des chapitres « Lab » des sept supports LaTeX fourn
 
 ## 5. Recette et publication
 Le lot doit être livré sur développement et Preview, avec code applicatif identique hors workflows. La branche main officielle et version-stable ne doivent pas être modifiées avant une nouvelle validation explicite. L'étape 4.4 reste la recette et l'autorisation de publication.
+
+### Harmonisation du parcours pratique (recette visuelle)
+- Les trois niveaux (laboratoire guidé, atelier d’application, diagnostic autonome) sont visibles dans chaque domaine, avec compteurs globaux issus de la progression locale et compteur de diagnostics par domaine. Aucun prérequis obligatoire, aucun changement de barème ni de données.
+- Le filtre par domaine est commun au catalogue pratique et à celui des diagnostics, avec une URL partageable et une restauration après rechargement. Les descriptions détaillées restent dans les activités.
+- La disposition utilise les composants et tokens ECE existants, des pistes CSS partagées pour aligner les sections, états et boutons, et une grille responsive. Tests de navigation, alignement, compteurs, rechargement et non-régression sur ordinateur et mobile.

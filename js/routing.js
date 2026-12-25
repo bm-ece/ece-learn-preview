@@ -12,7 +12,7 @@ function routeURL(route){
  if(isCollectionView(route.view)&&route.domain>=0)url.searchParams.set('domaine',String(route.domain+1));
  if(route.view==='lab'||route.view==='labproject')url.searchParams.set('lab',String(route.lab+1));
  if(route.view==='labcase')url.searchParams.set('case',route.labCase);
- if(route.view==='labcases'&&route.labCaseDomain>0)url.searchParams.set('domaine',String(route.labCaseDomain));
+ if(['labs','labcases'].includes(route.view)&&route.labCaseDomain>0)url.searchParams.set('domaine',String(route.labCaseDomain));
  if(route.view==='missions')url.searchParams.set('mission',route.mission);
  if(route.view==='sim'){url.searchParams.set('simulateur',route.sim);if(route.simMode&&route.simMode!=='experiment')url.searchParams.set('mode',route.simMode);if(route.simDomain>0)url.searchParams.set('domaine',String(route.simDomain));}
  return url.pathname+url.search+url.hash;
@@ -26,7 +26,7 @@ function routeFromURL(){
  if(isCollectionView(view)&&p.has('domaine')){const n=Number(p.get('domaine'));if(!Number.isInteger(n)||n<1||n>PARTS.length)return null;route.domain=n-1}
  if(view==='lab'||view==='labproject'){const n=Number(p.get('lab'));if(!Number.isInteger(n)||n<1||n>LABS.length)return null;route.lab=n-1}
  if(view==='labcase'){const c=labCaseById(p.get('case'));if(!c)return null;route.labCase=c.id;route.labCaseDomain=c.part;}
- if(view==='labcases'&&p.has('domaine')){const n=Number(p.get('domaine'));if(!Number.isInteger(n)||n<1||n>PARTS.length)return null;route.labCaseDomain=n;}
+ if(['labs','labcases'].includes(view)&&p.has('domaine')){const n=Number(p.get('domaine'));if(!Number.isInteger(n)||n<1||n>PARTS.length)return null;route.labCaseDomain=n;}
  if(view==='missions'&&p.has('mission')){const id=p.get('mission');if(!missionById(id))return null;route.mission=id;}
  if(view==='sim'){
    if(p.has('mode')){const m=p.get('mode');if(!SIM_MODES.includes(m))return null;route.simMode=m;}

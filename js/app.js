@@ -762,7 +762,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   handleEnrichmentChange(e);
   if(e.target.id==='domainselect'){state.domain=+e.target.value;filterCards();navRender();window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()))}
-  if(e.target.id==='case-domain'){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=7){state.labCaseDomain=n;goto('labcases');$('case-domain')?.focus({preventScroll:true})}}
+  if(['lab-domain','case-domain'].includes(e.target.id)){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=PARTS.length){state.labCaseDomain=n;goto(e.target.id==='lab-domain'?'labs':'labcases');$(e.target.id)?.focus({preventScroll:true})}}
   handleSimChange(e);
 });
 document.addEventListener('submit',e=>{

@@ -442,10 +442,10 @@ try {
         const r=card.getBoundingClientRect(),pos=el=>el.getBoundingClientRect();
         const sections=[...card.querySelectorAll('.lab-card-actions > div')];
         return {top:r.top,bottom:r.bottom,tag:pos(card.querySelector('.tag')).top,
-          title:pos(card.querySelector('h3')).top,description:pos(card.querySelector(':scope > p')).top,
+          title:pos(card.querySelector('h3')).top,
           positions:sections.flatMap(section=>{
             const button=pos(section.querySelector('button'));
-            return [pos(section).top,pos(section.querySelector('strong')).top,pos(section.querySelector('p')).top,button.top,button.bottom];
+            return [pos(section).top,pos(section.querySelector('strong')).top,pos(section.querySelector('h4')).top,pos(section.querySelector('p')).top,button.top,button.bottom];
           }),
           contained:sections.every(section=>{const b=pos(section.querySelector('button'));return b.left>=r.left&&b.right<=r.right+1&&b.bottom<r.bottom}),
           overflow:card.scrollWidth>card.clientWidth+1};
@@ -459,11 +459,27 @@ try {
         assert.ok(c.contained&&!c.overflow,label+': lab card content stays inside');
       }
       for(const row of rows.values())for(const c of row){
-        for(const key of ['bottom','tag','title','description'])assert.ok(Math.abs(c[key]-row[0][key])<=1,label+': lab aligned '+key);
+        for(const key of ['bottom','tag','title'])assert.ok(Math.abs(c[key]-row[0][key])<=1,label+': lab aligned '+key);
         for(const [i,y] of c.positions.entries())assert.ok(Math.abs(y-row[0].positions[i])<=1,label+': lab aligned section/button '+i);
       }
       return Math.max(...[...rows.values()].map(row=>row.length));
     };
+    assert.equal(await page.locator('.lab-level-summary [role=progressbar]').count(),3);
+    assert.deepEqual(await page.locator('.lab-level-summary [role=progressbar]').evaluateAll(els=>els.map(e=>Number(e.getAttribute('aria-valuemax')))),[7,7,14]);
+    assert.deepEqual(await page.locator('.lab-level-summary [role=progressbar]').evaluateAll(els=>els.map(e=>Number(e.getAttribute('aria-valuenow')))),await page.evaluate(()=>[state.labDone.size,state.labProjectDone.size,state.labCaseDone.size]));
+    assert.equal(await page.locator('.lab-cards [data-case-domain]').count(),7);
+    await page.locator('#lab-domain').selectOption('3');
+    assert.equal(await page.locator('.lab-cards > article').count(),1);
+    assert.equal(new URL(page.url()).searchParams.get('domaine'),'3');
+    await page.reload();
+    assert.equal(await page.locator('#lab-domain').inputValue(),'3');
+    await page.locator('.lab-cards [data-case-domain="3"]').click();
+    assert.equal(await page.locator('[data-labcase]').count(),2);
+    assert.equal(await page.locator('#case-domain').inputValue(),'3');
+    await page.getByRole('button',{name:'← Laboratoires Linux'}).click();
+    assert.equal(await page.locator('#lab-domain').inputValue(),'3');
+    await page.locator('#lab-domain').selectOption('0');
+    assert.equal(await page.locator('.lab-cards > article').count(),7);
     assert.ok(await verifyLabAlignment()>=(label==='desktop'?2:1));
     if(label==='desktop'){
       await page.setViewportSize({width:1920,height:1080});

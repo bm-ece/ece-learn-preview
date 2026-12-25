@@ -228,5 +228,27 @@ function submitCommand(line){
 const LABS=window.ECE_LINUX_LABS;
 if(!Array.isArray(LABS)||LABS.length!==7) throw new Error('Linux laboratories failed to load');
 let labSteps={};
-function labs(){return `<div class="hero"><h1>Laboratoires Linux</h1><p class="muted">Expérimenter dans des situations professionnelles fictives : commencer par une mission guidée, puis mobiliser les acquis dans un atelier d’application. Chaque espace de travail est indépendant.</p><p class="small">7 laboratoires guidés · 7 ateliers d’application · ${LAB_CASES.length} diagnostics autonomes</p><div class="actions"><button class="primary" data-case-domain="0">Explorer les diagnostics autonomes →</button></div></div>`+
- `<div class="grid lab-cards">${LABS.map((l,i)=>`<article class="card"><span class="tag">P${i+1} · ${esc(PARTS[i].title)}</span><h3>${esc(l.title)}</h3><p class="muted">${esc(l.story)}</p><div class="lab-card-actions"><div><strong>Laboratoire guidé</strong><p class="small muted">${state.labDone.has(i)?'✓ Réussi':state.labStarted.has(i)?'En cours':'À commencer'} · ${l.steps.length} étapes</p><button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div><div><strong>Atelier d’application</strong><p class="small muted">${esc(LAB_PROJECTS[i].title)} · ${state.labProjectDone.has(i)?'✓ Réussi':projectRuns[i]?.step?'En cours':'À commencer'}</p><button data-labproject="${i}">Ouvrir l’atelier →</button></div></div></article>`).join('')}</div>`}
+// Le filtre de domaine est commun au parcours pratique et au catalogue des diagnostics.
+function labDomainFilter(id,count,total,noun){
+ return `<div class="case-filter"><label for="${id}">Domaine d’apprentissage</label><select id="${id}"><option value="0">Tous les domaines</option>${PARTS.map((p,i)=>`<option value="${i+1}" ${state.labCaseDomain===i+1?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('')}</select><span class="muted small" role="status">${count} ${noun[count===1?0:1]} sur ${total}</span></div>`;
+}
+function labLevelSummary(){
+ const levels=[
+  ['Laboratoires guidés','Apprendre pas à pas',state.labDone.size,LABS.length,'laboratoires réussis'],
+  ['Ateliers d’application','Mobiliser ses acquis',state.labProjectDone.size,LAB_PROJECTS.length,'ateliers validés'],
+  ['Diagnostics autonomes','Analyser et résoudre',state.labCaseDone.size,LAB_CASES.length,'diagnostics résolus']
+ ];
+ return `<div class="lab-level-summary">${levels.map(([title,desc,done,total,label],i)=>`<section class="lab-level-summary-card"><div class="lab-summary-heading"><span class="lab-level-number" aria-hidden="true">0${i+1}</span><h2>${title}</h2></div><p class="muted">${desc}</p><div class="lab-summary-progress"><strong>${done}/${total}</strong> <span class="small">${label}</span></div><div class="progress" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div style="width:${done/total*100}%"></div></div></section>`).join('')}</div>`;
+}
+function labs(){
+ const domains=LABS.map((l,i)=>({l,i})).filter(({i})=>!state.labCaseDomain||state.labCaseDomain===i+1);
+ return `<div class="hero lab-hero"><h1>Laboratoires Linux</h1><p class="muted">Développer ses compétences pratiques en Linux à travers des situations professionnelles simulées : apprendre pas à pas, mobiliser ses acquis et résoudre des problèmes en autonomie.</p>${labLevelSummary()}${labDomainFilter('lab-domain',domains.length,LABS.length,['domaine affiché','domaines affichés'])}</div>
+ <div class="grid lab-cards">${domains.map(({l,i})=>{
+  const cases=LAB_CASES.filter(c=>c.part===i+1),done=cases.filter(c=>state.labCaseDone.has(c.id)).length,p=LAB_PROJECTS[i];
+  return `<article class="card"><header class="lab-domain-heading"><span class="tag">P${i+1}</span><h3>${esc(PARTS[i].title)}</h3></header><div class="lab-card-actions">
+  <div><strong>01 · Laboratoire guidé</strong><h4>${esc(l.title)}</h4><p class="small muted">${state.labDone.has(i)?'✓ Réussi':state.labStarted.has(i)?'En cours':'À commencer'} · ${l.steps.length} étapes</p><button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div>
+  <div><strong>02 · Atelier d’application</strong><h4>${esc(p.title)}</h4><p class="small muted">${state.labProjectDone.has(i)?'✓ Validé':projectRuns[i]?.step?'En cours':'À commencer'}</p><button data-labproject="${i}">Ouvrir l’atelier →</button></div>
+  <div><strong>03 · Diagnostics autonomes</strong><h4>${cases.length} situations professionnelles</h4><p class="small muted">${done}/${cases.length} diagnostics résolus</p><button data-case-domain="${i+1}">Explorer les diagnostics →</button></div>
+ </div></article>`;
+ }).join('')}</div>`;
+}
