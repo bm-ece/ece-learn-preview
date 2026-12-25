@@ -83,8 +83,8 @@ if(c==='cd'){
   state.cwd=path;
   return ok();
 }
-if(c==='ls'){let p=first?path:state.cwd;if(!fs[p])return err('aucun fichier : '+p);let names=fs[p].dir?entries(p):[p];return ok(names.filter(x=>opts.some(o=>o.includes('a'))||!x.split('/').pop().startsWith('.')).map(x=>opts.some(o=>o.includes('l'))?`${fs[x].dir?'d':'-'}rw-r--r-- 1 student student ${fs[x].dir?4096:(fs[x].text||'').length} Nov 17 ${x.split('/').pop()}`:x.split('/').pop()).join('\n')+'\n')}
-if(c==='cat'||c==='head'||c==='tail'){let fileArg=(c==='head'||c==='tail')?a.find((v,i)=>!v.startsWith('-')&&!(i>0&&a[i-1]==='-n')):first;let value=fileArg?read(fileArg):stdin;if(value===null||value===undefined)return err('fichier absent : '+path);let lines=value.trimEnd().split('\n');let n=Number((a.join(' ').match(/-n\s*(\d+)/)||[])[1]||10);if(c==='head')lines=lines.slice(0,n);if(c==='tail')lines=lines.slice(-n);return ok(lines.join('\n')+'\n')}
+if(c==='ls'){let p=first?path:state.cwd;if(!fs[p])return err('aucun fichier : '+p);let names=fs[p].dir?entries(p):[p];return ok(names.filter(x=>opts.some(o=>o.includes('a'))||!x.split('/').pop().startsWith('.')).map(x=>opts.some(o=>o.includes('l'))?`${fs[x].dir?'drwxr-xr-x':'-rw-r--r--'} 1 student student ${fs[x].dir?4096:new TextEncoder().encode(fs[x].text||'').length} Nov 17 ${x.split('/').pop()}`:x.split('/').pop()).join('\n')+'\n')}
+if(c==='cat'||c==='head'||c==='tail'){let fileArg=(c==='head'||c==='tail')?a.find((v,i)=>!v.startsWith('-')&&!(i>0&&a[i-1]==='-n')):first;let value=fileArg?read(fileArg):stdin;if(value===null||value===undefined)return err('fichier absent : '+path);if(c==='cat')return ok(value);let lines=value.trimEnd().split('\n');let n=Number((a.join(' ').match(/-n\s*(\d+)/)||[])[1]||10);if(c==='head')lines=lines.slice(0,n);if(c==='tail')lines=lines.slice(-n);return ok(lines.join('\n')+'\n')}
 if(c==='mkdir'){
   for(let p of args){
     let full=normPath(p);
@@ -132,14 +132,14 @@ if(c==='echo'||c==='printf'){
 }
 if(c==='grep'){
   let pattern=args[0]||'',source=args[1]?read(args[1]):stdin;
-  if(source==null)return err('fichier absent');
-  let lines=source.trimEnd().split('\n');
+  if(source==null)return {...err('fichier absent'),status:2};
+  let lines=source===''?[]:source.replace(/\n$/,'').split('\n');
   let flags=opts.some(o=>o.includes('i'))?'i':'';
   let reg;
   try{reg=new RegExp(pattern,flags)}
-  catch{return err('expression régulière invalide')}let matches=lines.map((x,i)=>({x,i})).filter(x=>reg.test(x.x)!==opts.some(o=>o.includes('v')));
-  if(opts.some(o=>o.includes('c')))return ok(matches.length+'\n');
-  return ok(matches.map(o=>(opts.some(x=>x.includes('n'))?(o.i+1)+':':'')+o.x).join('\n')+(matches.length?'\n':''))
+  catch{return {...err('expression régulière invalide'),status:2}}let matches=lines.map((x,i)=>({x,i})).filter(x=>reg.test(x.x)!==opts.some(o=>o.includes('v')));
+  if(opts.some(o=>o.includes('c')))return {...ok(matches.length+'\n'),status:matches.length?0:1};
+  return {...ok(matches.map(o=>(opts.some(x=>x.includes('n'))?(o.i+1)+':':'')+o.x).join('\n')+(matches.length?'\n':'')),status:matches.length?0:1}
 }
 if(c==='wc'){
   let s=first?read(first):stdin;
@@ -189,14 +189,14 @@ if(c==='xargs'){
   return runSingle(next+' '+joined,'');
 }
 if(c==='file')return ok(`${path}: ${fs[path]?.dir?'directory':fs[path]?'UTF-8 text':'cannot open'}\n`);
-if(c==='stat'){if(!fs[path])return err('fichier absent');return ok(`Fichier : ${path}\nTaille : ${(fs[path].text||'').length} octets\nInode : 10042 (simulé)\nAccès : (0644/-rw-r--r--)\n`)}
+if(c==='stat'){if(!fs[path])return err('fichier absent');return ok(`Fichier : ${path}\nTaille : ${fs[path].dir?4096:new TextEncoder().encode(fs[path].text||'').length} octets\nInode : ${10000+Array.from(path).reduce((n,c)=>(n*31+c.codePointAt(0))%1000000,0)} (simulé)\nAccès : ${fs[path].dir?'(0755/drwxr-xr-x)':'(0644/-rw-r--r--)'} (mode fictif)\n`)}
 if(c==='du')return ok(`4.0K\t${first||'.'}\n`);if(c==='df')return ok('Filesystem Size Used Avail Use% Mounted on\n/dev/vda1 20G 8G 12G 40% /\n');
 if(c==='man')return ok(`MANUEL SIMULÉ — ${first||'linux'}\nConsulte la fiche de la bibliothèque pour l’explication détaillée.\n`);
 if(c==='chmod'||c==='chown'||c==='chgrp'||c==='umask'||c==='ln')return ok(`Commande ${c} prise en compte conceptuellement dans le laboratoire. Pour vérifier les effets Unix réels, utilise une VM Linux.\n`);
 if(c==='ps')return ok(' PID PPID STAT COMMAND\n  1    0 Ss   systemd\n210    1 Ss   sshd\n412  210 S    bash\n540  412 R    ps\n');
 if(c==='top'||c==='htop')return ok('top - 08:10 up 3 days, load average: 1.24, 0.87, 0.65\nTasks: 78 total, 1 running, 77 sleeping\n%Cpu(s): 24.0 us, 6.0 sy, 70.0 id\nMiB Mem: 8000 total, 500 free, 2400 used, 5100 buff/cache\n');
 if(c==='kill'||c==='jobs')return ok(c==='jobs'?'[1] Running sleep 120 &\n':'Signal simulé : aucune tâche réelle affectée.\n');
-if(c==='free')return ok('               total        used        free      shared  buff/cache   available\nMem:            8000        2400         500         200        5100        3200\nSwap:           2048           0        2048\n');
+if(c==='free')return ok('               total        used        free      shared  buff/cache   available\n'+(opts.includes('-h')?'Mem:           7.8Gi       4.7Gi       500Mi          0B       2.2Gi       3.1Gi\nSwap:          2.0Gi          0B       2.0Gi\n':'Mem:         8192000     4952000      512000           0     2320000     3240000\nSwap:        2097152           0     2097152\n'));
 if(c==='vmstat')return ok('procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st\n 1  0      0 512000 220000 2100000  0    0    12    15  120  210 20  5 73  2  0\n');
 if(c==='uptime')return ok('08:10:00 up 3 days, 2:14, 2 users, load average: 1.24, 0.87, 0.65\n');
 if(c==='ip')return ok(a[0]==='route'?'default via 192.168.56.1 dev eth0\n192.168.56.0/24 dev eth0 scope link\n':'1: lo: <LOOPBACK,UP> inet 127.0.0.1/8\n2: eth0: <BROADCAST,UP> inet 192.168.56.10/24\n');
@@ -218,7 +218,7 @@ function submitCommand(line){
   state.histCursor=state.history.length;
   let r=execute(line);
   if(r.out==='__CLEAR__')state.termLog='';
-  else state.termLog+=`student@ece-os:${state.cwd}$ ${line}\n`+r.out+r.error;
+  else state.termLog+=`student@ece-os:${state.cwd}$ ${line}\n`+r.out+r.error+((r.out||r.error)&&!(r.out+r.error).endsWith('\n')?'\n':'');
   state.lastOutput=r.out;
   state.termLog=state.termLog.slice(-20000);
   save();
@@ -228,5 +228,5 @@ function submitCommand(line){
 const LABS=window.ECE_LINUX_LABS;
 if(!Array.isArray(LABS)||LABS.length!==7) throw new Error('Linux laboratories failed to load');
 let labSteps={};
-function labs(){return `<div class="hero"><h1>Laboratoires Linux</h1><p class="muted">Expérimenter dans des situations professionnelles fictives : commencer par une mission guidée, puis mobiliser les acquis dans un atelier d’application. Chaque espace de travail est indépendant.</p><p class="small">7 laboratoires guidés · 7 ateliers d’application</p></div>`+
+function labs(){return `<div class="hero"><h1>Laboratoires Linux</h1><p class="muted">Expérimenter dans des situations professionnelles fictives : commencer par une mission guidée, puis mobiliser les acquis dans un atelier d’application. Chaque espace de travail est indépendant.</p><p class="small">7 laboratoires guidés · 7 ateliers d’application · ${LAB_CASES.length} diagnostics autonomes</p><div class="actions"><button class="primary" data-case-domain="0">Explorer les diagnostics autonomes →</button></div></div>`+
  `<div class="grid lab-cards">${LABS.map((l,i)=>`<article class="card"><span class="tag">P${i+1} · ${esc(PARTS[i].title)}</span><h3>${esc(l.title)}</h3><p class="muted">${esc(l.story)}</p><div class="lab-card-actions"><div><strong>Laboratoire guidé</strong><p class="small muted">${state.labDone.has(i)?'✓ Réussi':state.labStarted.has(i)?'En cours':'À commencer'} · ${l.steps.length} étapes</p><button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div><div><strong>Atelier d’application</strong><p class="small muted">${esc(LAB_PROJECTS[i].title)} · ${state.labProjectDone.has(i)?'✓ Réussi':projectRuns[i]?.step?'En cours':'À commencer'}</p><button data-labproject="${i}">Ouvrir l’atelier →</button></div></div></article>`).join('')}</div>`}

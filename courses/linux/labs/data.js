@@ -52,8 +52,8 @@ window.ECE_LINUX_LABS=[
     ]
   },
   {
-    title: 'Automatiser un contrôle Bash',
-    story: 'Tu dois produire un script lisible qui affiche un message, parcourt une liste et vérifie son fonctionnement.',
+    title: 'Préparer un contrôle Bash',
+    story: 'Prépare les commandes d’une collecte de supervision avant de les intégrer dans un script.',
     steps: [
       [
         'Affiche un message de supervision',
@@ -61,7 +61,7 @@ window.ECE_LINUX_LABS=[
         /Rapport de monitoring/
       ],
       [
-        'Observe la mémoire depuis un script',
+        'Observe la mémoire à collecter',
         'free -h',
         /available/
       ],
@@ -100,7 +100,7 @@ window.ECE_LINUX_LABS=[
   },
   {
     title: 'Permissions et inodes',
-    story: 'Un dossier partagé doit être sécurisé. Identifie les droits et applique les commandes adaptées.',
+    story: 'Un dossier partagé doit être sécurisé. Identifie les métadonnées et découvre les commandes de droits, dont les effets sont représentés conceptuellement.',
     steps: [
       [
         'Affiche les métadonnées',
@@ -113,7 +113,7 @@ window.ECE_LINUX_LABS=[
         /conceptuellement/
       ],
       [
-        'Découvre le propriétaire',
+        'Simule un changement de propriétaire',
         'chown student /home/student/projets',
         /conceptuellement/
       ],
@@ -152,7 +152,7 @@ window.ECE_LINUX_LABS=[
   },
   {
     title: 'Réseau, services et conteneurs',
-    story: 'Un service distant ne répond plus. Observe interfaces, routage, ports et journaux, puis examine l’isolation des conteneurs.',
+    story: 'Un service distant ne répond plus. Observe interfaces, routage, ports et état du service, puis consulte la liste des conteneurs fictifs.',
     steps: [
       [
         'Observe les interfaces',

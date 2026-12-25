@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { Script, runInNewContext } from 'node:vm';
+import { spawnSync } from 'node:child_process';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('linux/index.html');
@@ -18,7 +19,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/projects.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/projects.js', 'courses/linux/labs/engine.js', 'courses/linux/labs/cases-data.js', 'courses/linux/labs/cases.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -26,11 +27,11 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase4-20261225-alignement-labs"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase4-20261225-ateliers"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 29);
+  assert.equal(html.includes('href="../css/styles.css?v=phase4-20261225-diagnostics"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase4-20261225-diagnostics"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 31);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 29);
+  assert.equal((html.match(/<\/script>/g) || []).length, 31);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -639,7 +640,7 @@ check('Phase 3: verify the expected outcome of each challenge against independen
 });
 
 check('Phase 4: guided missions and seven application workshops validate simulated evidence independently',()=>{
- const ctx={window:{},assert,save:()=>{},render:()=>{}};
+ const ctx={window:{},assert,TextEncoder,save:()=>{},render:()=>{}};
  const sources=['courses/linux/terminal/fs.js','courses/linux/labs/data.js','courses/linux/terminal/engine.js','courses/linux/labs/projects.js','courses/linux/labs/engine.js'].map(read).join('\n');
  runInNewContext(sources+`
  const initialFS=window.ECE_LINUX_INITIAL_FS;
@@ -674,4 +675,65 @@ check('Phase 4: guided missions and seven application workshops validate simulat
  assert.equal(projectRun(6).choice,LAB_PROJECTS[6].correct);
  resetLabProject(6);assert.equal(projectRun(6).step,0);assert.equal(state.labProjectDone.has(6),true);
  `,ctx);
+});
+
+check('Phase 4.2: 14 independent diagnostics, all proof variants, scripts, decisions and persistence',()=>{
+ const ctx={window:{},assert,TextEncoder,save:()=>{},render:()=>{}};
+ const sources=['courses/linux/concepts/data.js','courses/linux/terminal/fs.js','courses/linux/labs/data.js','courses/linux/terminal/engine.js','courses/linux/labs/projects.js','courses/linux/labs/engine.js','courses/linux/labs/cases-data.js','courses/linux/labs/cases.js'].map(read).join('\n');
+ runInNewContext(sources+`
+ const initialFS=window.ECE_LINUX_INITIAL_FS;
+ const state={fs:JSON.parse(JSON.stringify(initialFS)),cwd:'/home/student',history:[],labCase:LAB_CASES[0].id,labCaseDone:new Set()};
+ const before=JSON.stringify(state.fs);
+ assert.equal(LAB_CASES.length,14);
+ assert.equal(new Set(LAB_CASES.map(c=>c.id)).size,14);
+ assert.equal(LAB_CASES.reduce((n,c)=>n+c.goals.length,0),42);
+ assert.equal(LAB_CASES.reduce((n,c)=>n+c.conclusions.length,0),28);
+ assert.equal(LAB_CASES.reduce((n,c)=>n+(c.script?.tests.length||0),0),12);
+ for(let part=1;part<=7;part++)assert.equal(LAB_CASES.filter(c=>c.part===part).length,2);
+ for(const c of LAB_CASES){
+  assert.ok(c.refs.every(id=>window.ECE_CONCEPTS.some(x=>x.id===id)),c.id+' references');
+  state.labCase=c.id;let r=caseRun(c.id);
+  answerLabCase(0,c.conclusions[0].correct);assert.equal(r.answers[0],null);
+  for(const cmd of ['echo fabricated proof','cat /data/diagnostic/missing.txt','rm -r /data/diagnostic','echo fake > /data/diagnostic/'+Object.keys(c.files)[0],'cat /data/diagnostic/'+Object.keys(c.files)[0]+'; echo fake'])submitLabCase(cmd);
+  assert.equal(Object.keys(r.evidence).length,0,c.id+' fabricated evidence');
+  assert.equal(JSON.stringify(r.fs[caseFilePath(Object.keys(c.files)[0])].text),JSON.stringify(Object.values(c.files)[0]));
+  for(const [i,g] of [...c.goals.entries()].reverse()){
+   if(g.script){
+    runCaseScript('echo OK');assert.equal(r.evidence[i],undefined);
+    assert.ok(!checkCaseScript(c.script,c.script.reference.replace('exit 1','exit 0')).passed,c.id+' wrong exit');
+    runCaseScript(c.script.reference);assert.ok(r.scriptResult.passed,c.id+' script '+JSON.stringify(r.scriptResult));
+   }else{
+    for(const cmd of g.commands){
+     delete r.evidence[i];submitLabCase(cmd);
+     assert.ok(r.evidence[i],c.id+' '+cmd+' : '+r.log);
+    }
+   }
+   assert.ok(r.evidence[i],c.id+' proof '+i);
+  }
+  revealCaseHint(0);revealCaseHint(0);assert.equal(r.hints.length,1);
+  assert.equal(caseAllEvidence(c,r),true);
+  assert.equal(state.labCaseDone.has(c.id),false);
+  c.conclusions.forEach((q,i)=>{answerLabCase(i,(q.correct+1)%3);assert.equal(state.labCaseDone.has(c.id),false);answerLabCase(i,q.correct)});
+  assert.equal(caseCompleted(c,r),true);assert.equal(state.labCaseDone.has(c.id),true);
+  assert.equal(JSON.stringify(state.fs),before);
+  r.note='Notes d’essai'; 
+ }
+ const snapshot=JSON.parse(JSON.stringify(caseRuns));for(const id of Object.keys(caseRuns))delete caseRuns[id];
+ restoreCaseRuns(snapshot);
+ for(const c of LAB_CASES){assert.equal(caseCompleted(c,caseRun(c.id)),true,c.id+' resume');assert.equal(caseRun(c.id).note,'Notes d’essai');}
+ assert.equal(state.labCaseDone.size,14);
+ state.labCase=LAB_CASES[0].id;resetLabCase();assert.equal(Object.keys(caseRun(state.labCase).evidence).length,0);assert.equal(state.labCaseDone.size,14);
+ const mem=labCaseById('p3-seuil').script;
+ assert.equal(checkCaseScript(mem,mem.reference.replace('-lt','-le')).passed,false);
+ assert.equal(checkCaseScript(mem,mem.reference.replace('then','then;')).passed,false);
+ assert.equal(checkCaseScript(mem,mem.reference.replace(/then\\s+echo/,'thenecho')).passed,false);
+ assert.equal(checkCaseScript(mem,'if test 512 -gt "$1"; then echo ALERTE; exit 1; else echo OK; exit 0; fi').passed,true);
+ assert.equal(execute('grep NOM_ABSENT /var/log/app.log').status,1);
+ assert.equal(execute('grep -c NOM_ABSENT /var/log/app.log').out.trim(),'0');
+ `,ctx);
+});
+
+check('Phase 4.3: reference commands and Bash cases agree with Linux utilities',()=>{
+ const r=spawnSync(process.execPath,['tests/lab-scientific.test.mjs'],{encoding:'utf8',timeout:30000});
+ assert.equal(r.status,0,r.stderr||r.stdout);console.log(r.stdout.trim());
 });

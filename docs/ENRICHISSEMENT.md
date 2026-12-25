@@ -210,3 +210,9 @@ Objectif : passer de la visualisation des mécanismes à la production de preuve
 4.2 Approfondissement des ateliers par domaine, notamment script Bash, scénarios multi-étapes, variantes et diagnostic autonome.
 4.3 Audit scientifique, pédagogique et ergonomique des ateliers et des variantes.
 4.4 Recette sur Preview puis publication officielle uniquement après validation de l'enseignant.
+
+### 4.2 — Diagnostics autonomes et variantes
+14 diagnostics (deux par domaine), 42 preuves dont deux scripts à tests multiples, 28 décisions, carnet personnel exportable, filtre par domaine, indices progressifs, navigation et reprise locale. Les 14 activités sont accessibles depuis Laboratoires et depuis l'atelier du domaine. Les relevés sont fictifs et en lecture seule ; les différentes méthodes de collecte reconnues sont contrôlées par les tests. La progression et les XP historiques sont préservés.
+
+### 4.3 — Audit scientifique et pédagogique
+Voir [AUDIT-PHASE4.md](AUDIT-PHASE4.md) : analyse des 28 activités (7 guidées, 7 ateliers, 14 diagnostics), corrections appliquées, 80 commandes de référence vérifiées avec les utilitaires natifs et 12 tests Bash indépendants. Les tests navigateur étendent également la recette aux deux cas de chaque domaine. Les limites du modèle, l'entraînement non noté et les références sont documentés. La recette enseignant (phase 4.4) reste sur Preview.

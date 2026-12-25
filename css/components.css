@@ -1330,3 +1330,19 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .termline button{flex:none}
 #labform input,#labprojectform input{min-width:0;flex:1}
 @media(max-width:600px){#labform,#labprojectform{flex-wrap:wrap}#labform label,#labprojectform label{width:100%}}
+
+/* Diagnostics autonomes : mêmes composants et couleurs ECE 2026. */
+.case-filter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;margin-top:16px;max-width:950px}
+.case-filter label{grid-column:1/-1}
+.case-filter select{width:100%;min-width:0}
+.case-cards>.card{align-items:stretch}
+.case-cards>.card>.actions{margin-top:auto;padding-top:12px}
+.case-goal,.case-decision{border-top:1px solid var(--line);padding:12px 0}
+.case-goal>button{margin:8px 0 0 36px}
+.case-goal details{margin:8px 0;color:var(--cyan)}
+.case-goal pre,.case-test-list,.case-test-row{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.case-test-list{display:grid;gap:8px}
+.case-test-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px}
+#case-script,#case-note{display:block;width:100%;margin:12px 0;resize:vertical}
+#case-form input{min-width:0;flex:1}
+@media(max-width:600px){.case-filter{grid-template-columns:1fr}#case-form{flex-wrap:wrap}#case-form label{width:100%}}

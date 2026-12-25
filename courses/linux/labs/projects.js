@@ -26,7 +26,7 @@ const LAB_PROJECTS=[
  {title:'Enquêter sur un agent défaillant',brief:'Un agent d’exploitation a échoué. Utilise un relevé de processus et une trace système synthétique pour retrouver une cause plausible.',deliverable:'Un relevé des processus et deux indices de la trace.',refs:['C-P4-01','C-P4-03','C-P4-04'],
  fixture:{'/data/agent.trace':{text:'openat(AT_FDCWD, "/srv/agent.conf", O_RDONLY) = -1 EACCES (Permission denied)\nwrite(2, "configuration inaccessible", 26) = 26\nexit_group(1) = ?\n'}},
  steps:[
- ['Conserver la liste des processus','Enregistre la sortie de ps dans /home/student/processus.txt.','Les colonnes PID et PPID permettent d’examiner la parenté.','ps > /home/student/processus.txt','contains',['/home/student/processus.txt','PPID','COMMAND']],
+ ['Conserver la liste des processus','Enregistre le relevé pédagogique de ps dans /home/student/processus.txt.','Le relevé simulé contient PID et PPID ; sur Linux, ps -eo pid,ppid,stat,comm rend ces colonnes explicites.','ps > /home/student/processus.txt','contains',['/home/student/processus.txt','PPID','COMMAND']],
  ['Observer la trace','Affiche /data/agent.trace.','Il s’agit d’un relevé fictif déjà produit, pas d’une exécution de strace.','cat /data/agent.trace','out','openat'],
  ['Repérer le refus','Isole les lignes contenant EACCES dans ce relevé.','Cherche le nom symbolique de l’erreur Linux.','grep EACCES /data/agent.trace','out','EACCES'],
  ['Repérer la terminaison','Isole la ligne exit_group de la trace.','La trace contient le statut passé à la terminaison.','grep exit_group /data/agent.trace','out','exit_group(1)']
@@ -42,7 +42,7 @@ const LAB_PROJECTS=[
  {title:'Confronter les preuves de performance',brief:'Une station est lente. Compare les relevés de référence et d’incident pour distinguer l’occupation de la RAM d’une activité de swap.',deliverable:'Les indices MemAvailable et les mesures de transfert du scénario dégradé.',refs:['C-P6-03','C-P6-05','C-P6-06'],
  fixture:{'/data/memoire-reference.txt':{text:'MemTotal: 8192000 kB\nMemFree: 512000 kB\nMemAvailable: 5242880 kB\nSwapFree: 2097152 kB\n'},'/data/memoire-incident.txt':{text:'MemTotal: 8192000 kB\nMemFree: 98304 kB\nMemAvailable: 143360 kB\nSwapFree: 524288 kB\n'},'/data/vmstat-incident.txt':{text:'r b swpd free si so us sy id wa\n1 3 1572864 98304 320 460 12 8 50 30\n1 4 1573120 96000 280 520 11 9 48 32\n'}},
  steps:[
- ['Qualifier la référence','Affiche MemAvailable dans /data/memoire-reference.txt.','MemAvailable estime la mémoire disponible sans swap.','grep MemAvailable /data/memoire-reference.txt','out','5242880'],
+ ['Qualifier la référence','Affiche MemAvailable dans /data/memoire-reference.txt.','MemAvailable estime la mémoire disponible pour démarrer de nouvelles applications sans swap supplémentaire.','grep MemAvailable /data/memoire-reference.txt','out','5242880'],
  ['Qualifier l’incident','Extrais MemAvailable dans /data/memoire-incident.txt.','Compare la même grandeur dans les deux relevés.','grep MemAvailable /data/memoire-incident.txt','out','143360'],
  ['Observer les transferts','Affiche les deux mesures de /data/vmstat-incident.txt.','Les colonnes si et so renseignent les transferts de swap.','cat /data/vmstat-incident.txt','outAll',['320 460','280 520']],
  ['Conserver une preuve','Copie le relevé vmstat dans /home/student/preuve-performance.txt.','Conserve les valeurs d’origine pour la restitution.','cp /data/vmstat-incident.txt /home/student/preuve-performance.txt','copy',['/data/vmstat-incident.txt','/home/student/preuve-performance.txt']]
@@ -72,7 +72,10 @@ function projectEvidence(step,r,run){
  if(kind==='outAll')return want.every(v=>matches(r.out,v));
  if(kind==='dir')return run.fs[want]?.dir===true;
  if(kind==='contains')return want.slice(1).every(v=>matches(file(want[0]),v));
- if(kind==='copy')return typeof file(want[0])==='string'&&file(want[0])===file(want[1]);
+ if(kind==='copy'){
+  const original=LAB_PROJECTS[state.lab]?.fixture?.[want[0]]?.text??initialFS[want[0]]?.text;
+  return typeof file(want[0])==='string'&&file(want[0])===file(want[1])&&(original===undefined||file(want[0])===original);
+ }
  if(kind==='lines'){
   const source=initialFS[want[1]]?.text||'';
   const lines=source.split('\n').filter(l=>l.includes(want[2])).join('\n')+'\n';
@@ -107,7 +110,7 @@ function exportLabProject(){
 }
 function labProjectView(){
  const i=state.lab,p=LAB_PROJECTS[i],r=projectRun(i),step=p.steps[r.step],complete=r.step===p.steps.length&&r.choice===p.correct,total=p.steps.length+1,done=r.step+(complete?1:0);
- return '<div class="hero"><div class="eyebrow">P'+(i+1)+' · ATELIER D’APPLICATION</div><h1>'+esc(p.title)+'</h1><p class="muted">'+esc(p.brief)+'</p><p><strong>Livrable :</strong> '+esc(p.deliverable)+'</p><div class="progress" role="progressbar" aria-label="Progression de l’atelier" aria-valuenow="'+done+'" aria-valuemin="0" aria-valuemax="'+total+'"><div style="width:'+done/total*100+'%"></div></div><div class="actions"><button data-nav="labs">← Tous les laboratoires</button><button data-lab="'+i+'">Laboratoire guidé</button><button data-project-reset="1">Recommencer cet atelier</button></div></div>'+
+ return '<div class="hero"><div class="eyebrow">P'+(i+1)+' · ATELIER D’APPLICATION</div><h1>'+esc(p.title)+'</h1><p class="muted">'+esc(p.brief)+'</p><p><strong>Livrable :</strong> '+esc(p.deliverable)+'</p><div class="progress" role="progressbar" aria-label="Progression de l’atelier" aria-valuenow="'+done+'" aria-valuemin="0" aria-valuemax="'+total+'"><div style="width:'+done/total*100+'%"></div></div><div class="actions"><button data-nav="labs">← Tous les laboratoires</button><button data-lab="'+i+'">Laboratoire guidé</button><button data-case-domain="'+(i+1)+'">Diagnostics du domaine →</button><button data-project-reset="1">Recommencer cet atelier</button></div></div>'+
  '<div class="split lab-workshop"><div class="card"><h2>'+(complete?'✓ Atelier réussi':step?'Étape '+(r.step+1)+' / '+total:'Restitution · '+total+' / '+total)+'</h2>'+
  (step?'<h3>'+esc(step[0])+'</h3><p>'+esc(step[1])+'</p><details class="lab-assistance"><summary>Afficher un indice</summary><p>'+esc(step[2])+'</p><details><summary>Commande de référence</summary><div class="code">'+esc(step[3])+'</div></details></details>':
  '<p><strong>'+esc(p.question)+'</strong></p><div class="sim-answer-list" role="group" aria-label="Conclusion de l’atelier">'+p.choices.map((c,j)=>'<button data-project-answer="'+j+'" aria-pressed="'+(r.choice===j)+'" '+(complete?'disabled':'')+'>'+esc(c)+'</button>').join('')+'</div><p class="sim-feedback '+(complete?'sim-good':r.choice!==null?'sim-error':'muted')+'" role="status">'+(complete?'✓ '+esc(p.reason):r.choice!==null?'À revoir : confronte les observations recueillies avant de conclure.':'Appuie-toi sur les preuves recueillies.')+'</p>')+

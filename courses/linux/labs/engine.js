@@ -56,7 +56,7 @@ function executeInLab(run,command,reference){
   result={...execute(cmd),relevant};
   run.fs=state.fs;run.cwd=state.cwd;run.history.push(cmd);run.history=run.history.slice(-30);
   if(result.out==='__CLEAR__')run.log='';
-  else appendLabLog(run,'student@ece-os:'+before+'$ '+cmd+'\n'+result.out+result.error);
+  else appendLabLog(run,'student@ece-os:'+before+'$ '+cmd+'\n'+result.out+result.error+((result.out||result.error)&&!(result.out+result.error).endsWith('\n')?'\n':''));
  }catch(e){result={out:'',error:'Commande non prise en charge dans ce scénario.\n',status:1,relevant:false};appendLabLog(run,result.error)}
  finally{state.fs=previous.fs;state.cwd=previous.cwd;state.history=previous.history;}
  return result;

@@ -504,6 +504,53 @@ try {
     assert.match(await page.locator('#app').innerText(),/7\/7 ateliers réussis/);
     await page.goto(base+'linux/?view=labproject&lab=8');
     assert.equal(await page.evaluate(()=>state.view),'home');
+    // Phase 4.2 : catalogue, 14 diagnostics autonomes, restitution et isolation.
+    await page.goto(base+'linux/?view=labcases');
+    assert.equal(await page.locator('[data-labcase]').count(),14);
+    await page.locator('#case-domain').selectOption('3');
+    assert.equal(await page.locator('[data-labcase]').count(),2);
+    assert.equal(new URL(page.url()).searchParams.get('domaine'),'3');
+    await page.reload();assert.equal(await page.locator('[data-labcase]').count(),2);
+    const cases=await page.evaluate(()=>LAB_CASES.map(c=>({id:c.id,goals:c.goals,script:c.script,answers:c.conclusions.map(q=>q.correct)})));
+    for(const c of cases){
+      await page.goto(base+'linux/?view=labcase&case='+c.id);
+      assert.equal(await page.evaluate(()=>state.view),'labcase');
+      assert.ok(await page.locator('.lab-workshop').evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': case fits viewport');
+      assert.equal(await page.locator('[data-case-answer]').first().isDisabled(),true);
+      await page.locator('#case-cmd').fill('echo preuve inventée');await page.locator('#case-cmd').press('Enter');
+      assert.equal(await page.evaluate(()=>Object.keys(caseRun(state.labCase).evidence).length),0);
+      // L'ordre inverse vérifie l'autonomie réelle et la deuxième commande vérifie une variante.
+      for(const [i,g] of [...c.goals.entries()].reverse()){
+        if(g.script){
+          await page.locator('#case-script').fill('echo OK');
+          await page.locator('[data-case-script]').click();
+          assert.equal(await page.evaluate(()=>caseRun(state.labCase).scriptResult.passed),false);
+          await page.locator('#case-script').fill(c.script.reference);
+          await page.locator('[data-case-script]').click();
+          assert.equal(await page.evaluate(()=>caseRun(state.labCase).scriptResult.passed),true);
+        }else{
+          await page.locator('#case-cmd').fill(g.commands[1]);
+          await page.locator('#case-cmd').press('Enter');
+          assert.ok(await page.evaluate(i=>!!caseRun(state.labCase).evidence[i],i),label+': '+c.id+' proof '+i);
+        }
+      }
+      await page.locator('#case-note').fill('Hypothèse à vérifier sur un système réel.');
+      await page.reload();assert.equal(await page.locator('#case-note').inputValue(),'Hypothèse à vérifier sur un système réel.');
+      assert.equal(await page.evaluate(()=>Object.keys(caseRun(state.labCase).evidence).length),3);
+      for(const [j,answer] of c.answers.entries()){
+        await page.locator('[data-case-question="'+j+'"][data-case-answer="'+((answer+1)%3)+'"]').click();
+        assert.equal(await page.evaluate(()=>state.labCaseDone.has(state.labCase)),false);
+        await page.locator('[data-case-question="'+j+'"][data-case-answer="'+answer+'"]').click();
+      }
+      assert.match(await page.locator('#app').innerText(),/Diagnostic réussi/);
+      assert.equal(await page.evaluate(()=>JSON.stringify(state.fs)),freeBefore);
+    }
+    await page.goto(base+'linux/?view=progress');
+    assert.equal(await page.locator('[aria-label="Diagnostics autonomes réussis"]').getAttribute('aria-valuenow'),'14');
+    assert.equal(await page.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp),xpBefore);
+    await page.goto(base+'linux/?view=labcase&case=invalid');
+    assert.equal(await page.evaluate(()=>state.view),'home');
+    assert.deepEqual(errors, [], label+': diagnostics JavaScript errors');
     // Terminal : exécution, erreur, historique et conservation des fichiers fictifs.
     await page.evaluate(() => goto('terminal'));
     await page.locator('#cmd').fill('pwd');
