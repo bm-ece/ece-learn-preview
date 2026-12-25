@@ -26,7 +26,7 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-finalisation"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-fiches-alignement"'), true);
   assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-finalisation"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 28);
   assert.equal((html.match(/<style\b/g) || []).length, 0);

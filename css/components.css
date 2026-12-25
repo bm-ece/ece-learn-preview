@@ -1157,6 +1157,20 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .collection-toolbar .actions{margin:0}
 .collection-toolbar #count{margin:0}
 .collection-grid>.card>.actions{margin-top:auto}
+/* Fiches pratiques : exemple et action forment un pied de carte homogène.
+   Le sous-grillage partage les cinq lignes entre les cartes d'une même rangée,
+   y compris lorsque l'exemple de commande occupe plusieurs lignes. */
+#cards>.card>.code+.actions{margin-top:12px}
+@supports (grid-template-rows:subgrid){
+  #cards>.card:has(>.code){
+    display:grid;
+    grid-row:span 5;
+    grid-template-rows:subgrid;
+    row-gap:12px;
+  }
+  #cards>.card:has(>.code)>*{margin-block:0}
+  #cards>.card>.code+.actions{margin-top:0}
+}
 @media(max-width:600px){.collection-hero .collection-filters{grid-template-columns:minmax(0,1fr)}.collection-toolbar{align-items:flex-start}}
 
 

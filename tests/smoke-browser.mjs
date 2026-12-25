@@ -148,6 +148,40 @@ try {
     assert.equal(await page.locator('.library-description').innerText(),'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.');
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),79);
+    // Les lignes de code et les actions partagent la géométrie de chaque rangée.
+    // Les commandes longues restent entières, sans troncature ni débordement.
+    const verifyPracticalAlignment = async () => {
+      const cards = await page.locator('#cards > article').evaluateAll(elements=>elements.map(card=>{
+        const code=card.querySelector('.code'), action=card.querySelector('.actions'),button=action.querySelector('button');
+        const c=card.getBoundingClientRect(), r=code.getBoundingClientRect(), b=button.getBoundingClientRect();
+        return {top:c.top, bottom:c.bottom, codeTop:r.top,codeBottom:r.bottom,buttonTop:b.top,buttonBottom:b.bottom,
+          gap:b.top-r.bottom,overflow:code.scrollWidth>code.clientWidth+1,clipped:code.scrollHeight>code.clientHeight+1};
+      }));
+      assert.ok(cards.length>0, `${label}: practical cards visible`);
+      const rows=new Map();
+      for(const c of cards){
+        const row=[...rows.keys()].find(top=>Math.abs(top-c.top)<1)??c.top;
+        if(!rows.has(row))rows.set(row,[]);
+        rows.get(row).push(c);
+        assert.ok(c.gap>=11,`${label}: visible gap after example (${c.gap})`);
+        assert.ok(!c.overflow&&!c.clipped,`${label}: complete command text`);
+        assert.ok(c.buttonBottom<c.bottom,`${label}: action stays inside card`);
+      }
+      for(const row of rows.values()){
+        for(const c of row)for(const position of ['bottom','codeTop','codeBottom','buttonTop','buttonBottom']){
+          assert.ok(Math.abs(c[position]-row[0][position])<=1,`${label}: aligned ${position}`);
+        }
+      }
+      return Math.max(...[...rows.values()].map(row=>row.length));
+    };
+    assert.ok(await verifyPracticalAlignment()>=(label==='desktop'?2:1));
+    if(label==='desktop'){
+      // Plusieurs colonnes (comme dans la capture enseignant) et commandes multilignes.
+      await page.setViewportSize({width:1920,height:1080});
+      assert.ok(await verifyPracticalAlignment()>=4);
+      await page.setViewportSize(viewport);
+    }
+
     await page.goBack();
     assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
     // Cohérence des filtres, recherches et navigation des deux collections.
