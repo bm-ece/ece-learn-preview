@@ -26,7 +26,7 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261224-1"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-arch"'), true);
   assert.equal(html.includes('src="../js/app.js?v=phase3-20261224-1"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 24);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
@@ -433,5 +433,10 @@ check('Phase 3: 10 simulator models cover all 7 domains and preserve existing ro
  assert.ok(!pipeScenario('redirect','ancien').file.includes('ancien'));
  assert.equal(architectureSteps({mode:'boot'}).length,5);
  assert.equal(architectureSteps({mode:'call',operation:'pid'})[1][1],'getpid()');
+ for(const a of [{mode:'boot'},{mode:'call',operation:'read'},{mode:'call',operation:'write'},{mode:'call',operation:'pid'}]){
+  const steps=architectureSteps(a);
+  assert.equal(steps.length,5);
+  for(const [name,summary,detail] of steps){assert.ok(name&&summary&&detail.length>summary.length);assert.notEqual(summary,detail);}
+ }
  `,ctx);
 });

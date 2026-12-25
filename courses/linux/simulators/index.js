@@ -19,7 +19,7 @@ const simState={architecture:{mode:'call',operation:'read',step:0},scheduler:nul
 const simButton=(action,label,disabled=false,primary=false)=>`<button data-sim-action="${action}" ${disabled?'disabled':''} class="${primary?'primary':''}">${label}</button>`;
 const simSelect=(key,label,options,value)=>`<label class="sim-field"><span>${label}</span><select data-sim-field="${key}" aria-label="${label}">${options.map(([id,n])=>`<option value="${id}" ${String(id)===String(value)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
 const simStat=(label,value)=>`<div class="sim-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
-const simSteps=(items,step)=>`<ol class="sim-flow">${items.map(([name,detail],i)=>`<li class="${i===step?'current':i<step?'completed':''}" ${i===step?'aria-current="step"':''}><strong>${esc(name)}</strong><span>${esc(detail)}</span></li>`).join('')}</ol>`;
+const simSteps=(items,step)=>`<div class="sim-flow-region"><ol class="sim-flow" aria-label="Étapes du parcours">${items.map(([name,summary],i)=>`<li class="${i===step?'current':i<step?'completed':''}"><button type="button" class="sim-step-button" data-sim-action="arch-step-${i}" ${i===step?'aria-current="step"':''}><strong>${esc(name)}</strong><span>${esc(summary)}</span></button>${i<step?'<span class="sim-transition" aria-hidden="true"></span>':''}</li>`).join('')}</ol></div>`;
 const simObserve=(prompt,answer)=>`<details class="sim-observe"><summary>Défi d’observation</summary><p>${esc(prompt)}</p><p><strong>À retenir :</strong> ${esc(answer)}</p></details>`;
 const simTable=(heads,rows)=>`<div class="sim-table"><table><thead><tr>${heads.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const simNote=text=>`<p class="sim-note muted small">${esc(text)}</p>`;
@@ -34,14 +34,30 @@ function simContent(){
 }
 // P1 : chemin conceptuel d'une opération et chaîne de démarrage (exemples, non traces réelles).
 function architectureSteps(a){
- if(a.mode==='boot')return [['Firmware','Initialise le matériel et choisit un périphérique de démarrage'],['Chargeur','Charge le noyau et, si nécessaire, un initramfs'],['Noyau','Initialise les pilotes et prépare la racine'],['PID 1','Le noyau démarre le premier processus utilisateur'],['Services','Le système lance les services et sessions']];
- const ops={read:['read(fd, buf, n)','Vérifie le descripteur et les droits ; consulte le cache ou réalise une E/S','Octets lus ou erreur'],write:['write(fd, buf, n)','Vérifie le descripteur et écrit dans le fichier/cache ou périphérique','Nombre d’octets écrits ou erreur'],pid:['getpid()','Obtient l’identité du processus courant','PID du processus']};
- const [call,kernel,ret]=ops[a.operation];
- return [['Application','Programme en espace utilisateur'],['API / bibliothèque',call],['Entrée noyau','Passage contrôlé via l’appel système'],['Noyau',kernel],['Retour utilisateur',ret]];
+ if(a.mode==='boot')return [
+ ['Firmware','Initialisation matérielle','Le firmware (BIOS ou UEFI) initialise le matériel et choisit un périphérique ou une entrée de démarrage avant de transférer le contrôle au programme d’amorçage.'],
+ ['Chargeur','Chargement du noyau','Un chargeur d’amorçage, par exemple GRUB, place le noyau Linux en mémoire et, selon la configuration, charge une image initramfs. Il transmet ensuite les paramètres de démarrage au noyau.'],
+ ['Noyau','Préparation du système','Le noyau initialise ses sous-systèmes, notamment la gestion de la mémoire, l’ordonnanceur et les pilotes nécessaires. Il prépare l’accès au système de fichiers racine, éventuellement avec l’aide de l’initramfs.'],
+ ['PID 1','Premier processus utilisateur','Le noyau lance le premier processus en espace utilisateur, identifié par le PID 1. Sur de nombreuses distributions, il s’agit de systemd ; une autre implémentation d’init est possible.'],
+ ['Services','Environnement opérationnel','Le processus d’initialisation organise le démarrage des services nécessaires, parfois en parallèle selon leurs dépendances, et prépare les sessions utilisateur.']
+ ];
+ const ops={
+ read:['read(fd, buf, n)','Lecture des données','Nombre d’octets lus','L’application demande de lire jusqu’à n octets depuis un descripteur déjà ouvert vers son tampon buf.','Le noyau retrouve la ressource associée au descripteur et vérifie que la lecture est possible. Pour un fichier ordinaire, il peut utiliser le cache de pages ou déclencher une entrée-sortie.','Le retour indique le nombre d’octets effectivement lus ; 0 peut signaler une fin de fichier et -1 une erreur côté API, avec errno.'],
+ write:['write(fd, buf, n)','Écriture des données','Nombre d’octets écrits','L’application transmet un descripteur ouvert, un tampon contenant les données et le nombre d’octets à écrire.','Le noyau vérifie que le descripteur permet l’écriture et transmet les données à la ressource. Pour un fichier ordinaire, elles peuvent être mises en cache avant leur écriture sur le support.','Le retour fournit le nombre d’octets écrits, qui peut être inférieur à n, ou -1 en cas d’erreur côté API. Une écriture réussie ne garantit pas à elle seule la persistance sur disque.'],
+ pid:['getpid()','Identification du processus','PID retourné','L’application sollicite son identifiant de processus. Cet identifiant permet notamment de distinguer les processus dans un environnement Linux.','Le noyau détermine le PID du processus appelant dans son espace de noms PID. Aucun accès à un fichier ou à un périphérique n’est nécessaire.','La fonction retourne l’identifiant du processus appelant dans son espace de noms PID.']
+ };
+ const [call,kernel,ret,application,kernelDetail,retDetail]=ops[a.operation];
+ return [
+ ['Application','Espace utilisateur',application],
+ ['API / bibliothèque',call,'Le programme utilise une interface de bibliothèque, couramment la bibliothèque C. Pour cette opération, elle prépare l’appel système selon la convention de l’architecture ; toutes les fonctions de bibliothèque ne font pas un appel système.'],
+ ['Entrée noyau','Transition de privilège','Une instruction d’appel système transfère le contrôle au noyau par une entrée prévue à cet effet. Le processeur passe en mode privilégié pour exécuter le code du noyau, et non le code de l’application.'],
+ ['Noyau',kernel,kernelDetail],
+ ['Retour utilisateur',ret,retDetail+' Le contrôle revient au code en espace utilisateur.']
+ ];
 }
 function architectureView(){
- const a=simState.architecture,steps=architectureSteps(a);
- return `<div class="sim-controls">${simSelect('archMode','Parcours',[['call','Appel système'],['boot','Démarrage Linux']],a.mode)}${a.mode==='call'?simSelect('archOp','Opération',[['read','Lire un fichier'],['write','Écrire dans un fichier'],['pid','Obtenir le PID']],a.operation):''}</div>${simSteps(steps,a.step)}<p class="sim-output" role="status">${esc(steps[a.step][1])}</p><div class="actions">${simButton('archBack','← Étape précédente',a.step===0)}${simButton('archNext','Étape suivante →',a.step===steps.length-1,true)}</div>${simObserve('Une application peut-elle directement exécuter une instruction privilégiée ?','Non. Le noyau fournit des interfaces contrôlées ; root reste en espace utilisateur pour son code applicatif.')}${simNote('Le schéma ne représente pas les optimisations de bibliothèque, interruptions, chemins de cache ou variantes de démarrage.')}`;
+ const a=simState.architecture,steps=architectureSteps(a),[name,,detail]=steps[a.step];
+ return `<div class="sim-controls">${simSelect('archMode','Parcours',[['call','Appel système'],['boot','Démarrage Linux']],a.mode)}${a.mode==='call'?simSelect('archOp','Opération',[['read','Lire un fichier'],['write','Écrire dans un fichier'],['pid','Obtenir le PID']],a.operation):''}</div>${simSteps(steps,a.step)}<div class="sim-output sim-arch-detail" role="status" aria-live="polite"><span class="sim-arch-counter">Étape ${a.step+1} / ${steps.length}</span><h3>${esc(name)}</h3><p>${esc(detail)}</p></div><div class="actions">${simButton('archBack','← Étape précédente',a.step===0)}${simButton('archNext','Étape suivante →',a.step===steps.length-1,true)}</div>${a.mode==='boot'?simObserve('Quel est le rôle du processus PID 1 après le démarrage du noyau ?','Il organise l’initialisation de l’espace utilisateur et le lancement des services.'):simObserve('Une application peut-elle directement exécuter une instruction privilégiée ?','Non. Le noyau fournit des interfaces contrôlées ; root reste en espace utilisateur pour son code applicatif.')}${simNote(a.mode==='boot'?'Le parcours est un modèle simplifié : les chaînes d’amorçage et l’ordre de démarrage des services peuvent varier.':'Le schéma représente un appel système typique ; il ne détaille pas les optimisations de bibliothèque, les interruptions ou les chemins de cache.')}`;
 }
 // P4 : ordonnanceur mono-CPU, arrivées, exécution réelle du quantum et mesures.
 function newScheduler(policy='rr',quantum=2){
@@ -187,6 +203,7 @@ function handleSimClick(d,target){
  else if(a==='scheduleAll'){while(scheduleTick(s.scheduler))state.simTick++;}
  else if(a==='archNext')s.architecture.step=Math.min(architectureSteps(s.architecture).length-1,s.architecture.step+1);
  else if(a==='archBack')s.architecture.step=Math.max(0,s.architecture.step-1);
+ else if(/^arch-step-[0-4]$/.test(a))s.architecture.step=Number(a.slice(10));
  else if(a.startsWith('life-'))lifecycleAction(s.lifecycle,a.slice(5));
  else if(a.startsWith('fs-'))fsAction(s.filesystem,a.slice(3));
  else if(a.startsWith('page-'))accessPage(s.memory,Number(a.slice(5))*256);

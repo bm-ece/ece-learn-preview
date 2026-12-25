@@ -454,8 +454,31 @@ try {
     const field = (key,value) => page.locator('[data-sim-field="'+key+'"]').selectOption(value);
     const openSim = id => page.locator('[data-sim="'+id+'"]').click();
     await openSim('architecture');
-    await field('archMode','boot'); await action('archNext');
-    assert.match(await page.locator('.sim-flow [aria-current="step"]').innerText(),/Chargeur/);
+    for(const mode of ['boot','call']){
+      await field('archMode',mode);
+      assert.equal(await page.locator('.sim-transition').count(),0);
+      assert.equal(await page.locator('.sim-flow .sim-step-button').count(),5);
+      const short=await page.locator('.sim-flow [aria-current="step"] span').innerText();
+      const long=await page.locator('.sim-arch-detail p').innerText();
+      assert.notEqual(short,long);
+      await action('archNext');
+      assert.equal(await page.locator('.sim-transition').count(),1);
+      assert.match(await page.locator('.sim-arch-counter').innerText(),/2 \/ 5/);
+      assert.match(await page.locator('.sim-flow [aria-current="step"]').innerText(),mode==='boot'?/Chargeur/:/API/);
+      await action('arch-step-4');
+      assert.equal(await page.locator('.sim-transition').count(),4);
+      assert.equal(await page.locator('[data-sim-action="archNext"]').isDisabled(),true);
+      await action('archBack');
+      assert.equal(await page.locator('.sim-transition').count(),3);
+      await action('reset');
+      assert.equal(await page.locator('.sim-transition').count(),0);
+    }
+    await field('archOp','write');
+    await action('arch-step-3');
+    assert.match(await page.locator('.sim-arch-detail p').innerText(),/écriture/);
+    await field('archOp','pid');
+    assert.equal(await page.locator('.sim-transition').count(),0);
+    assert.match(await page.locator('.sim-arch-counter').innerText(),/1 \/ 5/);
     await openSim('process'); await field('policy','fcfs'); await action('scheduleAll');
     assert.equal(await page.evaluate(()=>simState.scheduler.time),12);
     assert.equal(await page.locator('.sim-slot').count(),12);

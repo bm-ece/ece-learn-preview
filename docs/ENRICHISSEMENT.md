@@ -79,3 +79,7 @@ Dix expériences locales, couvrant les sept domaines et reliées dans les deux s
 Les références conceptuelles renvoient aux sections des sept supports LaTeX. Les algorithmes d'ordonnancement et de remplacement constituent des extensions didactiques : ils ne prétendent pas reproduire le comportement de la version actuelle du noyau. Pages de 256 octets pour faciliter les calculs ; ordonnanceur mono-CPU sans coûts de commutation ; droits classiques hors ACL et root ; scénarios Bash/réseau/conteneurs déterministes. Les dix expériences ne constituent pas une émulation système complète.
 
 Contrôles : essais déterministes des modèles (chronogrammes, états, inodes, masques, traduction d’adresse, défauts FIFO/LRU et ordre des flux) ; essais navigateur sur ordinateur/mobile des dix activités et de leurs liens directs, avec retour vers la fiche associée. La validation visuelle et pédagogique reste à effectuer sur Preview.
+
+### Architecture Linux — ajustement visuel du 25 décembre
+
+Les étapes affichent un résumé court ; le panneau actif apporte une explication distincte pour les deux parcours (démarrage, appel système). Une flèche relie chaque transition parcourue jusqu’à l’étape active, horizontalement sur écran large et verticalement sur écran étroit. Navigation par cartes ou boutons précédent/suivant, remise à zéro lors du changement de parcours ou d’opération.
