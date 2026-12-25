@@ -87,3 +87,18 @@ Les étapes affichent un résumé court ; le panneau actif apporte une explicati
 ### Catalogue des simulateurs — filtrage par domaine
 
 La présentation explicite le rôle pédagogique de l’espace. Le sélecteur reprend les sept domaines du référentiel commun, avec un compteur dynamique. Le filtre s’appuie sur les métadonnées des simulateurs ; il inclura automatiquement les activités ajoutées. Si le simulateur actif ne correspond plus au domaine, le premier du domaine est ouvert sans réinitialiser les modèles. Le filtre est conservé dans l’URL, et les anciens liens directs restent compatibles.
+
+### Phase 3.3 — huit expériences complémentaires
+
+| Domaine | Activité | Source / portée |
+|---|---|---|
+| P1 | Privilèges et protection | Modes d'exécution et niveaux de privilège ; distinction UID et mode CPU. |
+| P3 | Expansion des commandes Bash | Expansions et guillemets ; arguments selon le contexte. |
+| P4 | Concurrence et synchronisation | Approfondissement explicite de la section sur les threads (non explicitement traité dans le support). |
+| P4 | Interblocage | Approfondissement explicite : verrous exclusifs et attente circulaire. |
+| P5 | Résolution des chemins | Résolution, droits de traversée, liens et points de montage. |
+| P6 | Mémoire d'un processus | Espace d'adressage, pile et tas ; allocations logiques illustratives. |
+| P6 | Observatoire système | Diagnostic CPU, mémoire et I/O ; mesures synthétiques, hypothèse et rétroaction. |
+| P7 | Machines virtuelles et conteneurs | Architecture, noyaux et portée d'une panne dans un modèle simplifié. |
+
+Les 18 activités sont enregistrées dans le catalogue et filtrables (2/1/2/4/3/3/3). Les huit nouveaux modèles sont isolés dans advanced.js ; les dix anciens identifiants, les progressions et les données de cours restent intacts. Chaque expérience présente un objectif, une interaction, une rétroaction, un défi et les limites de son modèle. Les modes pédagogiques transversaux et missions de diagnostic multi-simulateurs restent une étape ultérieure.

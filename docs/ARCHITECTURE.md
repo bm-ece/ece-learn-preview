@@ -49,7 +49,8 @@ ece-learn/
 │       │   ├── data.js              # Données des laboratoires
 │       │   └── engine.js            # Logique des laboratoires
 │       ├── simulators/              # Simulations Linux
-│       │   └── index.js             # Implémentation des simulateurs
+│       │   ├── advanced.js          # Modèles complémentaires
+│       │   └── index.js             # Catalogue et modèles historiques
 │       └── terminal/                # Terminal et environnement simulés
 │           ├── bash.js              # Fonctions liées à Bash
 │           ├── engine.js            # Moteur du terminal
@@ -79,7 +80,7 @@ Le portail propose **ING1, ING2 et ING3**. Le cours Linux est associé **à ING3
 
 ## Cours Linux
 
-Le cours contient **79 notions**, réparties en **7 domaines et 14 séances**, ainsi que **7 laboratoires**, **28 commandes de référence**, un terminal, l'atelier Bash et **10 simulateurs**. Les données sont organisées sous `courses/linux/`.
+Le cours contient **79 notions**, réparties en **7 domaines et 14 séances**, ainsi que **7 laboratoires**, **28 commandes de référence**, un terminal, l'atelier Bash et **18 simulateurs**. Les données sont organisées sous `courses/linux/`.
 
 La navigation directe est prise en charge :
 

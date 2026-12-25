@@ -14,6 +14,7 @@
     "labs": "courses/linux/labs/data.js",
     "terminal": "courses/linux/terminal/fs.js",
     "simulators": "courses/linux/simulators/index.js",
+    "simulatorSupplement": "courses/linux/simulators/advanced.js",
     "concepts": "courses/linux/concepts/data.js",
     "practice": "courses/linux/practice/data.js",
     "practiceSupplement": [
@@ -37,5 +38,5 @@
   "totalLearningCards": 121,
   "alignmentCount": 79,
   "conceptDetailsCount": 42,
-  "simulatorCount": 10
+  "simulatorCount": 18
 }

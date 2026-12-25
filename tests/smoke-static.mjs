@@ -18,7 +18,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -26,11 +26,11 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-filter"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-filter"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 24);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-advanced"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-advanced"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 25);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 24);
+  assert.equal((html.match(/<\/script>/g) || []).length, 25);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -384,26 +384,51 @@ check('Phase 1: complete source references, objectives and reciprocal navigation
  }
 });
 
-check('Phase 3: 10 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+check('Phase 3: 18 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+ assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,18);
  const ctx={window:{}};
  runInNewContext(read('courses/linux/concepts/data.js'),ctx);
+ runInNewContext(read('courses/linux/simulators/advanced.js'),ctx);
  runInNewContext(read('courses/linux/simulators/index.js'),ctx);
  ctx.assert=assert;
  runInNewContext(`
  const ids=SIMULATORS.map(s=>s.id);
- assert.equal(ids.length,10);
- assert.equal(new Set(ids).size,10);
+ assert.equal(ids.length,18);
+ assert.equal(new Set(ids).size,18);
  assert.equal(new Set(SIMULATORS.map(s=>s.part)).size,7);
  for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
  for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
  assert.equal(simulatorExists('not-a-simulator'),false);
- assert.equal(simulatorsForDomain(0).length,10);
+ assert.equal(simulatorsForDomain(0).length,18);
  for(let part=1;part<=7;part++){
    const visible=simulatorsForDomain(part);
    assert.ok(visible.length>0);
    assert.ok(visible.every(s=>s.part===part));
  }
  assert.equal(simulatorsForDomain(99).length,0);
+ assert.equal(ADVANCED_SIMULATORS.length,8);
+ assert.equal(privilegeResult('root','instruction').ok,false);
+ assert.equal(privilegeResult('student','protected').ok,false);
+ assert.equal(privilegeResult('root','protected').ok,true);
+ assert.equal(privilegeResult('student','pid').ok,true);
+ assert.equal(expansionResult('variable','none').args.length,2);
+ assert.equal(expansionResult('variable','double').args.length,1);
+ assert.equal(expansionResult('glob','single').args[0],'*.txt');
+ assert.equal(expansionResult('unset','none').args.length,0);
+ assert.equal(expansionResult('unset','double').args.length,1);
+ const race=advancedFactories.synchronization();for(const n of [0,1,0,1,0,1])syncStep(race,n);assert.equal(race.value,1);
+ const safe=advancedFactories.synchronization();safe.mutex=true;for(const n of [0,1,0,1,0,1,1,1])syncStep(safe,n);assert.equal(safe.value,2);
+ const dl=advancedFactories.deadlock();for(const n of [0,1,0,1])deadlockStep(dl,n);assert.ok(circularWait(dl));
+ const ordered=advancedFactories.deadlock();ordered.order='same';for(let i=0;i<6;i++)for(const n of [0,1])deadlockStep(ordered,n);assert.ok(!circularWait(ordered));assert.ok(ordered.threads.every(t=>t.done));
+ assert.ok(resolvePath({path:'link',traverse:true,mounted:true}).ok);
+ assert.match(resolvePath({path:'link',traverse:false,mounted:true}).result,/EACCES/);
+ assert.match(resolvePath({path:'mount',traverse:true,mounted:false}).result,/ENOENT/);
+ assert.ok(resolvePath({path:'mount',traverse:true,mounted:true}).ok);
+ const as=advancedFactories['address-space']();for(const a of ['call','malloc','malloc','free','return'])addressAction(as,a);assert.equal(as.frames.length,0);assert.equal(as.allocations.length,1);
+ assert.equal(virtualizationImpact('container',3,'kernel').filter(Boolean).length,3);
+ assert.equal(virtualizationImpact('vm',3,'kernel').filter(Boolean).length,1);
+ assert.equal(virtualizationImpact('vm',3,'host').filter(Boolean).length,3);
+ assert.equal(Object.keys(observationScenarios).length,4);
  for(const policy of ['rr','fcfs','sjf'])for(const q of [1,2,3,4]){
    const s=newScheduler(policy,q);
    while(scheduleTick(s))assert.ok(s.time<=12);

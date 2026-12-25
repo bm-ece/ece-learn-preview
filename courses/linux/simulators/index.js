@@ -10,8 +10,9 @@ const SIMULATORS=[
  {id:'permissions',part:5,title:'Permissions et umask',desc:'Modes octaux et contrôle d’accès',refs:['C-P5-02']},
  {id:'memory',part:6,title:'Mémoire virtuelle',desc:'MMU, pagination, FIFO, LRU et pression',refs:['C-P6-01','C-P6-02','C-P6-03','C-P6-05']},
  {id:'network',part:7,title:'Diagnostic réseau',desc:'DNS, routage, interface et socket',refs:['C-P7-01','C-P7-02']},
- {id:'containers',part:7,title:'Conteneurs Linux',desc:'Namespaces, cgroups et noyau partagé',refs:['C-P7-04','C-P7-05']}
-];
+ {id:'containers',part:7,title:'Conteneurs Linux',desc:'Namespaces, cgroups et noyau partagé',refs:['C-P7-04','C-P7-05']},
+ ...ADVANCED_SIMULATORS
+].sort((a,b)=>a.part-b.part);
 const simulatorExists=id=>SIMULATORS.some(s=>s.id===id);
 const simulatorsForDomain=part=>SIMULATORS.filter(s=>part===0||s.part===part);
 const simulatorRefs=id=>SIMULATORS.filter(s=>s.refs.includes(id));
@@ -32,7 +33,7 @@ function simView(){
 }
 function simContent(){
  const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
- const views={architecture:architectureView,process:schedulerView,lifecycle:lifecycleView,filesystem:filesystemView,permissions:permissionView,memory:memoryView,pipes:pipesView,shell:shellView,network:networkView,containers:containerView};
+ const views={architecture:architectureView,process:schedulerView,lifecycle:lifecycleView,filesystem:filesystemView,permissions:permissionView,memory:memoryView,pipes:pipesView,shell:shellView,network:networkView,containers:containerView,...ADVANCED_VIEWS};
  return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head"><div><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><h2>${s.title}</h2><p class="muted">${s.desc}</p></div><button data-sim-action="reset">Réinitialiser</button></div>${views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
 }
 // P1 : chemin conceptuel d'une opération et chaîne de démarrage (exemples, non traces réelles).
@@ -183,6 +184,7 @@ function refreshSim(target){
  if(selector)el.querySelector(selector)?.focus({preventScroll:true});}
 }
 function simulatorReset(id){
+ if(advancedReset(id))return;
  switch(id){
  case 'architecture':simState.architecture={mode:'call',operation:'read',step:0};break;
  case 'process':simState.scheduler=newScheduler();state.simTick=0;break;
@@ -203,6 +205,7 @@ function handleSimClick(d,target){
  if(d.tick){if(scheduleTick(s.scheduler))state.simTick++;}
  else if(d.tickreset){const old=s.scheduler;s.scheduler=newScheduler(old.policy,old.quantum);state.simTick=0;}
  else if(a==='reset')simulatorReset(state.sim);
+ else if(a?.startsWith('adv-'))advancedAction(a.slice(4));
  else if(a==='scheduleAll'){while(scheduleTick(s.scheduler))state.simTick++;}
  else if(a==='archNext')s.architecture.step=Math.min(architectureSteps(s.architecture).length-1,s.architecture.step+1);
  else if(a==='archBack')s.architecture.step=Math.max(0,s.architecture.step-1);
@@ -231,6 +234,7 @@ function handleSimChange(e){
    return true;
  }
  if(t.dataset?.perm!==undefined){const a=(state.perm||'754').split('');a[+t.dataset.perm]=v;state.perm=a.join('');}
+ else if(k?.startsWith('adv-'))advancedChange(k.slice(4),v);
  else if(k==='archMode'){s.architecture.mode=v;s.architecture.step=0;}
  else if(k==='archOp'){s.architecture.operation=v;s.architecture.step=0;}
  else if(k==='policy'){s.scheduler=newScheduler(v,s.scheduler.quantum);state.simTick=0;}

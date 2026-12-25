@@ -423,11 +423,11 @@ try {
     assert.deepEqual(failedAssets, [], `${label}: laboratory assets`);
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
-    assert.equal(await page.locator('[data-sim]').count(), 10, `${label}: ten simulator choices`);
+    assert.equal(await page.locator('[data-sim]').count(), 18, `${label}: eighteen simulator choices`);
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
     assert.equal(await domainFilter.locator('option').count(),8);
-    for(const [part,expected] of [[1,1],[2,1],[3,1],[4,2],[5,2],[6,1],[7,2]]){
+    for(const [part,expected] of [[1,2],[2,1],[3,2],[4,4],[5,3],[6,3],[7,3]]){
       await domainFilter.selectOption(String(part));
       assert.equal(await page.locator('.sim-nav [data-sim]').count(),expected);
       assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
@@ -439,10 +439,10 @@ try {
     assert.equal(await domainFilter.inputValue(),'7');
     await page.reload({waitUntil:'load'});
     assert.equal(await domainFilter.inputValue(),'7');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),2);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),3);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
     await domainFilter.selectOption('0');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),10);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),18);
     assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
 
@@ -539,7 +539,45 @@ try {
     await openSim('containers'); await field('containerNS','no'); await field('containerLimit','no');
     assert.match(await page.locator('#simcontent').innerText(),/PID 4201/);
     assert.match(await page.locator('#simcontent').innerText(),/100%/);
-    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers']){
+    // Nouveaux modèles : interactions et résultats, sur chaque taille d’écran.
+    await openSim('privileges');await action('adv-priv-run');
+    assert.match(await page.locator('.sim-output').innerText(),/refusé/i);
+    await field('adv-identity','root');await action('adv-priv-run');
+    assert.match(await page.locator('.sim-output').innerText(),/autorisé/i);
+    await field('adv-operation','instruction');await action('adv-priv-run');
+    assert.match(await page.locator('.sim-output').innerText(),/refusée/i);
+    await openSim('shell-expansion');await action('adv-exp-run');
+    assert.equal(await page.locator('.sim-mini-grid .sim-tile').count(),2);
+    await field('adv-quote','double');await action('adv-exp-run');
+    assert.equal(await page.locator('.sim-mini-grid .sim-tile').count(),1);
+    await openSim('synchronization');await action('adv-sync-demo');
+    assert.match(await page.locator('.sim-output').innerText(),/Mise à jour perdue/);
+    await field('adv-mutex','yes');await action('adv-sync-demo');
+    assert.match(await page.locator('.sim-output').innerText(),/Résultat correct/);
+    await openSim('deadlock');await action('adv-lock-demo');
+    assert.match(await page.locator('.sim-output').innerText(),/Interblocage détecté/);
+    await field('adv-lock-order','same');await action('adv-lock-demo');
+    assert.match(await page.locator('.sim-output').innerText(),/terminé/);
+    await openSim('paths');await field('adv-traverse','no');await action('adv-path-all');
+    assert.match(await page.locator('.sim-output').innerText(),/EACCES/);
+    await field('adv-path','mount');await field('adv-mounted','no');await action('adv-path-all');
+    assert.match(await page.locator('.sim-output').innerText(),/ENOENT/);
+    await field('adv-mounted','yes');await action('adv-path-all');
+    assert.match(await page.locator('.sim-output').innerText(),/inode 301/);
+    await openSim('address-space');await action('adv-address-call');await action('adv-address-malloc');
+    assert.match(await page.locator('.sim-output').innerText(),/1 Kio.*4 Kio/);
+    await action('adv-address-free');await action('adv-address-return');
+    assert.match(await page.locator('.sim-output').innerText(),/0 Kio.*0 Kio/);
+    await openSim('observatory');await field('adv-diagnosis','io');await action('adv-diagnose');
+    assert.match(await page.locator('.sim-output').innerText(),/à revoir/);
+    await field('adv-diagnosis','cpu');await action('adv-diagnose');
+    assert.match(await page.locator('.sim-output').innerText(),/cohérent/);
+    await openSim('virtualization');await field('adv-virt-failure','kernel');
+    assert.match(await page.locator('.sim-output').innerText(),/^2 application/);
+    await field('adv-virt-kind','vm');await field('adv-virt-failure','kernel');
+    assert.match(await page.locator('.sim-output').innerText(),/^1 application/);
+    await action('reset');assert.match(await page.locator('.sim-output').innerText(),/simule une panne/);
+    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization']){
       await page.goto(base+'linux/?view=sim&simulateur='+id);
       assert.equal(await page.evaluate(()=>state.sim),id);
       assert.equal(await page.locator('[data-sim="'+id+'"]').getAttribute('aria-pressed'),'true');
