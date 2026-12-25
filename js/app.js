@@ -102,10 +102,10 @@ function card(c,i){
     `<div class="actions"><button data-learn="${i}" class="primary">Pratiquer →</button></div></article>`;
 }
 function learningPath(){
+  const counts=window.ECE_PROGRESS.byDomain(PARTS,COMMANDS,state.done);
   const steps=PARTS.map((part,i)=>{
     const indices=COMMANDS.map((cmd,j)=>cmd.part===i?j:-1).filter(j=>j>=0);
-    const done=indices.filter(j=>state.done.has(j)).length;
-    const total=indices.length;
+    const [,total,done]=counts[i];
     const labDone=state.labDone.has(i);
     const concepts=conceptProgress(i+1);
     const finished=done===total&&labDone&&concepts.done===concepts.total;
@@ -149,7 +149,7 @@ function home(){
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
     `<div class="actions"><button class="primary" data-nav="library">Explorer la bibliothèque · ${COMMANDS.length+CONCEPTS.length} fiches →</button>` +
     `<button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
-    `<button data-nav="terminal">Ouvrir le terminal</button><button data-nav="sim">Simulateurs interactifs</button></div></div>${learningPath()}${homeDashboard()}<h2>Choisir un premier défi</h2>` +
+    `<button data-nav="terminal">Ouvrir le terminal</button><button data-nav="sim">Simulateurs interactifs</button></div></div>${progressNext(progressReport(),true)}${learningPath()}${homeDashboard()}<h2>Choisir un premier défi</h2>` +
     `<div class="grid"><div class="card"><div class="iconbox">📂</div><h3>Je découvre les fichiers</h3><p class="muted">Chemins, répertoires, fichiers et métadonnées.</p>` +
     `<button data-learn="1">Commencer avec ls →</button></div>` +
     `<div class="card"><div class="iconbox">🔎</div><h3>J'enquête sur des erreurs</h3><p class="muted">grep, wc, pipes et journaux.</p>` +
@@ -633,14 +633,58 @@ const learningOverrides={
     retain:'tee conserve une copie du flux tout en le laissant continuer ; sed transforme le texte.',
     quiz:['Affiche un flux et l’enregistre dans un fichier.','Transforme les mots d’un flux.','Affiche les premières lignes.','Compte les lignes.']}
 };
+function progressReport(){
+  return window.ECE_PROGRESS.report(state,{parts:PARTS,commands:COMMANDS,concepts:CONCEPTS,questions:PRACTICE,simulators:SIMULATORS,labs:LABS,projects:LAB_PROJECTS,cases:LAB_CASES});
+}
+function progressBar(label,done,total){
+  return `<div class="progress" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><div style="width:${total?100*done/total:0}%"></div></div>`;
+}
+function progressAction(next,primary=false){
+  const attributes={concept:'concept',review:'progress-review',learn:'learn',practice:'progress-practice',sim:'progress-sim',lab:'lab',labproject:'labproject',labcase:'labcase'};
+  const labels={concept:'Étudier la fiche',review:'Réviser ce thème',learn:'Pratiquer',practice:'S’entraîner',sim:'Relever le défi',lab:'Ouvrir le laboratoire',labproject:'Ouvrir l’atelier',labcase:'Ouvrir le diagnostic'};
+  return `<button ${primary?'class="primary" ':''}data-${attributes[next.kind]}="${esc(next.id)}">${labels[next.kind]} →</button>`;
+}
+function progressNext(rows,onHome=false){
+  const row=window.ECE_PROGRESS.nextDomain(rows);
+  if(!row)return '';
+  return `<section class="card progress-next" aria-label="Activité conseillée"><div><h2>${onHome?'À poursuivre':'Prochaine activité conseillée'}</h2><p class="muted small">P${row.part} · ${esc(row.title)}</p><h3>${esc(row.next.title)}</h3><p class="muted">${esc(row.next.reason)}</p></div><div class="actions">${progressAction(row.next,true)}${onHome?'<button data-nav="progress">Voir ma progression →</button>':''}</div></section>`;
+}
+function progressMetric(label,m,part){
+  return `<div class="progress-metric"><div><span>${label}</span><strong>${m.done}/${m.total}</strong></div>${progressBar('P'+part+' '+label.toLowerCase(),m.done,m.total)}</div>`;
+}
+function progressDomainCard(row){
+  const {part,title,metrics:m,next,latest,sessionCount,answered,review,revise}=row;
+  const format=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
+  const result=latest?`Dernière session du domaine : ${format(latest.points)}/${format(latest.total)} points`:'Aucune session spécifique au domaine enregistrée.';
+  return `<article class="card progress-domain" data-progress-domain="${part}"><header><span class="tag">P${part}</span><h3>${esc(title)}</h3><p class="muted small">${row.complete?'Activités parcourues':row.started?'En cours':'À commencer'}</p></header>
+   <div class="progress-domain-metrics">${progressMetric('Fiches conceptuelles étudiées',m.concepts,part)}${progressMetric('Fiches pratiques validées',m.practical,part)}${progressMetric('Simulateurs explorés',m.explored,part)}${progressMetric('Défis validés',m.challenges,part)}${progressMetric('Laboratoires réussis',m.labs,part)}${progressMetric('Ateliers réussis',m.projects,part)}${progressMetric('Diagnostics résolus',m.cases,part)}</div>
+   <section class="progress-practice"><h4>Entraînement</h4><p class="muted small">${sessionCount} session${sessionCount>1?'s':''} du domaine · ${esc(result)}</p><p class="muted small">${answered?`${answered} question${answered>1?'s':''} distincte${answered>1?'s':''} avec réponse enregistrée · ${review} à retravailler`:'Pas encore de détail par question disponible.'}</p>
+   ${revise.length?`<details class="progress-review"><summary>Thèmes à retravailler (${revise.length})</summary><ul>${revise.map(t=>`<li><div><strong>${esc(t.title)}</strong><span class="muted small">${t.review}/${t.answered} dernières réponses à retravailler</span></div><button data-progress-review="${esc(t.id)}">Réviser →</button></li>`).join('')}</ul></details>`:''}</section>
+   <div class="progress-domain-next"><p class="muted small">Activité conseillée</p><h4>${esc(next.title)}</h4><p class="muted small">${esc(next.reason)}</p><div class="actions">${progressAction(next,true)}</div></div>
+   <div class="actions progress-domain-links"><button data-concept-domain="${part-1}">Fiches conceptuelles</button><button data-practical-domain="${part-1}">Fiches pratiques</button><button data-labs-domain="${part}">Laboratoires</button></div></article>`;
+}
 function progressView(){
-  let counts=window.ECE_PROGRESS.byDomain(PARTS, COMMANDS, state.done);
-  return `<div class="hero"><div class="eyebrow">MON PARCOURS</div><h1>Apprendre à ton rythme.</h1>` +
-    `<p class="muted">Progression enregistrée localement sur cet appareil. Tu peux exporter ton bilan, mais ce navigateur n'envoie aucune note à un serveur.</p>` +
-    `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Fiches pratiques validées</p></div>` +
-    `<div class="card"><div class="big">${state.labDone.size}/7</div><p>Laboratoires terminés</p></div>` +
-    `<div class="card"><div class="big">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</div><p>Points d'expérience</p></div></div></div>` +
-    `<div class="card concept-section"><h2>Fiches conceptuelles et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} fiches conceptuelles étudiées · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Fiches conceptuelles</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Simulation et diagnostic</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p><div class="progress" role="progressbar" aria-label="Simulateurs validés" aria-valuemin="0" aria-valuemax="${SIMULATORS.length}" aria-valuenow="${state.simValidated.size}"><div style="width:${state.simValidated.size/SIMULATORS.length*100}%"></div></div><div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></div><div class="card concept-section"><h2>Ateliers d’application</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis · commandes et restitution</p><div class="progress" role="progressbar" aria-label="Ateliers réussis" aria-valuemin="0" aria-valuemax="${LAB_PROJECTS.length}" aria-valuenow="${state.labProjectDone.size}"><div style="width:${state.labProjectDone.size/LAB_PROJECTS.length*100}%"></div></div><div class="actions"><button data-nav="labs">Ouvrir les laboratoires</button></div></div><div class="card concept-section"><h2>Diagnostics autonomes</h2><p>${state.labCaseDone.size}/${LAB_CASES.length} diagnostics réussis · preuves et décisions</p><div class="progress" role="progressbar" aria-label="Diagnostics autonomes réussis" aria-valuemin="0" aria-valuemax="${LAB_CASES.length}" aria-valuenow="${state.labCaseDone.size}"><div style="width:${state.labCaseDone.size/LAB_CASES.length*100}%"></div></div><div class="actions"><button data-labs-domain="0">Laboratoires Linux</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1),s=simDomainProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques validées : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques validées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Fiches conceptuelles étudiées : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches conceptuelles étudiées" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><p>Simulateurs explorés : ${s.explored}/${s.total} · Défis validés : ${s.validated}/${s.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} défis validés" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.validated}"><div style="width:${s.validated/s.total*100}%"></div></div><div class="actions"><button data-practical-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Fiches conceptuelles</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
+  const rows=progressReport();
+  // Garder les compteurs historiques séparés des démarches déclaratives et formatives.
+  const xp=window.ECE_PROGRESS.summary(state,COMMANDS.length).xp;
+  const sc=state.practiceHistory.length;
+  const last=state.practiceHistory.at(-1);
+  const completed=rows.filter(r=>r.complete).length;
+  return `<div class="hero progress-hero"><h1>Ma progression Linux</h1><p class="muted">Suis tes activités dans les sept domaines, identifie les thèmes à retravailler et choisis la prochaine étape de ton apprentissage.</p><p class="muted small">Les données restent dans ce navigateur. Les indicateurs ne constituent ni une note officielle ni une mesure exhaustive de maîtrise.</p><div class="progress-overview">
+   <div class="progress-overview-item"><strong>${state.conceptDone.size}/${CONCEPTS.length}</strong><span>fiches conceptuelles étudiées</span>${progressBar('Fiches conceptuelles étudiées',state.conceptDone.size,CONCEPTS.length)}</div>
+   <div class="progress-overview-item"><strong>${state.done.size}/${COMMANDS.length}</strong><span>fiches pratiques validées</span>${progressBar('Fiches pratiques validées',state.done.size,COMMANDS.length)}</div>
+   <div class="progress-overview-item"><strong>${state.labDone.size}/${LABS.length}</strong><span>laboratoires réussis</span>${progressBar('Laboratoires réussis',state.labDone.size,LABS.length)}</div>
+   <div class="progress-overview-item"><strong>${xp}</strong><span>points d’expérience (XP)</span><p class="muted small">Fiches pratiques et laboratoires guidés</p></div>
+  </div></div>
+  ${progressNext(rows)}
+  <div class="progress-summary-grid">
+   <section class="card progress-summary-card"><h2>Entraînement</h2><p><strong class="progress-count">${sc}</strong> session${sc>1?'s':''} terminée${sc>1?'s':''}</p>${last?`<p class="muted small">Dernière session : ${last.points}/${last.total}</p>`:'<p class="muted small">Aucune session terminée.</p>'}<div class="actions"><button data-nav="practice">S’entraîner →</button></div></section>
+   <section class="card progress-summary-card"><h2>Simulations et missions</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p>${progressBar('Simulateurs validés',state.simValidated.size,SIMULATORS.length)}<div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></section>
+   <section class="card progress-summary-card"><h2>Mise en situation</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis</p>${progressBar('Ateliers réussis',state.labProjectDone.size,LAB_PROJECTS.length)}<p>${state.labCaseDone.size}/${LAB_CASES.length} diagnostics résolus</p>${progressBar('Diagnostics autonomes réussis',state.labCaseDone.size,LAB_CASES.length)}<div class="actions"><button data-labs-domain="0">Laboratoires Linux</button></div></section>
+  </div>
+  <section class="progress-domains" aria-label="Progression par domaine"><div class="progress-section-header"><h2>Progression par domaine</h2><span class="muted small">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><div class="progress-domain-grid">${rows.map(progressDomainCard).join('')}</div></section>
+  <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Seules les 100 dernières sessions sont conservées. Les missions transversales sont suivies séparément.</p>
+  <div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div>`;
 }
 function render(){
   save();
@@ -685,6 +729,9 @@ document.addEventListener('click',e=>{
   if(!b)return;
   let d=b.dataset;
   if(handleEnrichmentClick(d))return;
+  if(d.progressSim&&simulatorExists(d.progressSim)){
+    state.sim=d.progressSim;state.simDomain=SIMULATORS.find(s=>s.id===d.progressSim).part;state.simMode='challenge';goto('sim');return;
+  }
   if(handleSimClick(d,b))return;
   if(d.collectionTab){
     if(d.collectionTab===state.view)return;

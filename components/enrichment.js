@@ -182,7 +182,7 @@ function finishPractice(){
  const s=practiceState.session;if(!s||s.finished)return;
  s.finished=true;clearInterval(practiceTimer);practiceTimer=null;
  const points=s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0);
- state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length,questionIds:s.questions.map(q=>q.id)});
+ state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length,questionIds:s.questions.map(q=>q.id),evidence:s.questions.filter(q=>Object.hasOwn(s.responses,q.id)).map(q=>({id:q.id,score:practiceScore(q,s.responses[q.id])}))});
  state.practiceHistory=state.practiceHistory.slice(-100);
  if(state.view==='practice')render();else save();
 }
@@ -196,6 +196,15 @@ function startPractice(){
  render();
 }
 function handleEnrichmentClick(d){
+ if(d.progressReview||d.progressPractice){
+  // Ne jamais écraser une session en cours via une recommandation.
+  if(practiceState.session&&!practiceState.session.finished){goto('practice');return true}
+  const c=d.progressReview?conceptById(d.progressReview):null;
+  const part=c?.part||Number(d.progressPractice);
+  if(!Number.isInteger(part)||part<1||part>PARTS.length)return true;
+  Object.assign(practiceState,{mode:'guided',part,concept:c?.id||'',level:'all',difficulty:'all',type:'all',count:10,session:null});
+  clearInterval(practiceTimer);practiceTimer=null;goto('practice');return true;
+ }
  if(d.concept){state.conceptId=d.concept;goto('concept');return true}
  if(d.conceptDone){state.conceptDone.add(d.conceptDone);render();return true}
  if(d.practiceConcept){const c=conceptById(d.practiceConcept);Object.assign(practiceState,{mode:'guided',part:c.part,concept:c.id,level:'all',difficulty:'all',type:'all',count:10,session:null});clearInterval(practiceTimer);goto('practice');return true}

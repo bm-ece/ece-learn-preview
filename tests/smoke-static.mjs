@@ -27,8 +27,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase4-20261225-harmonie"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase4-20261225-harmonie"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase5-20261225-progression"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase5-20261225-progression"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 31);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 31);
@@ -139,6 +139,57 @@ check('Progress calculations preserve XP and domain counts', () => {
   assert.deepEqual(Array.from(domains, item => Array.from(item).slice(1)), [[2, 2], [1, 0]]);
   assert.ok(app.includes('window.ECE_PROGRESS.summary('));
   assert.ok(app.includes('window.ECE_PROGRESS.byDomain('));
+});
+
+check('Phase 5: formative evidence, domain recommendations and legacy compatibility', () => {
+  const context={window:{}};
+  runInNewContext(progress,context);
+  const api=context.window.ECE_PROGRESS;
+  const data={parts:[{title:'A'},{title:'B'}],commands:[{name:'pwd',part:0},{name:'grep',part:1}],
+    concepts:[{id:'a',title:'A1',part:1},{id:'b',title:'B1',part:2}],
+    questions:[{id:'q1',part:1,concept:'a'},{id:'q2',part:1,concept:'a'},{id:'q3',part:2,concept:'b'}],
+    simulators:[{id:'s1',part:1,title:'S1'},{id:'s2',part:2,title:'S2'}],
+    labs:[{title:'L1'},{title:'L2'}],projects:[{title:'W1'},{title:'W2'}],
+    cases:[{id:'c1',part:1,title:'C1'},{id:'c2',part:2,title:'C2'}]};
+  const st={conceptDone:new Set(),done:new Set(),labStarted:new Set(),labDone:new Set(),labProjectDone:new Set(),labCaseDone:new Set(),simExplored:new Set(),simValidated:new Set(),practiceHistory:[]};
+  let rows=api.report(st,data);
+  assert.equal(rows[0].next.kind,'concept');
+  assert.equal(rows[0].answered,0);
+  assert.equal(api.nextDomain(rows).part,1);
+  st.conceptDone.add('b');
+  assert.equal(api.nextDomain(api.report(st,data)).part,2,'continue a started domain');
+  st.conceptDone.add('a');
+  st.practiceHistory.push({part:1,points:0,total:2,questionIds:['q1','q2']});
+  rows=api.report(st,data);
+  assert.equal(rows[0].sessionCount,1);
+  assert.equal(rows[0].answered,0,'legacy score cannot reveal individual results');
+  assert.equal(rows[0].next.kind,'learn');
+  st.practiceHistory.push({part:0,points:0.5,total:3,questionIds:['q1','q2','q3'],evidence:[{id:'q1',score:0.5},{id:'q3',score:0},{id:'bad',score:0}]});
+  rows=api.report(st,data);
+  assert.equal(rows[0].answered,1,'unanswered question not diagnosed');
+  assert.equal(rows[0].review,1,'partial credit remains to review');
+  assert.equal(rows[0].next.kind,'review');
+  assert.equal(rows[1].answered,1,'mixed domain evidence attributed to question metadata');
+  st.practiceHistory.push({part:1,points:1,total:2,questionIds:['q1','q2'],evidence:[{id:'q1',score:1},{id:'q2',score:2},{id:'q3',score:1}]});
+  rows=api.report(st,data);
+  assert.equal(rows[0].review,0,'latest actual response supersedes old evidence');
+  assert.equal(rows[0].answered,1,'invalid score rejected');
+  assert.equal(rows[1].review,1,'undrawn question cannot overwrite evidence');
+  st.done.add(0);
+  assert.equal(api.report(st,data)[0].next.kind,'sim');
+  st.simValidated.add('s1');
+  assert.equal(api.report(st,data)[0].metrics.explored.done,1);
+  assert.equal(api.report(st,data)[0].next.kind,'lab');
+  st.labDone.add(0);
+  assert.equal(api.report(st,data)[0].next.kind,'labproject');
+  st.labProjectDone.add(0);
+  assert.equal(api.report(st,data)[0].next.kind,'labcase');
+  st.labCaseDone.add('c1');
+  assert.equal(api.report(st,data)[0].complete,true);
+  assert.equal(api.summary(st,2).xp,175);
+  assert.equal(api.nextDomain(api.report(st,data)).part,2);
+  assert.match(read('components/enrichment.js'),/evidence:s.questions.filter/);
+  assert.match(app,/entrainements:state.practiceHistory/);
 });
 
 check('ECE Learn catalog lists four subjects without premature links', () => {

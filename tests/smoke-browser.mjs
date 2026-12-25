@@ -251,7 +251,7 @@ try {
     assert.match(await page.locator('#status').innerText(), /1\/42\s+fiches conceptuelles/);
     await page.locator('#nav [data-nav="progress"]').click();
     assert.equal(await page.locator('[aria-label="P6 fiches conceptuelles étudiées"]').getAttribute('aria-valuenow'),'1');
-    assert.match(await page.locator('#app').innerText(),/1\/42 fiches conceptuelles étudiées/);
+    assert.match((await page.locator('.progress-overview').innerText()).replace(/\s+/g,' '),/1\/42 fiches conceptuelles étudiées/);
     await page.locator('#app [data-practical-domain="5"]').click();
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#domainselect').inputValue(),'5');
@@ -912,6 +912,54 @@ try {
     await page.locator('.sim-related [data-concept="C-P6-02"]').click();
     assert.equal(await page.evaluate(()=>state.conceptId),'C-P6-02');
     assert.deepEqual(errors, [], `${label}: simulator JavaScript errors`);
+    // Phase 5 : suivi indépendant, preuve réelle, reprise et ancienne sauvegarde.
+    const progressPage=await browser.newPage({viewport});
+    const progressErrors=[];
+    progressPage.on('pageerror',e=>progressErrors.push(e.message));
+    await progressPage.goto(base+'linux/');
+    assert.equal(await progressPage.locator('.progress-next [data-concept]').count(),1);
+    await progressPage.locator('.progress-next [data-nav=progress]').click();
+    assert.equal(await progressPage.locator('[data-progress-domain]').count(),7);
+    assert.ok(await progressPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': progress fits viewport');
+    const fixture=await progressPage.evaluate(()=>{
+      const q=PRACTICE.find(q=>q.part===1&&q.type==='QCU');
+      const all=CONCEPTS.filter(c=>c.part===1).map(c=>c.id);
+      localStorage.setItem('ece_learn_preview_linux_progress_2026',JSON.stringify({conceptDone:all,done:[0],practiceHistory:[{part:1,points:0,total:1,questionIds:[q.id]}]}));
+      return {id:q.id,concept:q.concept,wrong:q.correct[0]===0?1:0};
+    });
+    await progressPage.reload();
+    const card=progressPage.locator('[data-progress-domain="1"]');
+    assert.match(await card.innerText(),/Pas encore de détail par question disponible/);
+    assert.equal(await card.locator('.progress-review').count(),0);
+    // Session de test à une question, évaluée via le vrai moteur d'entraînement.
+    await progressPage.evaluate(({id})=>{
+      const q=PRACTICE.find(q=>q.id===id);
+      practiceState.session={mode:'guided',part:1,index:0,questions:[q],responses:{},orders:{[id]:q.options.map((_,i)=>i)},finished:false,deadline:null};
+      goto('practice');
+    },fixture);
+    await progressPage.locator('input[name="practice-choice"][value="'+fixture.wrong+'"]').check();
+    await progressPage.locator('[data-practice-submit]').click();
+    await progressPage.locator('[data-practice-next]').click();
+    assert.equal(await progressPage.evaluate(()=>state.practiceHistory.at(-1).evidence[0].score),0);
+    await progressPage.locator('#nav [data-nav=progress]').click();
+    assert.match(await card.innerText(),/1 question distincte avec réponse enregistrée · 1 à retravailler/);
+    await card.locator('.progress-review summary').click();
+    await card.locator('.progress-review [data-progress-review]').click();
+    assert.equal(await progressPage.locator('#practice-concept').inputValue(),fixture.concept);
+    await progressPage.locator('[data-practice-start]').click();
+    const ids=await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id));
+    await progressPage.locator('#nav [data-nav=progress]').click();
+    await card.locator('.progress-domain-next [data-progress-review]').click();
+    assert.deepEqual(await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id)),ids,'recommendation must not overwrite running session');
+    await progressPage.goto(base+'linux/?view=progress');
+    assert.match(await card.innerText(),/1 à retravailler/);
+    assert.equal(await progressPage.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp),25);
+    progressPage.once('dialog',d=>d.accept());
+    await progressPage.locator('[data-resetprogress]').click();
+    assert.equal(await progressPage.evaluate(()=>state.practiceHistory.length),0);
+    assert.equal(await progressPage.locator('.progress-review').count(),0);
+    assert.deepEqual(progressErrors,[]);
+    await progressPage.close();
     // Préparer une seconde matière sans publier de cours fictif ni modifier le catalogue réel.
     const futurePage = await browser.newPage({ viewport });
     const futureErrors = [];
