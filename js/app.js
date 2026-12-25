@@ -14,6 +14,7 @@ const state={
   search:'',
   lessonTab:'learn',
   done:new Set(persisted.done||[]),
+  labProjectDone:new Set(Array.isArray(persisted.labProjectDone)?persisted.labProjectDone.filter(i=>Number.isInteger(i)&&i>=0&&i<LAB_PROJECTS.length):[]),
   labDone:new Set(persisted.labDone||[]),
   labStarted:new Set([...(persisted.labStarted||[]),...(persisted.labDone||[])]),
   attempts:persisted.attempts||{},
@@ -53,6 +54,7 @@ if(persisted.fs && typeof persisted.fs==='object' && !Array.isArray(persisted.fs
   persisted.fs=migrated;
 }
 state.fs=JSON.parse(JSON.stringify(persisted.fs||initialFS));
+restoreGuidedRuns(persisted.guidedRuns);restoreProjectRuns(persisted.projectRuns);
 function save() {
   window.ECE_STORAGE.save({
     done: [...state.done],
@@ -62,6 +64,7 @@ function save() {
     simValidated:[...state.simValidated],
     missionDone:[...state.missionDone],
     challengeRuns,missionRuns,
+    labProjectDone:[...state.labProjectDone],guidedRuns,projectRuns,
     labDone: [...state.labDone],
     labStarted: [...state.labStarted],
     attempts: state.attempts,
@@ -634,7 +637,7 @@ function progressView(){
     `<div class="grid"><div class="card"><div class="big">${state.done.size}/${COMMANDS.length}</div><p>Fiches pratiques validées</p></div>` +
     `<div class="card"><div class="big">${state.labDone.size}/7</div><p>Laboratoires terminés</p></div>` +
     `<div class="card"><div class="big">${window.ECE_PROGRESS.summary(state, COMMANDS.length).xp}</div><p>Points d'expérience</p></div></div></div>` +
-    `<div class="card concept-section"><h2>Fiches conceptuelles et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} fiches conceptuelles étudiées · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Fiches conceptuelles</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Simulation et diagnostic</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p><div class="progress" role="progressbar" aria-label="Simulateurs validés" aria-valuemin="0" aria-valuemax="${SIMULATORS.length}" aria-valuenow="${state.simValidated.size}"><div style="width:${state.simValidated.size/SIMULATORS.length*100}%"></div></div><div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1),s=simDomainProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques validées : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques validées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Fiches conceptuelles étudiées : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches conceptuelles étudiées" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><p>Simulateurs explorés : ${s.explored}/${s.total} · Défis validés : ${s.validated}/${s.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} défis validés" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.validated}"><div style="width:${s.validated/s.total*100}%"></div></div><div class="actions"><button data-practical-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Fiches conceptuelles</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
+    `<div class="card concept-section"><h2>Fiches conceptuelles et entraînement</h2><p>${state.conceptDone.size}/${CONCEPTS.length} fiches conceptuelles étudiées · ${state.practiceHistory.length} sessions terminées</p>${state.practiceHistory.length?`<p>Dernière session : ${state.practiceHistory.at(-1).points}/${state.practiceHistory.at(-1).total}</p>`: ''}<div class="actions"><button data-nav="concepts">Fiches conceptuelles</button><button data-nav="practice">Entraînement</button></div></div><div class="card concept-section"><h2>Simulation et diagnostic</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p><div class="progress" role="progressbar" aria-label="Simulateurs validés" aria-valuemin="0" aria-valuemax="${SIMULATORS.length}" aria-valuenow="${state.simValidated.size}"><div style="width:${state.simValidated.size/SIMULATORS.length*100}%"></div></div><div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></div><div class="card concept-section"><h2>Ateliers d’application</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis · commandes et restitution</p><div class="progress" role="progressbar" aria-label="Ateliers réussis" aria-valuemin="0" aria-valuemax="${LAB_PROJECTS.length}" aria-valuenow="${state.labProjectDone.size}"><div style="width:${state.labProjectDone.size/LAB_PROJECTS.length*100}%"></div></div><div class="actions"><button data-nav="labs">Ouvrir les laboratoires</button></div></div><div class="card concept-section"><h2>Progression par domaine</h2>${counts.map(([p,total,n],i)=>{const c=conceptProgress(i+1),s=simDomainProgress(i+1);return `<section class="concept-section"><h3>P${i+1} · ${esc(p.title)}</h3><p>Fiches pratiques validées : ${n}/${total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches pratiques validées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><div style="width:${n/total*100}%"></div></div><p>Fiches conceptuelles étudiées : ${c.done}/${c.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} fiches conceptuelles étudiées" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><div style="width:${c.done/c.total*100}%"></div></div><p>Simulateurs explorés : ${s.explored}/${s.total} · Défis validés : ${s.validated}/${s.total}</p><div class="progress" role="progressbar" aria-label="P${i+1} défis validés" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.validated}"><div style="width:${s.validated/s.total*100}%"></div></div><div class="actions"><button data-practical-domain="${i}">Fiches pratiques</button><button data-concept-domain="${i}">Fiches conceptuelles</button></div></section>`}).join('')}<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div></div>`
 }
 function render(){
   save();
@@ -650,6 +653,7 @@ function render(){
     :state.view==='terminal'?terminalView()
     :state.view==='labs'?labs()
     :state.view==='lab'?labView()
+    :state.view==='labproject'?labProjectView()
     :state.view==='bash'?bashView()
     :state.view==='sim'?simView()
     :state.view==='missions'?missionView():progressView();
@@ -662,7 +666,11 @@ function render(){
   if(state.view==='lab'){
     let o=$('labout');
     o.scrollTop=o.scrollHeight;
-    $('labcmd')?.focus();
+    $('labcmd')?.focus({preventScroll:true});
+  }
+  if(state.view==='labproject'){
+    const o=$('labprojectout');if(o)o.scrollTop=o.scrollHeight;
+    $('labprojectcmd')?.focus({preventScroll:true});
   }
 }
 function download(name,text,type='text/plain'){let blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -702,17 +710,19 @@ document.addEventListener('click',e=>{
   else if(d.choice!==undefined)checkQuiz(+d.choice);
   else if(d.check)checkAnswer();
   else if(d.runexample!==undefined){let ex=COMMANDS[+d.runexample].example;submitCommand(ex);goto('terminal')}
-  else if(d.lab!==undefined){state.lab=+d.lab;state.labStarted.add(state.lab);state.labLog='';goto('lab')}
-  else if(d.labreset){labSteps[state.lab]=0;state.labLog='';render()}
+  else if(d.lab!==undefined){state.lab=+d.lab;state.labStarted.add(state.lab);goto('lab')}
+  else if(d.labproject!==undefined){const i=+d.labproject;if(Number.isInteger(i)&&LAB_PROJECTS[i]){state.lab=i;goto('labproject')}}
+  else if(d.labreset){resetGuidedLab(state.lab)}
   else if(d.hint){$('labhint').hidden=false}
-  else if(d.labskip){
-    let l=LABS[state.lab],step=labSteps[state.lab]||0;state.labLog=(state.labLog||'')+'Solution de référence : '+l.steps[step][1]+'\n';labSteps[state.lab]=step+1;if(step+1===l.steps.length){state.labDone.add(state.lab);save()}render()}
+  else if(d.projectReset){resetLabProject(state.lab)}
+  else if(d.projectAnswer!==undefined){answerLabProject(state.lab,+d.projectAnswer)}
+  else if(d.projectExport){exportLabProject()}
   else if(d.clear){state.termLog='';render()}
   else if(d.resetfs){if(confirm('Réinitialiser les fichiers virtuels ?')){state.fs=JSON.parse(JSON.stringify(initialFS));save();render()}}
   else if(d.script)runScript();
   else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
-  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,simulateursExplores:[...state.simExplored],simulateursValides:[...state.simValidated],missionsReussies:[...state.missionDone],laboratoires:[...state.labDone].map(i=>LABS[i].title),xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
+  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,simulateursExplores:[...state.simExplored],simulateursValides:[...state.simValidated],missionsReussies:[...state.missionDone],laboratoires:[...state.labDone].map(i=>LABS[i].title),ateliersReussis:[...state.labProjectDone].map(i=>LAB_PROJECTS[i].title),xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
   else if(d.resetprogress){
     if(confirm('Effacer les validations et points ?')){
       state.done.clear();
@@ -721,7 +731,8 @@ document.addEventListener('click',e=>{
       for(const id of Object.keys(challengeRuns))delete challengeRuns[id];
       for(const id of Object.keys(missionRuns))delete missionRuns[id];
       state.labDone.clear();
-      state.labStarted.clear();
+      state.labStarted.clear();state.labProjectDone.clear();
+      for(const runs of [guidedRuns,projectRuns,labSteps])for(const id of Object.keys(runs))delete runs[id];
       state.attempts={};
       save();
       render();
@@ -738,16 +749,15 @@ document.addEventListener('change',e=>{
   if(e.target.id==='domainselect'){state.domain=+e.target.value;filterCards();navRender();window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()))}
   handleSimChange(e);
 });
+document.addEventListener('submit',e=>{
+  if(e.target.id==='labform'){e.preventDefault();submitLab($('labcmd').value)}
+  else if(e.target.id==='labprojectform'){e.preventDefault();submitLabProject($('labprojectcmd').value)}
+});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='cmd'){
     let v=e.target.value;
     e.preventDefault();
     submitCommand(v);
-  }
-  if(e.key==='Enter'&&e.target.id==='labcmd'){
-    let v=e.target.value;
-    e.preventDefault();
-    submitLab(v);
   }
   if(e.target.id==='cmd'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
     e.preventDefault();

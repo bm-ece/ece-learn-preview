@@ -175,3 +175,5 @@ La référence graphique validée est le commit `52354f55`. Toute modification v
 Les prochaines matières, leurs niveaux et les éventuelles fonctions supplémentaires restent à définir et à valider.
 
 Les modules `courses/linux/simulators/pedagogy.js` et `missions.js` ajoutent respectivement les trois modes et les incidents transversaux. Les modèles conservent leurs états indépendants et les réussites locales sont ajoutées au profil existant sans modifier le score XP.
+
+Phase 4 : `courses/linux/labs/projects.js` contient les ateliers formatifs et leur restitution ; `labs/engine.js` gère les environnements isolés des laboratoires guidés et l'exécution via le terminal simulé existant. Les clés locales additives `guidedRuns`, `projectRuns` et `labProjectDone` préservent les validations historiques et séparent chaque environnement. La route `?view=labproject&lab=1` ouvre un atelier ; aucune commande native n'est exécutée.

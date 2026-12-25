@@ -185,3 +185,28 @@ Sept incidents synthétiques, trois décisions successives par incident (21 déc
 ### 3.6 — Audit global
 
 Voir [AUDIT-PHASE3.md](AUDIT-PHASE3.md) pour la couverture des sept supports LaTeX, les limites, les contrôles de chaque activité, les corrections et les conditions de validation. La revue a lieu sur développement et Preview ; la publication officielle reste conditionnée à la recette de l’enseignant.
+
+## Phase 4 — Laboratoires et mise en situation professionnelle (premier lot)
+
+Objectif : passer de la visualisation des mécanismes à la production de preuves dans un environnement d'exercice. Les sept laboratoires guidés existants (28 étapes, XP historiques) sont conservés. Un atelier d'application distinct par domaine comporte quatre opérations à réaliser et une restitution interprétative. Les activités et relevés sont originaux et synthétiques ; aucune question de la banque Moodle ni support LaTeX privé n'est publié.
+
+| Domaine | Atelier | Production attendue |
+|---|---|---|
+| P1 | Établir un profil système | Dossier, copie d'un fichier et métadonnées |
+| P2 | Analyser les erreurs HTTP | Fichier filtré, comptage et regroupement |
+| P3 | Construire une collecte de supervision | Relevé RAM/charge et copie |
+| P4 | Enquêter sur un agent défaillant | Liste de processus, trace EACCES et statut |
+| P5 | Vérifier un espace de publication | Droits du chemin et relevés de montage |
+| P6 | Confronter les preuves de performance | MemAvailable et activité swap |
+| P7 | Vérifier un service réseau | Interface, route, socket et état du service |
+
+- Chaque mission possède son propre système de fichiers virtuel, répertoire courant, historique, plan et journal. La réinitialisation d'une mission ne modifie ni le terminal libre ni les autres missions. Les états sont conservés localement, sous réserve de disponibilité du stockage du navigateur.
+- La validation nécessite une commande pertinente ET la preuve attendue (sortie, fichier, copie ou répertoire). Les commandes de référence et certaines variantes de guillemets, blancs et chemins sont reconnues ; il ne s'agit pas d'un correcteur Bash universel. Une simple sortie artificielle avec echo ne suffit plus.
+- Les ateliers proposent des indices progressifs, la commande de référence sur demande, une restitution corrigée et un export des observations. Leur suivi est distinct des XP des laboratoires guidés ; les validations historiques restent acquises. Il s'agit d'entraînement formatif, non d'évaluation sécurisée.
+- Les mesures et traces sont fictives. P3 prépare une collecte mais n'exécute pas de véritable script cron ; P5 étudie les permissions et montages sans contrôle des droits de la machine ; P7 ne se connecte à aucun serveur réel.
+
+### Suite proposée
+4.1 Laboratoires guidés et ateliers d'application : isolation, persistance, preuves et restitution (premier lot).
+4.2 Approfondissement des ateliers par domaine, notamment script Bash, scénarios multi-étapes, variantes et diagnostic autonome.
+4.3 Audit scientifique, pédagogique et ergonomique des ateliers et des variantes.
+4.4 Recette sur Preview puis publication officielle uniquement après validation de l'enseignant.

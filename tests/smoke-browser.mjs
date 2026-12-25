@@ -431,6 +431,42 @@ try {
     await page.locator('[data-labreset="1"]').click();
     assert.equal(await page.evaluate(() => labSteps[1]), 0, `${label}: lab reset restores first step`);
     assert.match(await page.locator('#app').innerText(), /Étape 1 sur 4/, `${label}: lab reset visible`);
+    // Phase 4 : les sept ateliers sont indépendants du terminal libre et des missions guidées.
+    const freeBefore=await page.evaluate(()=>JSON.stringify(state.fs));
+    const xpBefore=await page.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp);
+    await page.goto(base+'linux/?view=labs');
+    assert.equal(await page.locator('[data-labproject]').count(),7);
+    for(let i=0;i<7;i++){
+      await page.goto(base+'linux/?view=labproject&lab='+(i+1));
+      assert.equal(await page.evaluate(()=>state.view),'labproject');
+      await page.locator('[data-project-reset]').click();
+      await page.locator('#labprojectcmd').fill('echo "fabricated proof"');
+      await page.locator('#labprojectcmd').press('Enter');
+      assert.equal(await page.evaluate(i=>projectRun(i).step,i),0);
+      assert.ok(await page.locator('.lab-workshop').evaluate(el=>el.scrollWidth<=el.clientWidth+1),label+': atelier fits viewport');
+      const p=await page.evaluate(i=>({commands:LAB_PROJECTS[i].steps.map(s=>s[3]),correct:LAB_PROJECTS[i].correct}),i);
+      for(const [j,c] of p.commands.entries()){
+        await page.locator('#labprojectcmd').fill(c);
+        await page.locator('#labprojectform button').click();
+        assert.equal(await page.evaluate(i=>projectRun(i).step,i),j+1,label+': P'+(i+1)+' '+c);
+        if(j===0){
+          await page.reload();
+          assert.equal(await page.evaluate(i=>projectRun(i).step,i),1);
+        }
+      }
+      await page.locator('[data-project-answer="'+((p.correct+1)%3)+'"]').click();
+      assert.equal(await page.evaluate(i=>state.labProjectDone.has(i),i),false);
+      await page.locator('[data-project-answer="'+p.correct+'"]').click();
+      assert.match(await page.locator('#app').innerText(),/Atelier réussi/);
+      await page.reload();
+      assert.equal(await page.evaluate(i=>state.labProjectDone.has(i),i),true);
+      assert.equal(await page.evaluate(()=>JSON.stringify(state.fs)),freeBefore);
+    }
+    assert.equal(await page.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp),xpBefore);
+    await page.goto(base+'linux/?view=progress');
+    assert.match(await page.locator('#app').innerText(),/7\/7 ateliers réussis/);
+    await page.goto(base+'linux/?view=labproject&lab=8');
+    assert.equal(await page.evaluate(()=>state.view),'home');
     // Terminal : exécution, erreur, historique et conservation des fichiers fictifs.
     await page.evaluate(() => goto('terminal'));
     await page.locator('#cmd').fill('pwd');

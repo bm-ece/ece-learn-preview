@@ -1305,3 +1305,20 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .mission-steps li.completed span{color:var(--green);border-color:var(--green)}
 .mission-evidence{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
 @media(max-width:600px){.sim-mode-bar{gap:3px}.sim-mode-bar button{font-size:12px;padding:10px 4px}.sim-learning{padding:12px}.mission-steps{grid-template-columns:minmax(0,1fr)}.mission-panel{padding:14px}.sim-panel-meta{width:100%;justify-content:space-between}.sim-catalog-actions>button{width:100%}}
+
+/* Phase 4 : laboratoires et ateliers d’application. */
+.lab-card-actions{display:grid;gap:14px;margin-top:auto}
+.lab-card-actions>div{display:grid;gap:8px;align-content:start;padding-top:12px;border-top:1px solid var(--line)}
+.lab-card-actions p{margin:0}
+.lab-card-actions button{justify-self:start}
+.lab-workshop,.lab-workspace{min-width:0}
+.lab-workspace{display:grid;gap:12px;align-content:start}
+.lab-workspace .termout{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-files{white-space:pre-wrap;overflow-wrap:anywhere;max-height:15rem;overflow:auto}
+.lab-assistance{margin:14px 0}
+.lab-assistance summary{cursor:pointer;color:var(--cyan)}
+.lab-assistance details{margin:10px 0}
+.termline label{font:12px ui-monospace;color:var(--green);overflow-wrap:anywhere}
+.termline button{flex:none}
+#labform input,#labprojectform input{min-width:0;flex:1}
+@media(max-width:600px){#labform,#labprojectform{flex-wrap:wrap}#labform label,#labprojectform label{width:100%}}

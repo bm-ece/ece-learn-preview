@@ -27,7 +27,8 @@
       "courses/linux/practice/p7.js"
     ],
     "simulatorPedagogy": "courses/linux/simulators/pedagogy.js",
-    "diagnosticMissions": "courses/linux/simulators/missions.js"
+    "diagnosticMissions": "courses/linux/simulators/missions.js",
+    "labProjects": "courses/linux/labs/projects.js"
   },
   "note": "Metadonnees structurees et syllabus de reference ; catalogue actif js/catalog.js. Identifiants et progression Linux preserves.",
   "syllabus": "courses/linux/syllabus/syllabus.json",
@@ -43,5 +44,8 @@
   "simulatorCount": 44,
   "diagnosticMissionCount": 7,
   "simulatorChallengeCount": 44,
-  "simulatorChallengeQuestionCount": 88
+  "simulatorChallengeQuestionCount": 88,
+  "labProjectCount": 7,
+  "labProjectCommandCount": 28,
+  "labProjectConclusionCount": 7
 }

@@ -18,7 +18,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/projects.js', 'courses/linux/labs/engine.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -26,11 +26,11 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-fiches-alignement"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-finalisation"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 28);
+  assert.equal(html.includes('href="../css/styles.css?v=phase4-20261225-ateliers"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase4-20261225-ateliers"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 29);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 28);
+  assert.equal((html.match(/<\/script>/g) || []).length, 29);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -635,5 +635,43 @@ check('Phase 3: verify the expected outcome of each challenge against independen
  const dc=MEC_FACTORIES['docker-lifecycle']();for(const a of ['pull','create','start','write','stop','rm'])dockerAction(dc,a);outcome('docker-lifecycle',[dc.image,dc.data,dc.status],[true,false,'absent']);
  const em=MEC_FACTORIES['embedded-linux']();const small=embeddedResult(em).ok;em.utils='full';outcome('embedded-linux',[small,embeddedResult(em).ok],[true,false]);
  assert.equal(verified.size,44);
+ `,ctx);
+});
+
+check('Phase 4: guided missions and seven application workshops validate simulated evidence independently',()=>{
+ const ctx={window:{},assert,save:()=>{},render:()=>{}};
+ const sources=['courses/linux/terminal/fs.js','courses/linux/labs/data.js','courses/linux/terminal/engine.js','courses/linux/labs/projects.js','courses/linux/labs/engine.js'].map(read).join('\n');
+ runInNewContext(sources+`
+ const initialFS=window.ECE_LINUX_INITIAL_FS;
+ const state={fs:JSON.parse(JSON.stringify(initialFS)),cwd:'/home/student',history:[],lab:0,labDone:new Set(),labStarted:new Set(),labProjectDone:new Set()};
+ const before=JSON.stringify(state.fs);
+ assert.equal(LAB_PROJECTS.length,7);
+ for(let i=0;i<LABS.length;i++){
+  state.lab=i;
+  submitLab('echo "synthetic output"');
+  assert.equal(guidedRun(i).step,0);
+  for(const [j,s] of LABS[i].steps.entries()){
+   submitLab(s[1]);assert.equal(guidedRun(i).step,j+1,'guided P'+(i+1)+' '+s[1]+' '+guidedRun(i).log);
+  }
+  assert.equal(state.labDone.has(i),true);
+  assert.equal(projectRun(i).step,0);
+  const p=LAB_PROJECTS[i];
+  for(const [j,s] of p.steps.entries()){
+   submitLabProject(s[3]);assert.equal(projectRun(i).step,j+1,'atelier P'+(i+1)+' '+s[3]+' '+projectRun(i).log);
+  }
+  assert.equal(state.labProjectDone.has(i),false);
+  assert.equal(answerLabProject(i,(p.correct+1)%3),false);
+  assert.equal(answerLabProject(i,p.correct),true);
+  assert.equal(state.labProjectDone.has(i),true);
+  assert.equal(JSON.stringify(state.fs),before);
+  assert.equal(state.cwd,'/home/student');
+  assert.equal(state.history.length,0);
+ }
+ const snapshots=JSON.parse(JSON.stringify({guidedRuns,projectRuns}));
+ for(const runs of [guidedRuns,projectRuns])for(const id of Object.keys(runs))delete runs[id];
+ restoreGuidedRuns(snapshots.guidedRuns);restoreProjectRuns(snapshots.projectRuns);
+ assert.equal(guidedRun(0).step,LABS[0].steps.length);
+ assert.equal(projectRun(6).choice,LAB_PROJECTS[6].correct);
+ resetLabProject(6);assert.equal(projectRun(6).step,0);assert.equal(state.labProjectDone.has(6),true);
  `,ctx);
 });

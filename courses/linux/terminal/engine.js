@@ -227,10 +227,6 @@ function submitCommand(line){
 }
 const LABS=window.ECE_LINUX_LABS;
 if(!Array.isArray(LABS)||LABS.length!==7) throw new Error('Linux laboratories failed to load');
-let labSteps={};function labs(){return `<div class="hero"><div class="eyebrow">APPRENTISSAGE PAR L'ENQUÊTE</div><h1>7 laboratoires. 7 situations.</h1>` +
-    `<p class="muted">Chaque scénario a une mission, un environnement fictif et des objectifs vérifiés sur la sortie des commandes. Tu peux proposer des commandes équivalentes si elles produisent les observations attendues.</p></div>` +
-    `<div class="grid lab-cards">${LABS.map((l,i)=>`<div class="card"><span class="tag">LAB ${i+1} · ${state.labDone.has(i)?'✓ TERMINÉ':state.labStarted.has(i)?'EN COURS':'À COMMENCER'}</span>` +
-    `<h3>${esc(l.title)}</h3>` +
-    `<p class="muted">${esc(l.story)}</p>` +
-    `<p class="small">${l.steps.length} étapes vérifiées</p>` +
-    `<button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div>`).join('')}</div>`}
+let labSteps={};
+function labs(){return `<div class="hero"><h1>Laboratoires Linux</h1><p class="muted">Expérimenter dans des situations professionnelles fictives : commencer par une mission guidée, puis mobiliser les acquis dans un atelier d’application. Chaque espace de travail est indépendant.</p><p class="small">7 laboratoires guidés · 7 ateliers d’application</p></div>`+
+ `<div class="grid lab-cards">${LABS.map((l,i)=>`<article class="card"><span class="tag">P${i+1} · ${esc(PARTS[i].title)}</span><h3>${esc(l.title)}</h3><p class="muted">${esc(l.story)}</p><div class="lab-card-actions"><div><strong>Laboratoire guidé</strong><p class="small muted">${state.labDone.has(i)?'✓ Réussi':state.labStarted.has(i)?'En cours':'À commencer'} · ${l.steps.length} étapes</p><button class="primary" data-lab="${i}">Ouvrir le laboratoire →</button></div><div><strong>Atelier d’application</strong><p class="small muted">${esc(LAB_PROJECTS[i].title)} · ${state.labProjectDone.has(i)?'✓ Réussi':projectRuns[i]?.step?'En cours':'À commencer'}</p><button data-labproject="${i}">Ouvrir l’atelier →</button></div></div></article>`).join('')}</div>`}
