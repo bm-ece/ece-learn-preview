@@ -122,3 +122,20 @@ La couverture doit se juger par les mécanismes que l'étudiant peut observer, e
 | P7 | Diagnostic réseau, sockets, isolation, conteneurs et VM | Cycle de vie des services systemd et journaux, SSH, contraintes de Linux embarqué (BusyBox/Buildroot), cycle de vie d'un conteneur. |
 
 Le chantier continue par ces thèmes prioritaires ; les étapes ultérieures harmonisent la découverte, l'expérimentation et les défis pour chaque mécanisme, puis proposent des missions intégratrices. Aucune modification de la banque Moodle ni du contenu officiel des épreuves. Les activités sont des modèles fictifs et documentent leurs limites.
+
+
+### Phase 3.4 — Harmonisation des objectifs et premier lot transversal
+
+L'objectif est une métadonnée obligatoire, rendue une seule fois par le panneau commun avant les contrôles. Les dix anciens simulateurs reçoivent chacun un objectif explicite ; les douze plus récents conservent leurs objectifs et les deux badges d'approfondissement.
+
+| Partie | Nouveau simulateur | Couverture expérimentale | Encore à approfondir |
+|---|---|---|---|
+| P1 | Partage des ressources | Concurrence CPU/E/S et coordination du noyau | Composition Unix et compatibilité des flux (liens P2). |
+| P2 | Calculs et regroupements awk | Validation des champs, filtre par heure/service, somme et moyenne | Exercices cut/wc et composition de traitements plus variés. |
+| P3 | Contrôle du flux Bash | case, if, for, local, return, statut de fin et choix de stratégie d'erreur | while/until, trace, trap et cron. |
+| P4 | Héritage des descripteurs | Description ouverte partagée, offset, close, FD_CLOEXEC et exec | Lecture de traces strace plus générales, jobs et signaux. |
+| P5 | Systèmes de fichiers et montages | ext4, tmpfs, procfs, sysfs, fstab et redémarrage | Exploration plus riche des attributs de /proc et /sys, erreurs de montage. |
+| P6 | Copy-on-write | Cadres partagés après fork, copie lors d'une écriture, libération | Cache/swap, séries temporelles de charge et sysctl. |
+| P7 | Services systemd et journaux | start/stop/restart, enable/disable, boot et diagnostic d'échec | SSH, cycle de vie des conteneurs, Linux embarqué. |
+
+29 simulateurs au total (3/6/3/5/4/4/4). Chaque ajout possède un défi, un modèle calculé ou une trace pédagogique déterministe, une note de limites et des liens vers les concepts du domaine. Les simulations n'exécutent aucune commande sur la machine. Les nouvelles activités utilisent des exemples fictifs originaux et ne reprennent aucune question Moodle officielle. La couverture exhaustive demeure un chantier ; l'inventaire des mécanismes restants sera actualisé après chaque lot.

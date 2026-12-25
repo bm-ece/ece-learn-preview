@@ -423,11 +423,11 @@ try {
     assert.deepEqual(failedAssets, [], `${label}: laboratory assets`);
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
-    assert.equal(await page.locator('[data-sim]').count(), 22, `${label}: twenty-two simulator choices`);
+    assert.equal(await page.locator('[data-sim]').count(), 29, `${label}: twenty-nine simulator choices`);
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
     assert.equal(await domainFilter.locator('option').count(),8);
-    for(const [part,expected] of [[1,2],[2,5],[3,2],[4,4],[5,3],[6,3],[7,3]]){
+    for(const [part,expected] of [[1,3],[2,6],[3,3],[4,5],[5,4],[6,4],[7,4]]){
       await domainFilter.selectOption(String(part));
       assert.equal(await page.locator('.sim-nav [data-sim]').count(),expected);
       assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
@@ -439,10 +439,10 @@ try {
     assert.equal(await domainFilter.inputValue(),'7');
     await page.reload({waitUntil:'load'});
     assert.equal(await domainFilter.inputValue(),'7');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),3);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),4);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
     await domainFilter.selectOption('0');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),22);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),29);
     assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
 
@@ -592,9 +592,23 @@ try {
     await field('adv-text-mode','all');await action('adv-text-run');assert.match(await page.locator('.sim-text-output').last().innerText(),/ALERTE disque ALERTE/);
     await field('adv-text-tool','xargs');await action('adv-text-run');assert.match(await page.locator('.sim-output').innerText(),/découpé/);
     await field('adv-text-mode','nul');await action('adv-text-run');assert.match(await page.locator('.sim-output').innerText(),/trois noms/);
-    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools']){
+    await openSim('resources');await field('adv-resource-io','two');await action('adv-resource-tick');await action('adv-resource-all');
+    assert.ok(await page.evaluate(()=>advancedState.resources.jobs.every(j=>!j.cpu&&!j.io)));
+    await openSim('awk-aggregate');await field('adv-awk-hour','09');await field('adv-awk-group','service');
+    assert.match(await page.locator('.sim-table').last().innerText(),/web\s+2\s+200\s+100\.0/);
+    await openSim('script-flow');await field('adv-flow-missing','b.txt');await action('adv-flow-all');
+    assert.match(await page.locator('.sim-output').innerText(),/Échec partiel/);
+    await field('adv-flow-policy','stop');await action('adv-flow-all');assert.match(await page.locator('.sim-output').innerText(),/Arrêt immédiat/);
+    await openSim('fd-inheritance');await action('adv-fd-fork');await action('adv-fd-parent-read');await action('adv-fd-child-read');assert.match(await page.locator('.sim-log').innerText(),/Fils.*offset = 2/);
+    await field('adv-fd-cloexec','yes');await action('adv-fd-fork');await action('adv-fd-exec');assert.equal(await page.evaluate(()=>advancedState['fd-inheritance'].childOpen),false);
+    await openSim('mount-persistence');await field('adv-mount-kind','tmpfs');await action('adv-mount-mount');await action('adv-mount-write');await action('adv-mount-save');await action('adv-mount-reboot');
+    assert.equal(await page.evaluate(()=>advancedState['mount-persistence'].content),false);assert.equal(await page.evaluate(()=>advancedState['mount-persistence'].mounted),true);
+    await openSim('cow');await action('adv-cow-fork');await action('adv-cow-child-write');assert.equal(await page.evaluate(()=>advancedState.cow.copies),1);await action('adv-cow-parent-write');assert.equal(await page.evaluate(()=>advancedState.cow.copies),1);
+    await openSim('services');await action('adv-service-enable');assert.equal(await page.evaluate(()=>advancedState.services.status),'inactive');await action('adv-service-boot');assert.equal(await page.evaluate(()=>advancedState.services.status),'active');await field('adv-service-config','bad');await action('adv-service-restart');assert.equal(await page.evaluate(()=>advancedState.services.status),'failed');
+    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools','resources','awk-aggregate','script-flow','fd-inheritance','mount-persistence','cow','services']){
       await page.goto(base+'linux/?view=sim&simulateur='+id);
       assert.equal(await page.evaluate(()=>state.sim),id);
+      assert.equal(await page.locator('.sim-panel .sim-goal').count(),1,label+': single objective '+id);
       assert.equal(await page.locator('[data-sim="'+id+'"]').getAttribute('aria-pressed'),'true');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': no horizontal overflow '+id);
     }

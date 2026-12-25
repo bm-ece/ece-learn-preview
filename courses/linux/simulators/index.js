@@ -1,16 +1,16 @@
 // Modèles déterministes, isolés du terminal et du stockage de progression.
 // Toutes les opérations restent dans le navigateur ; aucune commande système n'est exécutée.
 const SIMULATORS=[
- {id:'architecture',part:1,title:'Architecture Linux',desc:'Démarrage, espace utilisateur, appels système',refs:['C-P1-02','C-P1-03','C-P1-04','C-P1-05']},
- {id:'pipes',part:2,title:'Tubes et redirections',desc:'Descripteurs 0, 1, 2 et pipelines',refs:['C-P2-01','C-P2-02','C-P2-03','C-P2-04']},
- {id:'shell',part:3,title:'Environnement Bash',desc:'Variables, export et statut de pipeline',refs:['C-P3-01','C-P3-02','C-P3-05']},
- {id:'process',part:4,title:'Ordonnancement CPU',desc:'FCFS, SJF et Round Robin',refs:['C-P4-01','C-P4-02','C-P4-03']},
- {id:'lifecycle',part:4,title:'Cycle des processus',desc:'fork(), exec(), wait(), arrêt et zombie',refs:['C-P4-03','C-P4-04','C-P4-05']},
- {id:'filesystem',part:5,title:'Inodes et fichiers',desc:'Liens physiques, symboliques et suppression',refs:['C-P5-01','C-P5-03']},
- {id:'permissions',part:5,title:'Permissions et umask',desc:'Modes octaux et contrôle d’accès',refs:['C-P5-02']},
- {id:'memory',part:6,title:'Mémoire virtuelle',desc:'MMU, pagination, FIFO, LRU et pression',refs:['C-P6-01','C-P6-02','C-P6-03','C-P6-05']},
- {id:'network',part:7,title:'Diagnostic réseau',desc:'DNS, routage, interface et socket',refs:['C-P7-01','C-P7-02']},
- {id:'containers',part:7,title:'Conteneurs Linux',desc:'Namespaces, cgroups et noyau partagé',refs:['C-P7-04','C-P7-05']},
+ {id:'architecture',part:1,title:'Architecture Linux',desc:'Démarrage, espace utilisateur, appels système',goal:'Suivre le démarrage de Linux et le passage contrôlé d’une application vers le noyau lors d’un appel système.',refs:['C-P1-02','C-P1-03','C-P1-04','C-P1-05']},
+ {id:'pipes',part:2,title:'Tubes et redirections',desc:'Descripteurs 0, 1, 2 et pipelines',goal:'Prévoir la destination des flux standard et expliquer comment les commandes échangent des données.',refs:['C-P2-01','C-P2-02','C-P2-03','C-P2-04']},
+ {id:'shell',part:3,title:'Environnement Bash',desc:'Variables, export et statut de pipeline',goal:'Comprendre la transmission des variables, la protection des arguments et les statuts de retour des pipelines.',refs:['C-P3-01','C-P3-02','C-P3-05']},
+ {id:'process',part:4,title:'Ordonnancement CPU',desc:'FCFS, SJF et Round Robin',goal:'Comparer les politiques d’ordonnancement et mesurer leurs effets sur les temps de réponse, d’attente et de séjour.',refs:['C-P4-01','C-P4-02','C-P4-03']},
+ {id:'lifecycle',part:4,title:'Cycle des processus',desc:'fork(), exec(), wait(), arrêt et zombie',goal:'Suivre la création, le remplacement du programme et la terminaison d’un processus, puis expliquer le rôle de wait().',refs:['C-P4-03','C-P4-04','C-P4-05']},
+ {id:'filesystem',part:5,title:'Inodes et fichiers',desc:'Liens physiques, symboliques et suppression',goal:'Distinguer noms, inodes et descripteurs ouverts, et prévoir les conséquences de la suppression d’un lien.',refs:['C-P5-01','C-P5-03']},
+ {id:'permissions',part:5,title:'Permissions et umask',desc:'Modes octaux et contrôle d’accès',goal:'Calculer les droits à la création et vérifier les accès selon le propriétaire, le groupe et le type de fichier.',refs:['C-P5-02']},
+ {id:'memory',part:6,title:'Mémoire virtuelle',desc:'MMU, pagination, FIFO, LRU et pression',goal:'Traduire une adresse virtuelle et observer les défauts de page et le remplacement des pages en mémoire.',refs:['C-P6-01','C-P6-02','C-P6-03','C-P6-05']},
+ {id:'network',part:7,title:'Diagnostic réseau',desc:'DNS, routage, interface et socket',goal:'Diagnostiquer une panne en distinguant résolution DNS, connectivité, routage et disponibilité du service.',refs:['C-P7-01','C-P7-02']},
+ {id:'containers',part:7,title:'Conteneurs Linux',desc:'Namespaces, cgroups et noyau partagé',goal:'Distinguer isolation des processus et limitation des ressources dans des conteneurs partageant un noyau.',refs:['C-P7-04','C-P7-05']},
  ...ADVANCED_SIMULATORS
 ].sort((a,b)=>a.part-b.part);
 const simulatorExists=id=>SIMULATORS.some(s=>s.id===id);
@@ -34,7 +34,7 @@ function simView(){
 function simContent(){
  const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
  const views={architecture:architectureView,process:schedulerView,lifecycle:lifecycleView,filesystem:filesystemView,permissions:permissionView,memory:memoryView,pipes:pipesView,shell:shellView,network:networkView,containers:containerView,...ADVANCED_VIEWS};
- return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head"><div><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><h2>${s.title}</h2><p class="muted">${s.desc}</p></div><button data-sim-action="reset">Réinitialiser</button></div>${views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
+ return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head"><div><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><h2>${s.title}</h2><p class="muted">${s.desc}</p></div><button data-sim-action="reset">Réinitialiser</button></div><p class="sim-goal"><strong>Objectif :</strong> ${esc(s.goal)}${s.extension?' <span class="tag">Approfondissement</span>':''}</p>${views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
 }
 // P1 : chemin conceptuel d'une opération et chaîne de démarrage (exemples, non traces réelles).
 function architectureSteps(a){

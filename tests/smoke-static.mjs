@@ -26,8 +26,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-p2"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-p2"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-coverage"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-coverage"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 25);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 25);
@@ -384,8 +384,8 @@ check('Phase 1: complete source references, objectives and reciprocal navigation
  }
 });
 
-check('Phase 3: 22 simulator models cover all 7 domains and preserve existing route IDs',()=>{
- assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,22);
+check('Phase 3: 29 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+ assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,29);
  const ctx={window:{}};
  runInNewContext(read('courses/linux/concepts/data.js'),ctx);
  runInNewContext(read('courses/linux/simulators/advanced.js'),ctx);
@@ -393,20 +393,39 @@ check('Phase 3: 22 simulator models cover all 7 domains and preserve existing ro
  ctx.assert=assert;
  runInNewContext(`
  const ids=SIMULATORS.map(s=>s.id);
- assert.equal(ids.length,22);
- assert.equal(new Set(ids).size,22);
+ assert.equal(ids.length,29);
+ assert.equal(new Set(ids).size,29);
  assert.equal(new Set(SIMULATORS.map(s=>s.part)).size,7);
+ for(const s of SIMULATORS)assert.ok(s.goal.length>30);
  for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
  for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
  assert.equal(simulatorExists('not-a-simulator'),false);
- assert.equal(simulatorsForDomain(0).length,22);
+ assert.equal(simulatorsForDomain(0).length,29);
  for(let part=1;part<=7;part++){
    const visible=simulatorsForDomain(part);
    assert.ok(visible.length>0);
    assert.ok(visible.every(s=>s.part===part));
  }
  assert.equal(simulatorsForDomain(99).length,0);
- assert.equal(ADVANCED_SIMULATORS.length,12);
+ assert.equal(ADVANCED_SIMULATORS.length,19);
+ for(const load of ['light','heavy'])for(const io of ['one','two']){
+   const r=resourceFactory(load,io);while(resourceTick(r))assert.ok(r.time<=15);
+   assert.ok(r.jobs.every(j=>j.cpu===0&&j.io===0));assert.equal(r.log.filter(x=>x[1]!=='Inactif').length,load==='light'?4:10);
+   assert.equal(r.log.filter(x=>x[2]!=='Inactif').length,io==='one'?3:5);
+ }
+ const aw=awkResult({hour:'09',service:'all',group:'service'});
+ assert.equal(aw.rows.filter(x=>!x.valid).length,3);assert.equal(aw.groups.web.sum,200);assert.equal(aw.groups.web.n,2);assert.equal(aw.groups.api.sum,300);
+ assert.equal(awkResult({hour:'10',service:'api',group:'hour'}).groups['10:00'].sum,600);
+ assert.match(scriptTrace({mode:'all',missing:'b.txt',policy:'continue'}).at(-1)[1],/statut 1/);
+ assert.ok(scriptTrace({mode:'all',missing:'b.txt',policy:'continue'}).some(x=>x[1]==='c.txt'));
+ assert.ok(!scriptTrace({mode:'all',missing:'b.txt',policy:'stop'}).some(x=>x[1]==='c.txt'));
+ assert.match(scriptTrace({mode:'bad',missing:'none',policy:'continue'}).at(-1)[1],/statut 2/);
+ const fd=advancedFactories['fd-inheritance']();fdAction(fd,'fork');fdAction(fd,'parent-read');fdAction(fd,'child-read');assert.equal(fd.offset,2);fdAction(fd,'parent-close');assert.ok(fd.childOpen);fdAction(fd,'exec');assert.ok(fd.childOpen);
+ const clo=advancedFactories['fd-inheritance']();clo.cloexec=true;fdAction(clo,'fork');fdAction(clo,'exec');assert.equal(clo.childOpen,false);assert.ok(clo.parentOpen);
+ for(const kind of ['ext4','tmpfs']){const m=advancedFactories['mount-persistence']();m.kind=kind;for(const a of ['mount','write','save','reboot'])mountAction(m,a);assert.ok(m.mounted);assert.equal(m.content,kind==='ext4');mountAction(m,'remove');assert.ok(m.mounted);mountAction(m,'reboot');assert.ok(!m.mounted);}
+ const cow=advancedFactories.cow();cowAction(cow,'fork');assert.equal(cow.childPage,cow.parentPage);cowAction(cow,'child-write');assert.equal(cow.pages[cow.parentPage],'A');assert.equal(cow.pages[cow.childPage],'F');assert.equal(cow.copies,1);cowAction(cow,'parent-write');assert.equal(cow.copies,1);cowAction(cow,'exit');assert.equal(Object.keys(cow.pages).length,1);
+ const svc=advancedFactories.services();serviceAction(svc,'enable');assert.equal(svc.status,'inactive');serviceAction(svc,'boot');assert.equal(svc.status,'active');svc.config='bad';serviceAction(svc,'restart');assert.equal(svc.status,'failed');serviceAction(svc,'disable');assert.equal(svc.status,'failed');serviceAction(svc,'boot');assert.equal(svc.status,'inactive');
+
  assert.equal(privilegeResult('root','instruction').ok,false);
  assert.equal(privilegeResult('student','protected').ok,false);
  assert.equal(privilegeResult('root','protected').ok,true);
