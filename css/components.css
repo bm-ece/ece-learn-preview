@@ -1264,3 +1264,30 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .sim-log-stages{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .sim-log-stages button.selected{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan);background:var(--p2)}
 .sim-text-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;line-height:1.55}
+
+/* Phase 3 — trois modes et missions transversales. */
+.sim-catalog-actions,.sim-panel-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sim-catalog-actions{margin-top:16px;position:relative;z-index:1}
+.sim-progress-summary{font-size:13px;color:var(--muted)}
+.sim-progress-summary strong{color:var(--cyan)}
+.sim-progress-summary>span{padding:0 4px}
+.sim-card-status{font-size:11px;color:var(--cyan);margin-top:auto;padding-top:5px}
+.sim-mode-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin:14px 0 20px;max-width:730px}
+.sim-mode-bar button{min-width:0;white-space:normal;overflow-wrap:anywhere;border-color:transparent;background:transparent;padding:10px 8px}
+.sim-mode-bar button.selected,.sim-answer-list button.selected{border-color:var(--cyan);background:var(--p2);box-shadow:inset 0 0 0 1px var(--cyan)}
+.sim-learning{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere;margin:14px 0}
+.sim-learning h3:first-child{margin:0 0 10px}
+.sim-learning p{line-height:1.55}
+.sim-answer-list{display:grid;gap:8px;margin:12px 0}
+.sim-answer-list button{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.5;padding:11px 14px;min-width:0}
+.sim-feedback{border-left:3px solid var(--line);padding-left:12px;margin:14px 0;min-height:1.5em}
+.sim-feedback.sim-good{border-color:var(--green)}.sim-feedback.sim-error{border-color:var(--red)}
+.sim-mode-heading{border-top:1px solid var(--line);padding-top:16px}
+.mission-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.mission-steps li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-size:13px;overflow-wrap:anywhere;min-width:0}
+.mission-steps li span{display:grid;place-items:center;flex:0 0 25px;height:25px;border:1px solid var(--line);border-radius:50%;font-weight:700;color:var(--muted)}
+.mission-steps li.current{border-color:var(--cyan);color:var(--fg);background:var(--p2)}
+.mission-steps li.completed{border-color:var(--green)}
+.mission-steps li.completed span{color:var(--green);border-color:var(--green)}
+.mission-evidence{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+@media(max-width:600px){.sim-mode-bar{gap:3px}.sim-mode-bar button{font-size:12px;padding:10px 4px}.sim-learning{padding:12px}.mission-steps{grid-template-columns:minmax(0,1fr)}.mission-panel{padding:14px}.sim-panel-meta{width:100%;justify-content:space-between}.sim-catalog-actions>button{width:100%}}

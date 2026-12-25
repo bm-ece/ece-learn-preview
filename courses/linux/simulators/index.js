@@ -1,4 +1,4 @@
-// Modèles déterministes, isolés du terminal et du stockage de progression.
+// Modèles déterministes isolés du terminal ; seules les validations pédagogiques sont sauvegardées.
 // Toutes les opérations restent dans le navigateur ; aucune commande système n'est exécutée.
 const SIMULATORS=[
  {id:'architecture',part:1,title:'Architecture Linux',desc:'Démarrage, espace utilisateur, appels système',goal:'Suivre le démarrage de Linux et le passage contrôlé d’une application vers le noyau lors d’un appel système.',refs:['C-P1-02','C-P1-03','C-P1-04','C-P1-05']},
@@ -22,19 +22,19 @@ const simButton=(action,label,disabled=false,primary=false)=>`<button data-sim-a
 const simSelect=(key,label,options,value)=>`<label class="sim-field"><span>${label}</span><select data-sim-field="${key}" aria-label="${label}">${options.map(([id,n])=>`<option value="${id}" ${String(id)===String(value)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
 const simStat=(label,value)=>`<div class="sim-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
 const simSteps=(items,step)=>`<div class="sim-flow-region"><ol class="sim-flow" aria-label="Étapes du parcours">${items.map(([name,summary],i)=>`<li class="${i===step?'current':i<step?'completed':''}"><button type="button" class="sim-step-button" data-sim-action="arch-step-${i}" ${i===step?'aria-current="step"':''}><strong>${esc(name)}</strong><span>${esc(summary)}</span></button>${i<step?'<span class="sim-transition" aria-hidden="true"></span>':''}</li>`).join('')}</ol></div>`;
-const simObserve=(prompt,answer)=>`<details class="sim-observe"><summary>Défi d’observation</summary><p>${esc(prompt)}</p><p><strong>À retenir :</strong> ${esc(answer)}</p></details>`;
+const simObserve=(prompt,answer)=>state.simMode==='challenge'?'':`<details class="sim-observe"><summary>Défi d’observation</summary><p>${esc(prompt)}</p><p><strong>À retenir :</strong> ${esc(answer)}</p></details>`;
 const simTable=(heads,rows)=>`<div class="sim-table"><table><thead><tr>${heads.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const simNote=text=>`<p class="sim-note muted small">${esc(text)}</p>`;
 function simView(){
  const active=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
  const visible=simulatorsForDomain(state.simDomain);
  const count=visible.length;
- return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted sim-intro">Comprendre le fonctionnement interne de Linux par l’expérimentation et la visualisation interactive.</p><p class="muted small">${SIMULATORS.length} expériences interactives · ${PARTS.length} domaines d’apprentissage</p><div class="sim-catalog-filter"><label class="sim-field"><span>Domaine d’apprentissage</span><select id="sim-domain-filter" aria-label="Filtrer les simulateurs par domaine">${domainChoices(0,1).map(([id,label])=>`<option value="${id}" ${state.simDomain===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="muted small" role="status" aria-live="polite">${count} simulateur${count===1?'':'s'} affiché${count===1?'':'s'} sur ${SIMULATORS.length}</p></div><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${visible.map(s=>`<button data-sim="${s.id}" aria-pressed="${s.id===active.id}" class="sim-nav-item ${s.id===active.id?'selected':''}"><span class="sim-domain">P${s.part}</span><strong>${s.title}</strong><span class="sim-nav-desc">${s.desc}</span></button>`).join('')}</div><p class="sim-catalog-note muted small">Modèles pédagogiques, sans exécution sur ta machine.</p></div><div id="simcontent">${simContent()}</div>`;
+ return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted sim-intro">Comprendre le fonctionnement interne de Linux par l’expérimentation et la visualisation interactive.</p><p class="muted small">${SIMULATORS.length} expériences interactives · ${PARTS.length} domaines d’apprentissage</p><div class="sim-catalog-actions"><div class="sim-progress-summary" aria-live="polite"><strong data-sim-validated-count>${state.simValidated.size}/${SIMULATORS.length}</strong> simulateurs validés <span>·</span> <strong data-sim-explored-count>${state.simExplored.size}/${SIMULATORS.length}</strong> explorés</div><button data-nav="missions">Missions de diagnostic · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} →</button></div><div class="sim-catalog-filter"><label class="sim-field"><span>Domaine d’apprentissage</span><select id="sim-domain-filter" aria-label="Filtrer les simulateurs par domaine">${domainChoices(0,1).map(([id,label])=>`<option value="${id}" ${state.simDomain===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="muted small" role="status" aria-live="polite">${count} simulateur${count===1?'':'s'} affiché${count===1?'':'s'} sur ${SIMULATORS.length}</p></div><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${visible.map(s=>`<button data-sim="${s.id}" aria-pressed="${s.id===active.id}" class="sim-nav-item ${s.id===active.id?'selected':''}"><span class="sim-domain">P${s.part}</span><strong>${s.title}</strong><span class="sim-nav-desc">${s.desc}</span><span class="sim-card-status" data-sim-card-status="${s.id}">${simulatorProgress(s.id)}</span></button>`).join('')}</div><p class="sim-catalog-note muted small">Modèles pédagogiques, sans exécution sur ta machine.</p></div><div id="simcontent">${simContent()}</div>`;
 }
 function simContent(){
  const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
  const views={architecture:architectureView,process:schedulerView,lifecycle:lifecycleView,filesystem:filesystemView,permissions:permissionView,memory:memoryView,pipes:pipesView,shell:shellView,network:networkView,containers:containerView,...ADVANCED_VIEWS};
- return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head"><div><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><h2>${s.title}</h2><p class="muted">${s.desc}</p></div><button data-sim-action="reset">Réinitialiser</button></div><p class="sim-goal"><strong>Objectif :</strong> ${esc(s.goal)}${s.extension?' <span class="tag">Approfondissement</span>':''}</p>${views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
+ return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head"><div><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><h2>${s.title}</h2><p class="muted">${s.desc}</p></div><div class="sim-panel-meta"><span class="tag" data-sim-panel-status>${simulatorProgress(s.id)}</span>${state.simMode!=='discovery'?'<button data-sim-action="reset">Réinitialiser</button>':''}</div></div><p class="sim-goal"><strong>Objectif :</strong> ${esc(s.goal)}${s.extension?' <span class="tag">Approfondissement</span>':''}</p>${simModeBar()}${state.simMode==='discovery'?simDiscovery(s):state.simMode==='challenge'?simChallenge(s)+'<h3 class="sim-mode-heading">Vérifier par l’expérience</h3>'+views[s.id]():views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
 }
 // P1 : chemin conceptuel d'une opération et chaîne de démarrage (exemples, non traces réelles).
 function architectureSteps(a){
@@ -181,7 +181,8 @@ function containerView(){
 }
 function refreshSim(target){
  const el=document.getElementById('simcontent');if(!el)return;el.innerHTML=simContent();
- if(target){const selector=target.id?'#'+target.id:target.dataset?.simField?'[data-sim-field="'+target.dataset.simField+'"]':target.dataset?.simAction?'[data-sim-action="'+target.dataset.simAction+'"]':target.dataset?.perm!==undefined?'[data-perm="'+target.dataset.perm+'"]':null;
+ updateSimProgressUI();
+ if(target){const selector=target.dataset?.simAnswer!==undefined?'[data-sim-answer="'+target.dataset.simAnswer+'"]':target.id?'#'+target.id:target.dataset?.simField?'[data-sim-field="'+target.dataset.simField+'"]':target.dataset?.simAction?'[data-sim-action="'+target.dataset.simAction+'"]':target.dataset?.perm!==undefined?'[data-perm="'+target.dataset.perm+'"]':null;
  if(selector)el.querySelector(selector)?.focus({preventScroll:true});}
 }
 function simulatorReset(id){
@@ -200,7 +201,26 @@ function simulatorReset(id){
  }
 }
 function handleSimClick(d,target){
- if(d.sim){if(simulatorExists(d.sim)){if(!simulatorsForDomain(state.simDomain).some(s=>s.id===d.sim))state.simDomain=0;state.sim=d.sim;goto('sim')}return true}
+ if(d.mission!==undefined){if(missionById(d.mission)){state.mission=d.mission;goto('missions')}return true}
+ if(d.missionAnswer!==undefined||d.missionAdvance||d.missionRetry||d.missionNextList){
+   if(state.view!=='missions')return true;
+   if(d.missionAnswer!==undefined)missionAnswer(state.mission,Number(d.missionAnswer));
+   else if(d.missionAdvance)missionNext(state.mission);
+   else if(d.missionRetry)delete missionRuns[state.mission];
+   if(d.missionNextList){scrollRouteTop();document.querySelector('[data-mission]')?.focus();return true}
+   render();
+   const panel=document.querySelector('.mission-panel');
+   if(d.missionAnswer!==undefined){const b=panel?.querySelector('[data-mission-answer="'+d.missionAnswer+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});else panel?.querySelector('[data-mission-advance]')?.focus({preventScroll:true});}
+   else panel?.querySelector('[data-mission-answer], [data-mission-next-list]')?.focus({preventScroll:true});
+   return true;
+ }
+ if(d.missionSim){if(simulatorExists(d.missionSim)){state.sim=d.missionSim;state.simDomain=0;state.simMode='experiment';goto('sim')}return true}
+ if(d.simMode){if(SIM_MODES.includes(d.simMode)){state.simMode=d.simMode;window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));refreshSim();document.querySelector('.sim-mode-bar [aria-pressed=true]')?.focus({preventScroll:true});}return true}
+ if(d.simAnswer!==undefined||d.simChallengeRetry){if(state.view==='sim'&&state.simMode==='challenge'){
+   if(d.simChallengeRetry)delete challengeRuns[state.sim];else challengeAnswer(state.sim,Number(d.simAnswer));
+   refreshSim(target);if(challengeRuns[state.sim]?.ok)document.querySelector('[data-sim-challenge-retry]')?.focus({preventScroll:true});
+ }return true}
+ if(d.sim){if(simulatorExists(d.sim)){if(state.view!=='sim')state.simMode='experiment';if(!simulatorsForDomain(state.simDomain).some(s=>s.id===d.sim))state.simDomain=0;state.sim=d.sim;goto('sim')}return true}
  if(!d.simAction&&!d.tick&&!d.tickreset)return false;
  const a=d.simAction,s=simState;
  if(d.tick){if(scheduleTick(s.scheduler))state.simTick++;}
@@ -221,6 +241,7 @@ function handleSimClick(d,target){
  else if(a==='shell-run')s.shell.ran=true;
  else if(a==='network-next')s.network.step=Math.min(4,s.network.step+1);
  else if(a==='network-repair'){s.network.fault='none';s.network.step=0;}
+ if(a!=='reset'&&!d.tickreset)recordSimulationExploration(state.sim);
  refreshSim(target);return true;
 }
 function handleSimChange(e){
@@ -255,12 +276,12 @@ function handleSimChange(e){
  else if(k==='containerLimit')s.containers.limited=v==='yes';
  else if(k==='containerSelected')s.containers.selected=v;
  else return false;
- refreshSim(t);return true;
+ recordSimulationExploration(state.sim);refreshSim(t);return true;
 }
 function handleSimInput(e){
- if(advancedInput(e.target))return true;
+ if(advancedInput(e.target)){recordSimulationExploration(state.sim);updateSimProgressUI();return true;}
  if(e.target.id!=='ram')return false;
- const ram=state.ram=Number(e.target.value);
+ const ram=state.ram=Number(e.target.value);recordSimulationExploration(state.sim);updateSimProgressUI();
  document.getElementById('sim-ram-label').textContent='Occupation RAM théorique : '+ram+'%';
  document.querySelector('#sim-ram-meter div').style.width=ram+'%';
  document.getElementById('sim-ram-stats').innerHTML=simStat('RAM occupée (8 Gio)',(8*ram/100).toFixed(1)+' Gio')+simStat('RAM libre',(8*(100-ram)/100).toFixed(1)+' Gio')+simStat('Pression illustrative',ram>88?'ÉLEVÉE':'MODÉRÉE');

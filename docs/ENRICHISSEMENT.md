@@ -124,7 +124,7 @@ La couverture doit se juger par les mécanismes que l'étudiant peut observer, e
 Le chantier continue par ces thèmes prioritaires ; les étapes ultérieures harmonisent la découverte, l'expérimentation et les défis pour chaque mécanisme, puis proposent des missions intégratrices. Aucune modification de la banque Moodle ni du contenu officiel des épreuves. Les activités sont des modèles fictifs et documentent leurs limites.
 
 
-### Phase 3.4 — Harmonisation des objectifs et premier lot transversal
+### Complément de l’étape 3.3 — Harmonisation des objectifs et premier lot transversal
 
 L'objectif est une métadonnée obligatoire, rendue une seule fois par le panneau commun avant les contrôles. Les dix anciens simulateurs reçoivent chacun un objectif explicite ; les douze plus récents conservent leurs objectifs et les deux badges d'approfondissement.
 
@@ -140,9 +140,9 @@ L'objectif est une métadonnée obligatoire, rendue une seule fois par le pannea
 
 29 simulateurs au total (3/6/3/5/4/4/4). Chaque ajout possède un défi, un modèle calculé ou une trace pédagogique déterministe, une note de limites et des liens vers les concepts du domaine. Les simulations n'exécutent aucune commande sur la machine. Les nouvelles activités utilisent des exemples fictifs originaux et ne reprennent aucune question Moodle officielle. La couverture exhaustive demeure un chantier ; l'inventaire des mécanismes restants sera actualisé après chaque lot.
 
-### Phase 3.5 — Couverture des mécanismes restants de l’inventaire
+### Complément de l’étape 3.3 — Couverture des mécanismes restants de l’inventaire
 
-Les 15 activités suivantes complètent les thèmes encore ouverts dans le tableau de la phase 3.4. Chaque mécanisme est relié aux fiches conceptuelles du domaine ; les exemples et mesures sont synthétiques, sans exécution sur le système de l’étudiant.
+Les 15 activités suivantes complètent les thèmes encore ouverts dans le tableau du lot précédent. Chaque mécanisme est relié aux fiches conceptuelles du domaine ; les exemples et mesures sont synthétiques, sans exécution sur le système de l’étudiant.
 
 | Partie | Simulateurs ajoutés | Mécanismes couverts |
 |---|---|---|
@@ -157,3 +157,31 @@ Les 15 activités suivantes complètent les thèmes encore ouverts dans le table
 Le catalogue contient 44 activités (4/7/6/7/6/7/7). Les 15 activités constituent un module dédié `mechanisms.js`, branché sur les mêmes contrôles et objectifs communs. Les 29 identifiants existants, les fiches, les laboratoires et les 490 questions formatives restent inchangés. Le registre central valide les paramètres autorisés et maintient les états indépendants.
 
 L'ensemble des thèmes de l'inventaire 3.4 dispose désormais d'au moins une expérience pédagogique. Ce constat ne signifie pas une émulation exhaustive de Linux ni une vérification ligne à ligne de chaque support ; notamment cron, strace, la récupération mémoire et les contraintes embarquées sont des modèles bornés. Une prochaine étape utile serait l'enrichissement des défis intégrateurs, et une recette pédagogique par chapitre sur les supports.
+
+## Finalisation de la phase 3 — feuille de route validée
+
+La numérotation retrouve le plan d’origine : 3.1 création des dix activités ; 3.2 harmonisation et filtrage ; 3.3 extensions à 44 activités (quatre lots de 8, 4, 7 et 15) ; 3.4 modes ; 3.5 missions ; 3.6 validation globale.
+
+### 3.4 — Découverte, expérimentation et défi
+
+- Chaque simulateur propose trois modes : présentation courte du principe et manipulation conseillée ; modèle interactif libre avec observation et limites ; défi d’application propre au jeu de données du modèle. En mode défi, le modèle reste utilisable et l’ancien volet de correction d’observation est masqué. Trois réponses, choix réessayable, correction explicative après réussite. Les scénarios sont écrits indépendamment des questions officielles Moodle. Le défi ne mesure pas à lui seul une maîtrise exhaustive.
+- Les liens directs existants ouvrent toujours l’expérimentation. Les modes découverte et défi disposent d'un paramètre URL `mode=discovery` / `mode=challenge`. Le changement de mode ne réinitialise pas le modèle. Le bouton Réinitialiser ne retire aucune validation enregistrée.
+- Progression additive : un contrôle ou une action marque le simulateur exploré ; la réussite du défi le marque validé. Les identifiants sont enregistrés dans le même profil local, dans trois nouvelles collections filtrées à la lecture (`simExplored`, `simValidated`, `missionDone`). Aucune modification du calcul historique des XP, des quatre cartes du tableau de bord, des fiches, des laboratoires ou des notes. Export et effacement global prennent en compte ces trois collections. Les réponses et états d’expérience intermédiaires ne persistent pas après actualisation ; les réussites persistent. Les profils Preview et officiel restent séparés.
+
+### 3.5 — Missions de diagnostic transversales
+
+Sept incidents synthétiques, trois décisions successives par incident (21 décisions). Une réponse erronée fournit une rétroaction contextualisée ; seule une décision cohérente ouvre le relevé suivant. Chaque relevé est fictif et indépendant du modèle interactif auquel il renvoie. La navigation aller-retour conserve l’étape en mémoire. Le bilan explicite le raisonnement complet ; la réussite est enregistrée lorsque le dernier relevé est validé et que le bilan est ouvert. L’étudiant peut recommencer librement. Le catalogue est accessible depuis Simulateurs et Progression.
+
+| Mission | Domaines mobilisés | Raisonnement |
+|---|---|---|
+| Un service absent après redémarrage | P1, P5, P7 | Noyau opérationnel, montage manquant, contrôle du service |
+| Le rapport de nuit sous-estime les erreurs | P1, P2, P3 | Validation de source, agrégation, contexte cron |
+| Espace non libéré après rotation des journaux | P4, P5 | Inode sans nom, procfs, références héritées |
+| Une station très lente malgré un CPU disponible | P1, P6 | Charge, swap, attente E/S et test ciblé |
+| Une collecte fonctionne à la main mais échoue en service | P4, P5 | EACCES, recherche du chemin, droits minimaux |
+| Un service conteneurisé indisponible | P4, P7 | Fin du processus, quota, exposition réseau |
+| Déploiement d’un capteur Linux embarqué | P3, P7 | Budget, robustesse et vérification de confiance SSH |
+
+### 3.6 — Audit global
+
+Voir [AUDIT-PHASE3.md](AUDIT-PHASE3.md) pour la couverture des sept supports LaTeX, les limites, les contrôles de chaque activité, les corrections et les conditions de validation. La revue a lieu sur développement et Preview ; la publication officielle reste conditionnée à la recette de l’enseignant.

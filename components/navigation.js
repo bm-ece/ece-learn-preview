@@ -5,7 +5,7 @@ function navRender() {
     :state.view==='concept'&&conceptById(state.conceptId)?conceptById(state.conceptId).part-1
     :isCollectionView(state.view)?state.domain:-1;
   $('nav').innerHTML=NAV.map(([id,ico,label])=>{
-    const current=state.view===id||(id==='library'&&(isCollectionView(state.view)||state.view==='learn'||state.view==='concept'))||(id==='labs'&&state.view==='lab');
+    const current=state.view===id||(id==='library'&&(isCollectionView(state.view)||state.view==='learn'||state.view==='concept'))||(id==='labs'&&state.view==='lab')||(id==='sim'&&state.view==='missions');
     return `<button class="nav ${current?'on':''}" data-nav="${id}" ${current?'aria-current="page"':''}><span>${ico}</span>${label}</button>`;
   }).join('');
   $('domains').innerHTML=PARTS.map((p,i)=>

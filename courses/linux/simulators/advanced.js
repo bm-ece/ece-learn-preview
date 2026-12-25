@@ -406,7 +406,7 @@ function mountAction(s,a){
 }
 function mountsView(){
  const s=advancedState['mount-persistence'],f=fsKinds[s.kind],pseudo=['proc','sysfs'].includes(s.kind);
- return `<div class="sim-controls">${simSelect('adv-mount-kind','Système de fichiers',[['ext4','ext4'],['tmpfs','tmpfs'],['proc','procfs'],['sysfs','sysfs']],s.kind)}</div><p>${f.info}</p>
+ return `<div class="sim-controls">${simSelect('adv-mount-kind','Système de fichiers (réinitialise le scénario)',[['ext4','ext4'],['tmpfs','tmpfs'],['proc','procfs'],['sysfs','sysfs']],s.kind)}</div><p>${f.info}</p>
  <div class="sim-mini-grid">${advCard('Montage courant',`<p>${f.path} · ${s.mounted?'Monté':'Non monté'}</p><pre class="code">${esc(s.mounted?(pseudo||s.content?f.entry+' → '+f.content:'(vide)'):'(répertoire du point de montage)')}</pre>`)}${advCard('/etc/fstab',`<pre class="code">${esc(s.saved?f.source+' '+f.path+' '+s.kind+' defaults 0 0':'(aucune entrée pour ce montage)')}</pre><p>Configuration du prochain démarrage, distincte du montage courant.</p>`)}</div>${advActions(['mount-mount','Monter',s.mounted,true],['mount-unmount','Démonter',!s.mounted],['mount-save','Ajouter à fstab',s.saved],['mount-remove','Retirer de fstab',!s.saved],['mount-write','Créer le fichier',pseudo||!s.mounted],['mount-reboot','Redémarrer (fictif)'])}${advLog(s.log)}
  ${simObserve('Si tmpfs est remonté au démarrage grâce à fstab, retrouve-t-on son contenu ?','Non : la configuration de montage est persistante, pas le contenu d’un tmpfs détruit au démontage ou au redémarrage.')}${simNote('Système isolé fictif : /proc et /sys sont normalement montés automatiquement sur les distributions usuelles ; leurs attributs peuvent évoluer. UUID de démonstration non utilisable. Aucune modification du système réel.')}`;
 }
