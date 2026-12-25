@@ -59,6 +59,8 @@ try {
     assert.equal(await page.locator('a.back-to-portal').getAttribute('href'), '../', `${label}: relative portal path`);
     await page.locator('a.back-to-portal').click();
     assert.equal(new URL(page.url()).pathname, '/ece-learn-preview/', `${label}: return to portal`);
+    // Wait for the portal's script to restore the saved level, not just for navigation commit.
+    await page.waitForFunction(() => document.querySelector('#level')?.value === 'ING3');
     assert.equal(await page.locator('#level').inputValue(), 'ING3', `${label}: level preserved on return`);
     await page.locator('#courses a').click();
 
