@@ -26,8 +26,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-advanced"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-advanced"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=phase3-20261225-p2"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase3-20261225-p2"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 25);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 25);
@@ -384,8 +384,8 @@ check('Phase 1: complete source references, objectives and reciprocal navigation
  }
 });
 
-check('Phase 3: 18 simulator models cover all 7 domains and preserve existing route IDs',()=>{
- assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,18);
+check('Phase 3: 22 simulator models cover all 7 domains and preserve existing route IDs',()=>{
+ assert.equal(JSON.parse(read('courses/linux/course.json')).simulatorCount,22);
  const ctx={window:{}};
  runInNewContext(read('courses/linux/concepts/data.js'),ctx);
  runInNewContext(read('courses/linux/simulators/advanced.js'),ctx);
@@ -393,20 +393,20 @@ check('Phase 3: 18 simulator models cover all 7 domains and preserve existing ro
  ctx.assert=assert;
  runInNewContext(`
  const ids=SIMULATORS.map(s=>s.id);
- assert.equal(ids.length,18);
- assert.equal(new Set(ids).size,18);
+ assert.equal(ids.length,22);
+ assert.equal(new Set(ids).size,22);
  assert.equal(new Set(SIMULATORS.map(s=>s.part)).size,7);
  for(const s of SIMULATORS)for(const id of s.refs)assert.ok(window.ECE_CONCEPTS.some(c=>c.id===id&&c.part===s.part));
  for(const id of ['process','memory','permissions','network'])assert.ok(simulatorExists(id));
  assert.equal(simulatorExists('not-a-simulator'),false);
- assert.equal(simulatorsForDomain(0).length,18);
+ assert.equal(simulatorsForDomain(0).length,22);
  for(let part=1;part<=7;part++){
    const visible=simulatorsForDomain(part);
    assert.ok(visible.length>0);
    assert.ok(visible.every(s=>s.part===part));
  }
  assert.equal(simulatorsForDomain(99).length,0);
- assert.equal(ADVANCED_SIMULATORS.length,8);
+ assert.equal(ADVANCED_SIMULATORS.length,12);
  assert.equal(privilegeResult('root','instruction').ok,false);
  assert.equal(privilegeResult('student','protected').ok,false);
  assert.equal(privilegeResult('root','protected').ok,true);
@@ -429,6 +429,24 @@ check('Phase 3: 18 simulator models cover all 7 domains and preserve existing ro
  assert.equal(virtualizationImpact('vm',3,'kernel').filter(Boolean).length,1);
  assert.equal(virtualizationImpact('vm',3,'host').filter(Boolean).length,3);
  assert.equal(Object.keys(observationScenarios).length,4);
+ assert.equal(regexResult({dataset:'status',pattern:'^[45][0-9]{2}$'}).rows.filter(r=>r.match).length,4);
+ assert.equal(regexResult({dataset:'status',pattern:'^2[0-9]{2}$'}).rows.filter(r=>r.match).length,2);
+ assert.equal(regexResult({dataset:'files',pattern:'[.]log$'}).rows.filter(r=>r.match).length,3);
+ assert.equal(regexResult({dataset:'messages',pattern:'^ERROR|^WARN'}).rows.filter(r=>r.match).length,4);
+ assert.equal(boundedRegex('(a+)+'),null);
+ assert.equal(boundedRegex('a{99}'),null);
+ assert.equal(boundedRegex('['),null);
+ assert.equal(boundedRegex(''),null);
+ const logs=logPipeline({filter:'errors',group:'status'});assert.equal(logs.selected,5);assert.equal(logs.rejected,1);assert.equal(logs.groups.reduce((n,g)=>n+g.n,0),5);assert.equal(logs.groups.length,4);
+ assert.equal(logPipeline({filter:'5',group:'client'}).selected,2);
+ const found=findResult({type:'f',pattern:'*.log',large:true});assert.equal(found.matches.length,2);assert.ok(found.matches.every(x=>x.type==='f'&&x.size>10&&x.path.endsWith('.log')));
+ assert.equal(findResult({type:'all',pattern:'all',large:false}).matches.length,10);
+ assert.equal(textTransform({tool:'sed',mode:'first'}).lines[0],'ALERTE disque ERROR');
+ assert.equal(textTransform({tool:'sed',mode:'all'}).lines[0],'ALERTE disque ALERTE');
+ assert.equal(textTransform({tool:'uniq',mode:'raw'}).lines.length,4);
+ assert.equal(textTransform({tool:'uniq',mode:'sort'}).lines.length,2);
+ assert.equal(textTransform({tool:'xargs',mode:'split'}).lines.length,4);
+ assert.equal(textTransform({tool:'xargs',mode:'nul'}).lines.length,3);
  for(const policy of ['rr','fcfs','sjf'])for(const q of [1,2,3,4]){
    const s=newScheduler(policy,q);
    while(scheduleTick(s))assert.ok(s.time<=12);
@@ -459,6 +477,8 @@ check('Phase 3: 18 simulator models cover all 7 domains and preserve existing ro
    assert.equal(accessPage(m,2048),false);assert.equal(m.time,6);
  }
  assert.equal(pipeScenario('pipeline').terminal,'2');
+ assert.equal(pipeScenario('input').fd0,'journal.txt');assert.equal(pipeScenario('input').terminal,'4');
+ assert.equal(pipeScenario('error-only').fd2,'rapport.txt');assert.match(pipeScenario('error-only').file,/introuvable/);assert.doesNotMatch(pipeScenario('error-only').terminal,/introuvable/);
  assert.equal(pipeScenario('redirect').fd2,'rapport.txt');assert.equal(pipeScenario('reverse').fd2,'terminal');
  assert.match(pipeScenario('reverse').terminal,/introuvable/);assert.doesNotMatch(pipeScenario('reverse').file,/introuvable/);
  assert.ok(pipeScenario('append','ancien').file.startsWith('ancien'));

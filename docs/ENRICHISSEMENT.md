@@ -102,3 +102,23 @@ La présentation explicite le rôle pédagogique de l’espace. Le sélecteur re
 | P7 | Machines virtuelles et conteneurs | Architecture, noyaux et portée d'une panne dans un modèle simplifié. |
 
 Les 18 activités sont enregistrées dans le catalogue et filtrables (2/1/2/4/3/3/3). Les huit nouveaux modèles sont isolés dans advanced.js ; les dix anciens identifiants, les progressions et les données de cours restent intacts. Chaque expérience présente un objectif, une interaction, une rétroaction, un défi et les limites de son modèle. Les modes pédagogiques transversaux et missions de diagnostic multi-simulateurs restent une étape ultérieure.
+
+### Phase 3.3 — P2 : traitement textuel et exploration des fichiers
+
+Quatre nouveaux simulateurs s'ajoutent aux 18 déjà testés : Expressions régulières (sous-ensemble ERE borné et corpus fixe), Analyse de journaux Apache (source synthétique, contrôle, filtrage, extraction, tri, agrégation, tee), Recherche avancée de fichiers (find, type, nom et taille, sans exécuter find), Transformations et arguments (sed, uniq et xargs, dont -print0/-0). Les scénarios de Tubes et redirections couvrent désormais aussi la redirection de l'entrée et la redirection séparée de stderr. La section « Traiter des fichiers trouvés avec find » du P2 justifie le lien avec le cours. 22 activités au total, dont 5 en P2.
+
+### Audit de couverture continue des sept parties (supports LaTeX et fiches)
+
+La couverture doit se juger par les mécanismes que l'étudiant peut observer, expliquer et vérifier, pas par le nombre de cartes ou de simulateurs. Les notions purement descriptives peuvent être étudiées dans la bibliothèque et l'entraînement ; les mécanismes évolutifs bénéficient d'une simulation. Les liens conceptuels indiquent une relation pédagogique, non une preuve de couverture exhaustive.
+
+| Partie | Couverture expérimentale actuelle | Mécanismes à approfondir lors des prochaines itérations |
+|---|---|---|
+| P1 | Architecture, démarrage, API, appels système, privilèges ; philosophie Unix illustrée par les traitements P2 | Arbitrage de ressources et rôle des sous-systèmes, composition Unix, exploration de l'environnement (terminal et Lab 1 déjà disponibles). |
+| P2 | Flux, redirections, pipelines, grep, expressions, awk, tri, uniq, tee, sed, find/xargs, analyse Apache | Exercices sur cut, wc, calculs et regroupements awk, analyse temporelle et validation des sources ; renforcer les défis sans dupliquer le laboratoire. |
+| P3 | Environnement et portée, guillemets, expansion, pipefail | Contrôle du flux (if/case/boucles), fonctions/arguments, erreurs/trace/trap, planification cron et surveillance automatisée. |
+| P4 | Création et cycle des processus, ordonnancement, pthreads conceptualisés, synchronisation et interblocage en approfondissement | Descripteurs partagés/hérités, interprétation de strace, jobs et signaux. |
+| P5 | Inodes, liens, permissions, umask, résolution, montage | Types et propriétés des systèmes de fichiers, lecture des pseudo-systèmes /proc et /sys, fstab et montage persistant. |
+| P6 | Mémoire virtuelle, MMU, défauts de page, allocations, pression et diagnostic | Copy-on-write explicite, cache/swap et séries temporelles/charge moyenne, sysctl temporaire vs persistant. |
+| P7 | Diagnostic réseau, sockets, isolation, conteneurs et VM | Cycle de vie des services systemd et journaux, SSH, contraintes de Linux embarqué (BusyBox/Buildroot), cycle de vie d'un conteneur. |
+
+Le chantier continue par ces thèmes prioritaires ; les étapes ultérieures harmonisent la découverte, l'expérimentation et les défis pour chaque mécanisme, puis proposent des missions intégratrices. Aucune modification de la banque Moodle ni du contenu officiel des épreuves. Les activités sont des modèles fictifs et documentent leurs limites.

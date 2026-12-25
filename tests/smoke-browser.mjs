@@ -423,11 +423,11 @@ try {
     assert.deepEqual(failedAssets, [], `${label}: laboratory assets`);
     await page.evaluate(() => goto('sim'));
     await page.waitForFunction(() => document.querySelector('#simcontent')?.textContent?.includes('Ordonnancement CPU'));
-    assert.equal(await page.locator('[data-sim]').count(), 18, `${label}: eighteen simulator choices`);
+    assert.equal(await page.locator('[data-sim]').count(), 22, `${label}: twenty-two simulator choices`);
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
     assert.equal(await domainFilter.locator('option').count(),8);
-    for(const [part,expected] of [[1,2],[2,1],[3,2],[4,4],[5,3],[6,3],[7,3]]){
+    for(const [part,expected] of [[1,2],[2,5],[3,2],[4,4],[5,3],[6,3],[7,3]]){
       await domainFilter.selectOption(String(part));
       assert.equal(await page.locator('.sim-nav [data-sim]').count(),expected);
       assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
@@ -442,7 +442,7 @@ try {
     assert.equal(await page.locator('.sim-nav [data-sim]').count(),3);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
     await domainFilter.selectOption('0');
-    assert.equal(await page.locator('.sim-nav [data-sim]').count(),18);
+    assert.equal(await page.locator('.sim-nav [data-sim]').count(),22);
     assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
     assert.equal(await page.locator('.sim-nav [data-sim="containers"]').getAttribute('aria-pressed'),'true');
 
@@ -577,7 +577,22 @@ try {
     await field('adv-virt-kind','vm');await field('adv-virt-failure','kernel');
     assert.match(await page.locator('.sim-output').innerText(),/^1 application/);
     await action('reset');assert.match(await page.locator('.sim-output').innerText(),/simule une panne/);
-    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization']){
+    await openSim('pipes');await field('pipeMode','input');await action('pipe-run');assert.match(await page.locator('#simcontent').innerText(),/4 lignes/);
+    await field('pipeMode','error-only');await action('pipe-run');assert.match(await page.locator('#simcontent').innerText(),/introuvable/);
+    await openSim('regex');assert.equal(await page.locator('.sim-regex-row mark').count(),4);
+    await page.locator('#sim-regex-pattern').fill('^2[0-9]{2}$');
+    assert.equal(await page.locator('.sim-regex-row mark').count(),2);
+    await page.locator('#sim-regex-pattern').fill('[');assert.match(await page.locator('.sim-output').innerText(),/invalide/);
+    await openSim('log-analysis');await field('adv-log-filter','errors');
+    await action('adv-log-step-4');assert.match(await page.locator('.sim-stats').last().innerText(),/5/);
+    await action('adv-log-next');assert.match(await page.locator('.sim-output').innerText(),/5 requêtes/);
+    await openSim('find-files');await field('adv-find-type','f');await field('adv-find-pattern','*.log');await field('adv-find-size','yes');
+    assert.equal(await page.locator('.sim-table tbody tr').filter({hasText:'Retenu'}).count(),2);
+    await openSim('text-tools');await action('adv-text-run');assert.match(await page.locator('.sim-text-output').last().innerText(),/ALERTE disque ERROR/);
+    await field('adv-text-mode','all');await action('adv-text-run');assert.match(await page.locator('.sim-text-output').last().innerText(),/ALERTE disque ALERTE/);
+    await field('adv-text-tool','xargs');await action('adv-text-run');assert.match(await page.locator('.sim-output').innerText(),/découpé/);
+    await field('adv-text-mode','nul');await action('adv-text-run');assert.match(await page.locator('.sim-output').innerText(),/trois noms/);
+    for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools']){
       await page.goto(base+'linux/?view=sim&simulateur='+id);
       assert.equal(await page.evaluate(()=>state.sim),id);
       assert.equal(await page.locator('[data-sim="'+id+'"]').getAttribute('aria-pressed'),'true');

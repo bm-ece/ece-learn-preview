@@ -1,6 +1,10 @@
 // Approfondissements interactifs : modèles déterministes, aucune exécution sur l'hôte.
 const ADVANCED_SIMULATORS=[
  {id:'privileges',part:1,title:'Privilèges et protection',desc:'Mode CPU, identité et opérations protégées',refs:['C-P1-03','C-P1-04']},
+ {id:'regex',part:2,title:'Expressions régulières',desc:'Motifs ERE, classes, ancres et correspondances',refs:['C-P2-05']},
+ {id:'log-analysis',part:2,title:'Analyse de journaux Apache',desc:'Filtrage, champs, tri, agrégation et tee',refs:['C-P2-04','C-P2-06']},
+ {id:'find-files',part:2,title:'Recherche avancée de fichiers',desc:'find, critères combinés et motifs de nom',refs:['C-P2-04','C-P2-05']},
+ {id:'text-tools',part:2,title:'Transformations et arguments',desc:'sed, uniq et xargs : trois mécanismes',refs:['C-P2-04','C-P2-05']},
  {id:'shell-expansion',part:3,title:'Expansion des commandes Bash',desc:'Guillemets, découpage et motifs de fichiers',refs:['C-P3-01','C-P3-04']},
  {id:'synchronization',part:4,title:'Concurrence et synchronisation',desc:'Entrelacement, section critique et mutex',refs:['C-P4-02']},
  {id:'deadlock',part:4,title:'Interblocage',desc:'Attente circulaire et ordre des verrous',refs:['C-P4-02']},
@@ -11,6 +15,10 @@ const ADVANCED_SIMULATORS=[
 ];
 const advancedFactories={
  privileges:()=>({identity:'student',operation:'protected',done:false}),
+ regex:()=>({dataset:'status',pattern:'^[45][0-9]{2}$'}),
+ 'log-analysis':()=>({filter:'all',group:'status',step:0}),
+ 'find-files':()=>({type:'all',pattern:'all',large:false}),
+ 'text-tools':()=>({tool:'sed',mode:'first',done:false}),
  'shell-expansion':()=>({example:'variable',quote:'none',done:false}),
  synchronization:()=>({mutex:false,value:0,owner:null,threads:[{phase:0,temp:null},{phase:0,temp:null}],log:[]}),
  deadlock:()=>({order:'opposite',owners:[null,null],threads:[{held:[],waiting:null,done:false},{held:[],waiting:null,done:false}],log:[]}),
@@ -186,11 +194,135 @@ function virtualizationView(){
  simNote('Modèle simplifié de VMs classiques et de conteneurs Linux sur un seul hôte, sans redondance ni redémarrage automatique. Il ne garantit pas une isolation parfaite.');
 }
 
-const ADVANCED_VIEWS={privileges:privilegesView,'shell-expansion':expansionView,synchronization:synchronizationView,deadlock:deadlockView,paths:pathsView,'address-space':addressView,observatory:observatoryView,virtualization:virtualizationView};
+// P2 — données fictives et expressions régulières bornées. Pas de shell réel.
+const regexCases={
+ status:{label:'Codes HTTP',rows:['200','301','403','404','500','503','abc','204'],pattern:'^[45][0-9]{2}$'},
+ files:{label:'Noms de fichiers',rows:['notes.txt','rapport.log','rapport final.log','archive.tar.gz','access.log.1','error.log','README','rapport.csv'],pattern:'[.]log$'},
+ messages:{label:'Messages du journal',rows:['INFO Service prêt','WARN Cache plein','ERROR Accès refusé','INFO Test ERROR simulé','ERROR Disque plein','WARN Latence élevée'],pattern:'^ERROR|^WARN'}
+};
+const regexPresets=['^[45][0-9]{2}$','^2[0-9]{2}$','^404$','[.]log$','^ERROR|^WARN'];
+function boundedRegex(pattern){
+ // Sous-ensemble ERE sans groupes, échappements, extensions JS ni quantificateurs imbriqués.
+ // Maximum 4 répétitions sur des lignes courtes et un corpus fixe.
+ if(!pattern||pattern.length>48||!/^[a-zA-Z0-9 .^$|[\]{}+*?,_-]+$/.test(pattern))return null;
+ if((pattern.match(/[+*?{]/g)||[]).length>4||/[+*?}][+*?{]/.test(pattern))return null;
+ if((pattern.match(/\{/g)||[]).length!==(pattern.match(/\{[0-9]{1,2}(?:,[0-9]{1,2})?\}/g)||[]).length)return null;
+ for(const m of pattern.matchAll(/\{(\d+)(?:,(\d+))?\}/g))if(+m[1]>12||(m[2]!==undefined&&(+m[2]>12||+m[2]<+m[1])))return null;
+ try{return new RegExp(pattern)}catch{return null}
+}
+function regexResult(s){
+ const rows=regexCases[s.dataset].rows,re=boundedRegex(s.pattern);
+ if(!re)return {valid:false,rows:[]};
+ return {valid:true,rows:rows.map(line=>({line,match:line.match(re)}))};
+}
+function regexResults(s){
+ const r=regexResult(s);
+ if(!r.valid)return advOutput('Motif vide, invalide ou hors du sous-ensemble pris en charge. Utilise des caractères, classes, ancres, alternatives simples et répétitions bornées.','sim-error');
+ const count=r.rows.filter(x=>x.match).length;
+ return `<div class="code">${esc("grep -E '"+s.pattern+"' exemple.txt")}</div><div class="sim-stats">${simStat('Lignes retenues',count+' / '+r.rows.length)}${simStat('Statut grep',count?'0 (correspondance)':'1 (aucune correspondance)')}</div><div class="sim-regex-list" aria-label="Lignes et correspondances">${r.rows.map(({line,match})=>`<div class="sim-regex-row"><code>${match?esc(line.slice(0,match.index))+'<mark>'+esc(match[0]||'∅')+'</mark>'+esc(line.slice(match.index+match[0].length)):esc(line)}</code><span class="${match?'sim-match':''}">${match?'Retenue':'Écartée'}</span></div>`).join('')}</div>`+advOutput(count+'/'+r.rows.length+' lignes correspondent. Le premier segment correspondant est mis en évidence.');
+}
+function regexView(){
+ const s=advancedState.regex;
+ return advIntro('Construire un motif, prévoir les lignes retenues et expliquer la différence entre motif et texte littéral.')+
+ `<div class="sim-controls">${simSelect('adv-regex-data','Corpus',Object.entries(regexCases).map(([k,x])=>[k,x.label]),s.dataset)}<label class="sim-field"><span>Expression régulière (ERE simplifiée)</span><input id="sim-regex-pattern" maxlength="48" type="text" value="${esc(s.pattern)}" spellcheck="false" aria-label="Expression régulière"></label></div><div class="actions">${regexPresets.map((p,i)=>simButton('adv-regex-preset-'+i,esc(p))).join('')}</div><div id="sim-regex-result">${regexResults(s)}</div>`+
+ simObserve('Quelle est la différence entre [.]log$ et .log ?','[.] correspond au point littéral, $ à la fin de ligne ; sans classe, le point correspond à n’importe quel caractère du modèle.')+
+ simNote('Corpus fixe. Sous-ensemble d’ERE compatible avec les exemples présentés : pas de groupes, backreferences ni classes POSIX nommées ; comparaison sensible à la casse. Le moteur du navigateur ne reproduit pas toutes les règles POSIX (notamment le plus long segment). Le statut affiché concerne la sélection des lignes.');
+}
+
+const apacheRows=[
+ ['192.0.2.10','GET','/index.html',200,1240],['192.0.2.11','GET','/login',200,820],
+ ['192.0.2.10','GET','/admin',403,168],['192.0.2.12','GET','/logo.png',404,190],
+ ['192.0.2.11','POST','/api/data',500,230],['192.0.2.10','GET','/index.html',200,1240],
+ ['192.0.2.12','GET','/logo.png',404,190],['192.0.2.13','GET','/api/status',503,220],
+ ['192.0.2.10','GET','/contact',200,600],['192.0.2.11','GET','/login',302,0]
+];
+const apacheLine=(r,i)=>`${r[0]} - - [25/Dec/2026:10:00:${String(i).padStart(2,'0')} +0000] "${r[1]} ${r[2]} HTTP/1.1" ${r[3]} ${r[4]}`;
+const apacheSource=[...apacheRows.map(apacheLine),'ligne incomplète à contrôler'];
+const logKinds={status:{field:9,index:3,label:'Codes HTTP'},client:{field:1,index:0,label:'Clients'},path:{field:7,index:2,label:'Ressources demandées'}};
+function logPipeline(s){
+ const kind=logKinds[s.group],cond=s.filter==='all'?'':s.filter==='errors'?' && $9 ~ /^[45]/':' && $9 ~ /^'+s.filter+'/';
+ const filterCmd="awk 'NF == 10 && $9 ~ /^[1-5][0-9][0-9]$/"+cond+"' access.log";
+ const selected=apacheRows.map((row,i)=>({row,line:apacheLine(row,i)})).filter(({row})=>s.filter==='all'||(s.filter==='errors'?row[3]>=400:String(row[3]).startsWith(s.filter)));
+ const values=selected.map(({row})=>String(row[kind.index]));
+ const sorted=values.slice().sort(),groups=[];
+ for(const x of sorted){if(groups.length&&groups.at(-1).value===x)groups.at(-1).n++;else groups.push({value:x,n:1})}
+ const aggregate=groups.map(g=>String(g.n).padStart(7,' ')+' '+g.value);
+ const commands=[filterCmd,"awk '{print $"+kind.field+"}'",'LC_ALL=C sort','uniq -c','tee bilan.txt'];
+ const stages=[{name:'Source',lines:apacheSource,command:'cat access.log',hint:'Vérifier la structure : une ligne est volontairement incomplète.'},{name:'Filtrage',lines:selected.map(x=>x.line),command:filterCmd,hint:'La condition contrôle le format simplifié et sélectionne les codes demandés.'},{name:'Extraction',lines:values,command:commands.slice(0,2).join(' | '),hint:'awk sélectionne un champ par ligne.'},{name:'Tri',lines:sorted,command:commands.slice(0,3).join(' | '),hint:'Le tri rapproche les valeurs identiques.'},{name:'Agrégation',lines:aggregate,command:commands.slice(0,4).join(' | '),hint:'uniq -c compte les occurrences consécutives après le tri.'},{name:'Conservation',lines:aggregate,command:commands.join(' | '),hint:'tee conserve le rapport dans un fichier virtuel tout en le transmettant sur stdout.'}];
+ return {stages,groups,selected:selected.length,rejected:apacheSource.length-apacheRows.length,aggregate};
+}
+function logsView(){
+ const s=advancedState['log-analysis'],r=logPipeline(s),stage=r.stages[s.step],done=s.step===r.stages.length-1;
+ return advIntro('Construire un traitement reproductible de journaux Apache, sans confondre nombre de requêtes et nombre de valeurs distinctes.')+
+ `<div class="sim-controls">${simSelect('adv-log-filter','Filtre HTTP',[['all','Toutes les réponses valides'],['2','Succès 2xx'],['3','Redirections 3xx'],['4','Erreurs client 4xx'],['5','Erreurs serveur 5xx'],['errors','Erreurs 4xx et 5xx']],s.filter)}${simSelect('adv-log-group','Regrouper par',Object.entries(logKinds).map(([k,v])=>[k,v.label]),s.group)}</div><div class="sim-log-stages">${r.stages.map((x,i)=>`<button data-sim-action="adv-log-step-${i}" class="${i===s.step?'selected':''}" aria-pressed="${i===s.step}">${esc(x.name)}</button>`).join('')}</div><div class="code">${esc(stage.command)}</div><p>${esc(stage.hint)}</p><pre class="code sim-text-output" aria-label="Résultat de l’étape">${esc(stage.lines.join('\n')||'(aucune ligne)')}</pre><div class="sim-stats">${simStat('Lignes à cette étape',stage.lines.length)}${s.step>0?simStat('Requêtes retenues',r.selected)+simStat('Lignes mal formées',r.rejected):''}</div>`+
+ advActions(['log-back','← Étape précédente',s.step===0],['log-next','Étape suivante →',done,true])+
+ (s.step>=4?`<div class="sim-stats">${simStat('Valeurs distinctes',r.groups.length)}${simStat('Total des occurrences',r.groups.reduce((n,g)=>n+g.n,0))}</div>`:'')+
+ (done?advOutput('Rapport fictif bilan.txt enregistré ; '+r.selected+' requêtes agrégées. Aucun fichier réel modifié.','sim-good'):'')+
+ simObserve('Pourquoi sort | uniq -c plutôt que uniq -c seul ?','uniq compte uniquement les répétitions adjacentes ; trier avant de compter rassemble les valeurs identiques.')+
+ simNote('Journal Apache synthétique de format commun simplifié, adresses de documentation et horodatages fictifs. Le contrôle de format ne remplace pas un parseur de journaux réel ; aucune donnée de serveur n’est consultée.');
+}
+
+// P2 — find : le motif shell -name est différent d'une ERE.
+const findEntries=[
+ {path:'.',type:'d',size:4}, {path:'./logs',type:'d',size:4},{path:'./logs/access.log',type:'f',size:12},{path:'./logs/error.log',type:'f',size:7},{path:'./logs/rapport final.log',type:'f',size:2},
+ {path:'./archives',type:'d',size:4},{path:'./archives/access.log',type:'f',size:45},{path:'./archives/notes.txt',type:'f',size:1},{path:'./notes.txt',type:'f',size:3},{path:'./raccourci.log',type:'l',size:1}
+];
+function findResult(s){
+ const clauses=['find .'];
+ if(s.type!=='all')clauses.push('-type '+s.type);
+ if(s.pattern!=='all')clauses.push("-name '"+s.pattern+"'");
+ if(s.large)clauses.push('-size +10k');
+ const rows=findEntries.map(e=>{const base=e.path.split('/').at(-1),checks=[s.type==='all'||e.type===s.type,s.pattern==='all'||base.endsWith(s.pattern.slice(1)),!s.large||e.size>10];return {...e,match:checks.every(Boolean),checks}});
+ return {command:clauses.join(' '),rows,matches:rows.filter(r=>r.match)};
+}
+function findView(){
+ const s=advancedState['find-files'],r=findResult(s);
+ return advIntro('Combiner les critères de recherche et transmettre des noms de fichiers sans ambiguïté.')+
+ `<div class="sim-controls">${simSelect('adv-find-type','Type',[['all','Tous'],['f','Fichier ordinaire (-type f)'],['d','Répertoire (-type d)'],['l','Lien symbolique (-type l)']],s.type)}${simSelect('adv-find-pattern','Nom',[['all','Tous'],['*.log','*.log'],['*.txt','*.txt']],s.pattern)}${simSelect('adv-find-size','Taille',[['no','Toutes'],['yes','Plus de 10 Kio (-size +10k)']],s.large?'yes':'no')}</div><div class="code">${esc(r.command)}</div>`+
+ simTable(['Chemin','Type','Taille (Kio)','Résultat'],r.rows.map(e=>[e.path,e.type,e.size,e.match?'Retenu':'Écarté']))+
+ `<div class="sim-stats">${simStat('Entrées retenues',r.matches.length)}${simStat('Critères','ET logique')}</div>`+
+ simObserve('Pourquoi protéger "*.log" avec des guillemets ?','Pour éviter que le shell développe le motif avant find. -name applique un motif de nom de fichier, pas une expression régulière grep -E.')+
+ simNote('Arbre virtuel fixe. Tailles en multiples entiers de Kio, incluant la taille illustrative des entrées de répertoire ; find sans -L ne suit pas les liens symboliques. Aucun fichier réel recherché.');
+}
+
+// P2 — sed, uniq et xargs : trois mécanismes différents, résultats reproductibles.
+const textRows=['ERROR disque ERROR','INFO démarrage','WARN délai','ERROR réseau','INFO démarrage'];
+const fileArgs=['./logs/access.log','./logs/rapport final.log','./logs/error.log'];
+function textTransform(s){
+ if(s.tool==='sed'){
+  const commands={first:"sed 's/ERROR/ALERTE/'",all:"sed 's/ERROR/ALERTE/g'",delete:"sed '/^INFO/d'"};
+  return {source:textRows,command:commands[s.mode],lines:s.mode==='delete'?textRows.filter(x=>!x.startsWith('INFO')):textRows.map(x=>s.mode==='first'?x.replace('ERROR','ALERTE'):x.replaceAll('ERROR','ALERTE')),detail:'sed transforme le flux de sortie sans modifier le fichier source (pas de -i).'};
+ }
+ if(s.tool==='uniq'){
+  const input=['alpha','beta','alpha','alpha','beta'],rows=s.mode==='sort'?input.slice().sort():input;
+  const groups=[];
+  for(const x of rows){if(groups.length&&groups.at(-1).x===x)groups.at(-1).n++;else groups.push({x,n:1})}
+  return {source:input,command:s.mode==='sort'?'LC_ALL=C sort | uniq -c':'uniq -c',lines:groups.map(g=>g.n+' '+g.x),detail:s.mode==='sort'?'Le tri rend les répétitions adjacentes.':'Les occurrences non adjacentes restent séparées.'};
+ }
+ const args=s.mode==='nul'?fileArgs:fileArgs.join('\n').split(/\s+/);
+ return {source:fileArgs,command:s.mode==='nul'?"find ./logs -type f -name '*.log' -print0 | xargs -0 -r wc -l":"find ./logs -type f -name '*.log' | xargs -r wc -l",lines:args.map((x,i)=>'argv['+(i+1)+'] = '+JSON.stringify(x)),detail:s.mode==='nul'?'Les trois noms sont transmis intacts, y compris le nom avec un espace.':'Le nom contenant un espace est découpé en deux arguments : wc reçoit des chemins incorrects.'};
+}
+function textToolsView(){
+ const s=advancedState['text-tools'],r=textTransform(s);
+ const modes={sed:[['first','Remplacer la première occurrence par ligne'],['all','Remplacer toutes les occurrences'],['delete','Supprimer les lignes INFO']],uniq:[['raw','uniq -c directement'],['sort','Trier avant de compter']],xargs:[['split','Séparation par espaces / retours à la ligne'],['nul','Séparation par octet NUL (-print0 / -0)']]};
+ return advIntro('Différencier transformation de lignes, regroupement des répétitions et transmission d’arguments.')+
+ `<div class="sim-controls">${simSelect('adv-text-tool','Outil',[['sed','sed · transformer'],['uniq','uniq · compter'],['xargs','xargs · transmettre des arguments']],s.tool)}${simSelect('adv-text-mode','Expérience',modes[s.tool],s.mode)}</div><div class="code">${esc(r.command)}</div><div class="sim-mini-grid">${advCard('Entrée',`<pre class="code sim-text-output">${esc(r.source.join('\n'))}</pre>`)}${advCard(s.tool==='xargs'?'Arguments construits':'Sortie',s.done?`<pre class="code sim-text-output">${esc(r.lines.join('\n')||'(vide)')}</pre>`:'<p class="muted">Prédit le résultat avant de lancer.</p>')}</div>`+
+ advActions(['text-run','Observer la transformation',false,true])+
+ (s.done?advOutput(r.detail,s.tool==='xargs'&&s.mode==='split'?'sim-error':'sim-good'):'')+
+ simObserve('Pourquoi utiliser -print0 et xargs -0 ensemble ?','Un nom de fichier Linux peut contenir des espaces ou des retours à la ligne, mais pas un octet NUL. Ce séparateur préserve les frontières des noms.')+
+ simNote('Scénarios limités et entièrement fictifs. Les commandes affichées sont illustratives ; aucune commande ni opération d’écriture n’est exécutée.');
+}
+
+const ADVANCED_VIEWS={privileges:privilegesView,regex:regexView,'log-analysis':logsView,'find-files':findView,'text-tools':textToolsView,'shell-expansion':expansionView,synchronization:synchronizationView,deadlock:deadlockView,paths:pathsView,'address-space':addressView,observatory:observatoryView,virtualization:virtualizationView};
 function advancedReset(id){if(!advancedFactories[id])return false;advancedState[id]=advancedFactories[id]();return true}
 function advancedAction(a){
  const s=advancedState;
- if(a==='priv-run')s.privileges.done=true;
+ if(/^regex-preset-[0-4]$/.test(a))s.regex.pattern=regexPresets[+a.at(-1)];
+ else if(/^log-step-[0-5]$/.test(a))s['log-analysis'].step=+a.at(-1);
+ else if(a==='log-back')s['log-analysis'].step=Math.max(0,s['log-analysis'].step-1);
+ else if(a==='log-next')s['log-analysis'].step=Math.min(5,s['log-analysis'].step+1);
+ else if(a==='text-run')s['text-tools'].done=true;
+ else if(a==='priv-run')s.privileges.done=true;
  else if(a==='exp-run')s['shell-expansion'].done=true;
  else if(/^sync-[01]$/.test(a))syncStep(s.synchronization,+a.at(-1));
  else if(a==='sync-reset')s.synchronization={...advancedFactories.synchronization(),mutex:s.synchronization.mutex};
@@ -207,7 +339,12 @@ function advancedAction(a){
 }
 function advancedChange(k,v){
  const s=advancedState;
- if(k==='identity'||k==='operation'){s.privileges[k]=v;s.privileges.done=false;}
+ if(k==='regex-data'){s.regex.dataset=v;s.regex.pattern=regexCases[v].pattern;}
+ else if(k==='log-filter'||k==='log-group'){s['log-analysis'][k.slice(4)]=v;s['log-analysis'].step=0;}
+ else if(k==='find-type'||k==='find-pattern'||k==='find-size'){s['find-files'][k==='find-size'?'large':k.slice(5)]=k==='find-size'?v==='yes':v;}
+ else if(k==='text-tool'){s['text-tools']={tool:v,mode:{sed:'first',uniq:'raw',xargs:'split'}[v],done:false};}
+ else if(k==='text-mode'){s['text-tools'].mode=v;s['text-tools'].done=false;}
+ else if(k==='identity'||k==='operation'){s.privileges[k]=v;s.privileges.done=false;}
  else if(k==='example'||k==='quote'){s['shell-expansion'][k]=v;s['shell-expansion'].done=false;}
  else if(k==='mutex')s.synchronization={...advancedFactories.synchronization(),mutex:v==='yes'};
  else if(k==='lock-order')s.deadlock={...advancedFactories.deadlock(),order:v};
@@ -218,5 +355,12 @@ function advancedChange(k,v){
  else if(k==='virt-count')s.virtualization.count=+v;
  else if(k==='virt-failure')s.virtualization.failure=v;
  else return false;
+ return true;
+}
+
+function advancedInput(t){
+ if(t.id!=='sim-regex-pattern')return false;
+ advancedState.regex.pattern=t.value;
+ document.getElementById('sim-regex-result').innerHTML=regexResults(advancedState.regex);
  return true;
 }

@@ -2,7 +2,7 @@
 // Toutes les opérations restent dans le navigateur ; aucune commande système n'est exécutée.
 const SIMULATORS=[
  {id:'architecture',part:1,title:'Architecture Linux',desc:'Démarrage, espace utilisateur, appels système',refs:['C-P1-02','C-P1-03','C-P1-04','C-P1-05']},
- {id:'pipes',part:2,title:'Tubes et redirections',desc:'Descripteurs 0, 1, 2 et pipelines',refs:['C-P2-01','C-P2-03','C-P2-04']},
+ {id:'pipes',part:2,title:'Tubes et redirections',desc:'Descripteurs 0, 1, 2 et pipelines',refs:['C-P2-01','C-P2-02','C-P2-03','C-P2-04']},
  {id:'shell',part:3,title:'Environnement Bash',desc:'Variables, export et statut de pipeline',refs:['C-P3-01','C-P3-02','C-P3-05']},
  {id:'process',part:4,title:'Ordonnancement CPU',desc:'FCFS, SJF et Round Robin',refs:['C-P4-01','C-P4-02','C-P4-03']},
  {id:'lifecycle',part:4,title:'Cycle des processus',desc:'fork(), exec(), wait(), arrêt et zombie',refs:['C-P4-03','C-P4-04','C-P4-05']},
@@ -152,15 +152,16 @@ function memoryView(){
 function pipeScenario(mode,previous=''){
  const lines=['INFO démarrage','WARN disque','INFO service','WARN réseau'],diagnostic='grep: absent.txt : fichier introuvable';
  if(mode==='pipeline')return {command:"grep WARN journal.txt | wc -l",steps:[['journal.txt',lines.join('\n')],['grep WARN',lines.filter(l=>l.startsWith('WARN')).join('\n')],['tube → wc -l','2 lignes'],['stdout','2']],terminal:'2',file:previous,error:'',fd1:'terminal',fd2:'terminal'};
- const order={redirect:['1>','2>&1'],reverse:['2>&1','1>'],append:['1>>','2>&1'],separate:['1>']}[mode];let fd1='terminal',fd2='terminal',file=previous;
- for(const op of order){if(op==='1>'){fd1='rapport.txt';file=''}if(op==='1>>')fd1='rapport.txt';if(op==='2>&1')fd2=fd1}
+ if(mode==='input')return {command:"wc -l < journal.txt",steps:[['journal.txt',lines.join('\n')],['fd 0','journal.txt'],['wc -l','4 lignes'],['fd 1','terminal']],terminal:'4',file:previous,error:'',fd0:'journal.txt',fd1:'terminal',fd2:'terminal'};
+ const order={redirect:['1>','2>&1'],reverse:['2>&1','1>'],append:['1>>','2>&1'],separate:['1>'],'error-only':['2>']}[mode];let fd1='terminal',fd2='terminal',file=previous;
+ for(const op of order){if(op==='1>'){fd1='rapport.txt';file=''}if(op==='1>>')fd1='rapport.txt';if(op==='2>&1')fd2=fd1;if(op==='2>'){fd2='rapport.txt';file=''}}
  const normal='WARN disque\nWARN réseau',out=[];if(fd1==='rapport.txt')file+=(file?'\n':'')+normal;else out.push(normal);
  if(fd2==='rapport.txt')file+=(file?'\n':'')+diagnostic;else out.push(diagnostic);
- return {command:'grep WARN journal.txt absent.txt '+order.map(x=>x==='1>'?'> rapport.txt':x==='1>>'?'>> rapport.txt':x).join(' '),steps:[['Fichiers en arguments','journal.txt et absent.txt'],['grep WARN','stdout + stderr'],['fd 1',fd1],['fd 2',fd2]],terminal:out.join('\n'),file,error:fd2==='terminal'?diagnostic:'',fd1,fd2};
+ return {command:'grep WARN journal.txt absent.txt '+order.map(x=>x==='1>'?'> rapport.txt':x==='1>>'?'>> rapport.txt':x==='2>'?'2> rapport.txt':x).join(' '),steps:[['Fichiers en arguments','journal.txt et absent.txt'],['grep WARN','stdout + stderr'],['fd 1',fd1],['fd 2',fd2]],terminal:out.join('\n'),file,error:fd2==='terminal'?diagnostic:'',fd1,fd2};
 }
 function pipesView(){
  const s=simState.pipes,r=s.last??pipeScenario(s.mode,s.file);
- return `<div class="sim-controls">${simSelect('pipeMode','Scénario',[['pipeline','Filtrer puis compter (|)'],['redirect','> rapport.txt 2>&1'],['reverse','2>&1 > rapport.txt'],['separate','> rapport.txt'],['append','>> rapport.txt 2>&1']],s.mode)}</div><div class="code">${esc(pipeScenario(s.mode).command)}</div><div class="actions">${simButton('pipe-run','Exécuter le scénario',false,true)}${simButton('pipe-clear','Vider le fichier virtuel',!s.file)}</div>${s.last?`<div class="sim-mini-grid">${r.steps.map(([name,value])=>`<article class="sim-tile"><h3>${esc(name)}</h3><div class="code">${esc(value)}</div></article>`).join('')}</div><div class="sim-mini-grid"><article class="sim-tile"><h3>Terminal</h3><pre class="code">${esc(r.terminal||'(aucune sortie)')}</pre></article><article class="sim-tile"><h3>rapport.txt</h3><pre class="code">${esc(s.file||'(vide ou non créé)')}</pre></article></div>`:'<p class="sim-output" role="status">Exécute le scénario pour observer les flux et les destinations.</p>'}${simObserve('Compare > rapport.txt 2>&1 à 2>&1 > rapport.txt.','Le shell traite les redirections de gauche à droite. 2>&1 copie la destination actuelle de stdout ; déplacer stdout ensuite ne déplace pas stderr.')}${simNote('Exemple déterministe de grep/wc, pas un interpréteur shell complet. Le tube transmet des octets entre processus, qui peuvent s’exécuter concurremment.')}`;
+ return `<div class="sim-controls">${simSelect('pipeMode','Scénario',[['pipeline','Filtrer puis compter (|)'],['input','Lire une entrée avec <'],['error-only','Rediriger seulement stderr (2>)'],['redirect','> rapport.txt 2>&1'],['reverse','2>&1 > rapport.txt'],['separate','> rapport.txt'],['append','>> rapport.txt 2>&1']],s.mode)}</div><div class="code">${esc(pipeScenario(s.mode).command)}</div><div class="actions">${simButton('pipe-run','Exécuter le scénario',false,true)}${simButton('pipe-clear','Vider le fichier virtuel',!s.file)}</div>${s.last?`<div class="sim-mini-grid">${r.steps.map(([name,value])=>`<article class="sim-tile"><h3>${esc(name)}</h3><div class="code">${esc(value)}</div></article>`).join('')}</div><div class="sim-mini-grid"><article class="sim-tile"><h3>Terminal</h3><pre class="code">${esc(r.terminal||'(aucune sortie)')}</pre></article><article class="sim-tile"><h3>rapport.txt</h3><pre class="code">${esc(s.file||'(vide ou non créé)')}</pre></article></div>`:'<p class="sim-output" role="status">Exécute le scénario pour observer les flux et les destinations.</p>'}${simObserve('Compare > rapport.txt 2>&1 à 2>&1 > rapport.txt.','Le shell traite les redirections de gauche à droite. 2>&1 copie la destination actuelle de stdout ; déplacer stdout ensuite ne déplace pas stderr.')}${simNote('Exemple déterministe de grep/wc, pas un interpréteur shell complet. Le tube transmet des octets entre processus, qui peuvent s’exécuter concurremment.')}`;
 }
 // P3 : expériences indépendantes et reproductibles sur arguments, environnement et code retour.
 function shellView(){
@@ -257,6 +258,7 @@ function handleSimChange(e){
  refreshSim(t);return true;
 }
 function handleSimInput(e){
+ if(advancedInput(e.target))return true;
  if(e.target.id!=='ram')return false;
  const ram=state.ram=Number(e.target.value);
  document.getElementById('sim-ram-label').textContent='Occupation RAM théorique : '+ram+'%';
