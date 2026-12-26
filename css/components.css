@@ -1448,3 +1448,11 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .revision-warning{color:var(--gold)}
 @media(max-width:1050px){.competence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.revision-calendar{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){.competence-grid{grid-template-columns:minmax(0,1fr)}.revision-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.revision-settings{width:100%}.revision-settings .revision-field{width:100%}.revision-due>button{width:100%}}
+
+/* Phase 5.9 : filtre indépendant de la progression par domaine. */
+.progress-section-header{align-items:center;margin-bottom:12px}
+.progress-section-header h2{margin:0 0 5px}
+.progress-domain-filter{flex:0 1 360px}
+.progress-domain-grid.is-single{grid-template-columns:minmax(0,1fr)}
+.progress-domain-grid.is-single>.progress-domain{grid-row:auto;grid-template-rows:auto auto 1fr auto auto}
+@media(max-width:650px){.progress-domain-filter{flex:1 1 100%}}

@@ -133,6 +133,7 @@ try {
     await page.goto(base+'linux/',{waitUntil:'load'});
     assert.deepEqual(await page.locator('.home-dashboard .dashboard-value').allTextContents(),['0/42','1/79','1/7','490']);
     assert.equal(await page.locator('#nav [data-nav="library"]').count(),1);
+    assert.deepEqual(await page.locator('#nav [data-nav]').evaluateAll(nodes=>nodes.map(n=>n.dataset.nav)),['home','library','sim','terminal','bash','labs','practice','progress'],label+': pedagogical menu order');
     assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
     await page.locator('#nav [data-nav="library"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
@@ -919,6 +920,19 @@ try {
     await progressPage.goto(base+'linux/');
     assert.equal(await progressPage.locator('.progress-next [data-concept]').count(),1);
     await progressPage.locator('.progress-next [data-nav=progress]').click();
+    assert.equal(await progressPage.locator('[data-progress-domain]').count(),7);
+    assert.match(await progressPage.locator('.progress-hero').innerText(),/organise tes révisions à l’aide de ton planning personnalisé et découvre la prochaine activité conseillée/);
+    const globalCount=await progressPage.locator('#progress-domain-total').innerText();
+    for(const part of ['1','7']){
+      await progressPage.locator('#progress-domain').selectOption(part);
+      assert.equal(await progressPage.locator('[data-progress-domain]').count(),1);
+      assert.equal(await progressPage.locator('[data-progress-domain]').getAttribute('data-progress-domain'),part);
+      assert.equal(await progressPage.locator('#progress-domain-total').innerText(),globalCount);
+      assert.equal(await progressPage.locator('#revision-domain').inputValue(),'0');
+      assert.equal(await progressPage.locator('#competence-domain').inputValue(),'1');
+      assert.ok(await progressPage.locator('.progress-domain-grid').evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.firstElementChild.getBoundingClientRect().width)<2),label+': single domain occupies full width');
+    }
+    await progressPage.locator('#progress-domain').selectOption('0');
     assert.equal(await progressPage.locator('[data-progress-domain]').count(),7);
     assert.ok(await progressPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': progress fits viewport');
     const fixture=await progressPage.evaluate(()=>{

@@ -24,3 +24,5 @@
 Le test statique comporte des vérifications des transitions, de la migration, des échéances, de la capacité, de la cartographie et de la restauration de snapshots valides ou invalides. Le test navigateur couvre les parcours historiques et les nouvelles interactions (cartographie, planning, révision, sauvegarde, restauration, examen échu, abandon, mobile). La comparaison aux supports LaTeX se fait localement avec le script existant, sans ajouter les supports au dépôt public.
 
 La réussite des workflows de développement puis de Preview, ainsi que la parité hors workflows et la publication Pages, sont à vérifier pour le commit livré. Recette enseignant : ouvrir Progression, changer de domaine et d'objectif, terminer un entraînement, constater le calendrier et les thèmes, commencer un nouvel entraînement, recharger puis reprendre. Tester également sur mobile. Aucun déploiement officiel sans validation explicite.
+
+Ajustements de recette : vérifier l’ordre du menu, le texte introductif, le filtre indépendant de progression, la conservation du compteur global et la largeur de la carte unique sur ordinateur et mobile.

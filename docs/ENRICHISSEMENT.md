@@ -236,3 +236,5 @@ L'export JSON historique inclut les nouvelles observations dans `entrainements` 
 - **5.8 — Reprise** : une seule session active, sauvegarde de la sélection, de l'ordre des questions et propositions, des réponses validées, du brouillon et du chronomètre absolu. Reprise via Accueil, Progression ou Entraînement. L'examen continue pendant l'absence et se termine à échéance ; l'abandon explicite ne crée ni bilan ni observation. Les données restent locales au navigateur.
 - **5.9 — Audit** : voir [AUDIT-PHASE5.md](AUDIT-PHASE5.md) pour les choix, contrôles et limites. Validation enseignant sur Preview avant toute synchronisation officielle.
 
+
+**Ajustements de recette 5.9 :** filtre de progression (tous les domaines par défaut, carte pleine largeur sur sélection, compteur global conservé, indépendant du planning et de la cartographie), introduction actualisée et menu ordonné selon la démarche pédagogique : Accueil, Bibliothèque, Simulateurs, Terminal, Atelier Bash, Laboratoires, Entraînement, Progression. Aucun changement de contenu ni de calcul.

@@ -38,6 +38,7 @@ const state={
   simValidated:new Set(Array.isArray(persisted.simValidated)?persisted.simValidated.filter(simulatorExists):[]),
   missionDone:new Set(Array.isArray(persisted.missionDone)?persisted.missionDone.filter(missionById):[]),
   simDomain:0,
+  progressDomain:0,
   simTick:0
 };
 state.revisionRecords=window.ECE_REVISION.restoreRecords(persisted.revisionLedger,state.practiceHistory,PRACTICE);
@@ -90,11 +91,11 @@ function save() {
 const NAV=[
   ['home','⌂','Accueil'],
   ['library','▦','Bibliothèque'],
-  ['practice','✓','Entraînement'],
-  ['terminal','⌘','Terminal'],
-  ['labs','⚗','Laboratoires'],
   ['sim','◈','Simulateurs'],
+  ['terminal','⌘','Terminal'],
   ['bash','{ }','Atelier Bash'],
+  ['labs','⚗','Laboratoires'],
+  ['practice','✓','Entraînement'],
   ['progress','◉','Progression']
 ];
 // Routage extrait vers js/routing.js.
@@ -693,7 +694,10 @@ function progressView(){
   const sc=state.practiceHistory.length;
   const last=state.practiceHistory.at(-1);
   const completed=rows.filter(r=>r.complete).length;
-  return `<div class="hero progress-hero"><h1>Ma progression Linux</h1><p class="muted">Suis tes activités dans les sept domaines, identifie les thèmes à retravailler et choisis la prochaine étape de ton apprentissage.</p><p class="muted small">Les données restent dans ce navigateur. Les indicateurs ne constituent ni une note officielle ni une mesure exhaustive de maîtrise.</p><div class="progress-overview">
+  const selected=state.progressDomain;
+  const shown=selected?rows.filter(r=>r.part===selected):rows;
+  const options=domainChoices(0,1).map(([v,n])=>`<option value="${v}" ${v===selected?'selected':''}>${esc(n)}</option>`).join('');
+  return `<div class="hero progress-hero"><h1>Ma progression Linux</h1><p class="muted">Suis ta progression dans les sept domaines, identifie les notions à retravailler, organise tes révisions à l’aide de ton planning personnalisé et découvre la prochaine activité conseillée.</p><p class="muted small">Les données restent dans ce navigateur. Les indicateurs ne constituent ni une note officielle ni une mesure exhaustive de maîtrise.</p><div class="progress-overview">
    <div class="progress-overview-item"><strong>${state.conceptDone.size}/${CONCEPTS.length}</strong><span>fiches conceptuelles étudiées</span>${progressBar('Fiches conceptuelles étudiées',state.conceptDone.size,CONCEPTS.length)}</div>
    <div class="progress-overview-item"><strong>${state.done.size}/${COMMANDS.length}</strong><span>fiches pratiques validées</span>${progressBar('Fiches pratiques validées',state.done.size,COMMANDS.length)}</div>
    <div class="progress-overview-item"><strong>${state.labDone.size}/${LABS.length}</strong><span>laboratoires réussis</span>${progressBar('Laboratoires réussis',state.labDone.size,LABS.length)}</div>
@@ -706,7 +710,7 @@ function progressView(){
    <section class="card progress-summary-card"><h2>Simulations et missions</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p>${progressBar('Simulateurs validés',state.simValidated.size,SIMULATORS.length)}<div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></section>
    <section class="card progress-summary-card"><h2>Mise en situation</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis</p>${progressBar('Ateliers réussis',state.labProjectDone.size,LAB_PROJECTS.length)}<p>${state.labCaseDone.size}/${LAB_CASES.length} diagnostics résolus</p>${progressBar('Diagnostics autonomes réussis',state.labCaseDone.size,LAB_CASES.length)}<div class="actions"><button data-labs-domain="0">Laboratoires Linux</button></div></section>
   </div>
-  <section class="progress-domains" aria-label="Progression par domaine"><div class="progress-section-header"><h2>Progression par domaine</h2><span class="muted small">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><div class="progress-domain-grid">${rows.map(progressDomainCard).join('')}</div></section>
+  <section class="progress-domains" aria-labelledby="progress-domains-title"><div class="progress-section-header"><div><h2 id="progress-domains-title">Progression par domaine</h2><span class="muted small" id="progress-domain-total">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><label class="revision-field progress-domain-filter" for="progress-domain">Domaine<select id="progress-domain">${options}</select></label></div><div class="progress-domain-grid${selected?' is-single':''}">${shown.map(progressDomainCard).join('')}</div></section>
   <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Les 100 derniers bilans de session et la dernière observation datée de chaque question sont conservés. Les missions transversales sont suivies séparément.</p>
   <div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div>`;
 }

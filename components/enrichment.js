@@ -262,6 +262,7 @@ function handleEnrichmentClick(d){
 function handleEnrichmentChange(e){
  const id=e.target.id,v=e.target.value;
  if(id==='revision-domain'||id==='revision-capacity'){state.revisionPrefs=window.ECE_REVISION.options({...state.revisionPrefs,[id==='revision-domain'?'part':'capacity']:Number(v)});render();$(id)?.focus({preventScroll:true});return}
+ if(id==='progress-domain'){const part=Number(v);if(Number.isInteger(part)&&part>=0&&part<=PARTS.length)state.progressDomain=part;render();$(id)?.focus({preventScroll:true});return}
  if(id==='competence-domain'){state.competenceDomain=Number(v);render();$(id)?.focus({preventScroll:true});return}
  const match=/^practice-(part|concept|level|difficulty|type|count|duration)$/.exec(id);
  if(match){const k=match[1];practiceState[k]=['part','count','duration'].includes(k)?Number(v):v;if(k==='part')practiceState.concept='';render()}
