@@ -1492,3 +1492,42 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .fs-empty{color:var(--muted);font-size:11px;padding:3px 7px 3px 22px}
 .fs-detached-label{font:12px/1.4 system-ui,sans-serif;color:var(--gold);margin:10px 6px 4px;overflow-wrap:anywhere}
 @media(max-width:600px){.fs-tree .fs-row{min-height:38px;gap:6px;padding:4px}.fs-tree .fs-children{margin-left:10px;padding-left:6px}.fs-current-badge{font-size:9px}.fs-tree{max-height:320px;padding:6px}}
+
+
+/* Atelier Bash : parcours transversaux et espace expérimental. */
+.bash-tabs{margin-top:20px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,650px)}
+.bash-catalog{margin-bottom:18px}
+.bash-catalog-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bash-catalog-header h2,.bash-catalog-header p{margin:0}
+.bash-catalog-header .revision-field{width:min(100%,350px)}
+.bash-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.bash-activity{display:flex;gap:6px;flex-direction:column;align-items:flex-start;text-align:left;background:var(--bg);border-color:var(--line);min-width:0;white-space:normal;overflow-wrap:anywhere;padding:12px}
+.bash-activity .tag{margin:0}
+.bash-activity[aria-pressed="true"]{border-color:var(--cyan);background:#16444A;box-shadow:inset 0 0 0 1px var(--cyan)}
+.bash-task{padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.bash-task h2{margin:4px 0 8px;font-size:19px}
+.bash-task .lab-assistance{margin:8px 0}
+.bash-task pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.bash-launch{margin:0 0 12px}
+.bash-launch fieldset{margin:0 0 8px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:8px;display:grid;gap:6px;min-width:0}
+.bash-launch legend{font-size:12px;color:var(--muted);padding:0 4px}
+.bash-launch label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;min-width:0}
+.bash-launch label span{min-width:0;overflow-wrap:anywhere}
+.bash-launch label code{display:inline-block;color:var(--green);font-size:12px;margin-left:4px}
+.bash-launch input{width:auto;flex:none;accent-color:var(--ece-turquoise)}
+.bash-executable{padding:5px 0}
+.bash-workspace #script{display:block;min-height:220px;resize:vertical;tab-size:2}
+.bash-diagnostic{display:grid;gap:3px;padding:10px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:8px;font-size:12px}
+.bash-diagnostic.is-success,.bash-result-status.is-success,.bash-exercise-result.is-success{border-color:var(--green);color:var(--green)}
+.bash-diagnostic.is-warning,.bash-result-status.is-warning,.bash-exercise-result.is-warning{border-color:var(--gold);color:#FFD2A3}
+.bash-diagnostic.is-error,.bash-result-status.is-error{border-color:var(--red);color:var(--red)}
+.bash-diagnostic span{color:var(--muted)}
+.bash-launch-note{margin:5px 0 0}
+.bash-workspace #scriptout{min-height:230px;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.bash-result-status,.bash-exercise-result{font-weight:650;font-size:13px;margin:8px 0}
+.bash-changes{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-top:12px}
+.bash-changes h4{margin:4px 0}
+.bash-changes ul{padding-left:18px;margin:6px 0}
+.bash-changes code{overflow-wrap:anywhere}
+.bash-select-note{margin-left:4px}
+@media(max-width:600px){.bash-tabs{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.bash-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bash-activity{padding:9px;font-size:12px}.bash-catalog-header .revision-field{width:100%}.bash-workspace #script{min-height:200px}}

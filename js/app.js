@@ -30,6 +30,7 @@ const state={
   quizFeedback:'',
   lastOutput:'',
   scriptOutput:'',
+  bashTab:'free',bashDomain:0,bashActivity:'',bashMode:'explicit',bashExecutable:false,bashResult:null,bashDrafts:Object.create(null),
   scriptSource:'#!/usr/bin/env bash\n# Script de découverte\nNOM=Linux\necho "Bonjour $NOM"\nfor x in 1 2 3; do\n  echo "Étape $x"\ndone',
   sim:'process',
   simMode:'experiment',
@@ -766,6 +767,7 @@ document.addEventListener('click',e=>{
   if(!b)return;
   let d=b.dataset;
   if(d.fsToggle!==undefined){terminalTreeToggle(b);return}
+  if(bashClick(d))return;
   if(d.progressTab&&progressTabs.includes(d.progressTab)){if(state.view!=='progress'||state.progressTab!==d.progressTab)goto('progress',d.progressTab);document.querySelector('[data-progress-tab="'+d.progressTab+'"]')?.focus({preventScroll:true});return}
   if(handleEnrichmentClick(d))return;
   if(d.progressSim&&simulatorExists(d.progressSim)){
@@ -818,7 +820,7 @@ document.addEventListener('click',e=>{
   else if(d.clear){state.termLog='';render()}
   else if(d.resetfs){if(confirm('Réinitialiser les fichiers virtuels ?')){state.fs=JSON.parse(JSON.stringify(initialFS));terminalTreeReset();save();render()}}
   else if(d.script)runScript();
-  else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
+
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
   else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,revisions:state.revisionRecords,planRevision:state.revisionPrefs,sessionEnCours:window.ECE_REVISION.snapshot(practiceState.session),simulateursExplores:[...state.simExplored],simulateursValides:[...state.simValidated],missionsReussies:[...state.missionDone],laboratoires:[...state.labDone].map(i=>LABS[i].title),ateliersReussis:[...state.labProjectDone].map(i=>LAB_PROJECTS[i].title),diagnosticsAutonomesReussis:[...state.labCaseDone],xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
   else if(d.resetprogress){
@@ -841,7 +843,7 @@ document.addEventListener('input',e=>{
   capturePracticeDraft(e);
   if(e.target.id==='search'){state.search=e.target.value;filterCards()}
   handleSimInput(e);
-  if(e.target.id==='script')state.scriptSource=e.target.value;
+  if(e.target.id==='script')bashInput(e.target.value);
   if(e.target.id==='case-note'){caseRun(state.labCase).note=e.target.value.slice(0,2000);save()}
   if(e.target.id==='case-script'){caseRun(state.labCase).scriptSource=e.target.value.slice(0,2000);save()}
 });
@@ -850,6 +852,7 @@ document.addEventListener('toggle',e=>{
   revealCaseHint(Number(el.dataset.caseHint),false);const count=$('case-hint-count');if(count)count.textContent=String(caseRun(state.labCase).hints.length);
 },true);
 document.addEventListener('change',e=>{
+  if(bashChange(e.target))return;
   handleEnrichmentChange(e);
   if(e.target.id==='domainselect'){state.domain=+e.target.value;filterCards();navRender();window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()))}
   if(e.target.id==='lab-domain'){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=PARTS.length){state.labCaseDomain=n;goto('labs');$(e.target.id)?.focus({preventScroll:true})}}

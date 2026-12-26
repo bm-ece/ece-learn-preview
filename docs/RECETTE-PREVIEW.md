@@ -43,3 +43,12 @@ Les tests automatisés sur des formats ordinateur et mobile ne remplacent pas la
 - Un clic sur un dossier ne lance aucune commande et ne modifie ni le répertoire courant, ni les fichiers, ni l’historique.
 - Vérifier `cd`, `mkdir -p`, `touch`, `cp`, `mv` et `rm` ; les nouvelles entrées sont révélées et les anciennes disparaissent. Les branches volontairement repliées restent fermées lors d’une commande sans modification de leur contenu. Les entrées sans parent, possibles dans le moteur simplifié, sont signalées à part plutôt que de présenter un dossier fictif supplémentaire.
 - Aucun changement des commandes interprétées, du stockage de progression ou du contenu de l’Atelier Bash.
+
+
+### Atelier Bash — enrichissement transversal (recette complémentaire)
+
+- Trois rubriques : éditeur libre, huit exemples et huit exercices avec filtre parmi P1–P7 ; chaque domaine possède au moins un exemple et un exercice. P3 comporte en plus une condition et un exercice de shebang. Les brouillons restent disponibles entre les rubriques au cours de la session ; l’export .sh est conservé.
+- Deux modes d’exécution : `bash script.sh` (fichier lisible, permission x non requise ; l’interpréteur est choisi explicitement) et `./script.sh` **depuis Bash** (permission x nécessaire, interpréteur issu du shebang ou repli du Bash appelant pour un fichier texte sans shebang utilisable). Les chemins reconnus sont /bin/bash, /usr/bin/bash et /usr/bin/env bash sans options avancées.
+- Vérification native des cas commentés, absents, shebang valides ou interpréteur manquant, avec et sans permission x. Les statuts 126 et 127 sont distingués. Un interpréteur hors périmètre est signalé sans inventer de code de retour.
+- Sous-ensemble annoncé : variables simples, guillemets et code de retour, echo, for, if / test numérique, pipelines simples et commandes virtuelles sélectionnées. Pas de fonctions, redirections, substitutions, arguments positionnels, options avancées ou Bash complet ; les données d’observation restent fictives. Les opérations du script s’exercent sur une copie neuve du système de fichiers de référence, non sur celui du Terminal.
+- Les exercices donnent un indice, une correction et un retour formatif sur le résultat observé. Les preuves attendues ne constituent ni certification ni note. Aucun changement dans le calcul de progression et les banques de questions.

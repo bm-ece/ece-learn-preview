@@ -52,7 +52,7 @@ ece-learn/
 │       │   ├── advanced.js          # Modèles complémentaires
 │       │   └── index.js             # Catalogue et modèles historiques
 │       └── terminal/                # Terminal et environnement simulés
-│           ├── bash.js              # Fonctions liées à Bash
+│           ├── bash.js              # Atelier Bash : activités, diagnostics, interpréteur borné
 │           ├── engine.js            # Moteur du terminal
 │           └── fs.js                # Système de fichiers virtuel
 ├── tests/                           # Vérifications automatisées

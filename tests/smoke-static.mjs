@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { Script, runInNewContext } from 'node:vm';
 import { spawnSync } from 'node:child_process';
 
@@ -27,8 +27,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=terminal-20261226-arbre"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=terminal-20261226-arbre"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=bash-20261226-atelier"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=bash-20261226-atelier"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 32);
@@ -121,6 +121,48 @@ check('Terminal tree is hierarchical, escaped and read-only; command mutations a
   assert.ok(!removed.includes('/tmp/audit'));
   assert.match(removed,/Entrées sans répertoire parent/);
   assert.match(removed,/data-fs-path="\/missing\/file"/);
+});
+
+check('Atelier Bash: modes, shebang, activités des sept domaines et isolation', () => {
+  const context={window:{ECE_LINUX_LABS:Array(7).fill({})},TextEncoder,esc:s=>String(s),console};
+  runInNewContext(read('courses/linux/terminal/fs.js'),context);
+  runInNewContext('const state={fs:{"/unique":{text:"persisté"}},cwd:"/unique",bashMode:"direct",bashExecutable:true};'+read('courses/linux/terminal/engine.js')+read('courses/linux/terminal/bash.js'),context);
+  const api=runInNewContext('({bashSimulate,bashShebang,bashExerciseCheck,BASH_ACTIVITIES,state})',context);
+  const domains=new Set(api.BASH_ACTIVITIES.map(a=>a.part));assert.equal(domains.size,7);
+  for(const p of domains)for(const kind of ['example','exercise'])assert.ok(api.BASH_ACTIVITIES.some(a=>a.part===p&&a.kind===kind));
+  for(const a of api.BASH_ACTIVITIES){
+    const r=api.bashSimulate(a.solution||a.source,a.requiresDirect?'direct':'explicit',!!a.requiresDirect);
+    assert.equal(r.status,0,a.id);assert.equal(r.complete,true,a.id);
+    if(a.kind==='exercise'){assert.equal(api.bashExerciseCheck(a,r),true,a.id);const start=api.bashSimulate(a.source,'explicit',false);assert.equal(api.bashExerciseCheck(a,start),false,a.id+' initial');}
+  }
+  assert.equal(api.state.cwd,'/unique');assert.equal(JSON.stringify(api.state.fs),'{"/unique":{"text":"persisté"}}');
+  const root=mkdtempSync(process.cwd()+'/.bash-audit-');
+  try{
+    // Exécution de scripts de test fixes uniquement, avec Bash réel appelant ./script.sh.
+    const fixtures=[['#!/bin/bash','valid'],['#!/usr/bin/env bash','valid'],['#/bin/bash','malformed'],['#/bin/bashdfdf','malformed'],['#/b/bash','malformed'],['#!/bin/bashdfdf','missing-interpreter'],['#!/b/bash','missing-interpreter'],['','absent'],['#!','empty']];
+    for(const [header,kind] of fixtures){
+      const source=(header?header+'\n':'')+'echo ECE\n';assert.equal(api.bashShebang(source).kind,kind);
+      const path=root+'/script.sh';writeFileSync(path,source);
+      for(const executable of [false,true]){
+        chmodSync(path,executable?0o700:0o600);
+        for(const mode of ['explicit','direct']){
+          const real=spawnSync('bash',['-c',mode==='direct'?'./script.sh':'bash script.sh'],{cwd:root,encoding:'utf8',timeout:3000});
+          const simulated=api.bashSimulate(source,mode,executable);
+          assert.equal(simulated.status,real.status,header+' '+mode+' '+executable);
+          if(real.status===0)assert.equal(simulated.output,real.stdout.trimEnd());
+          else assert.equal(simulated.output.includes('ECE'),false);
+        }
+      }
+    }
+  }finally{rmSync(root,{recursive:true,force:true})}
+  const parsed=api.bashSimulate('NOM=ECE\necho Bonjour $NOM\nfor x in un deux; do echo $x; done');assert.equal(parsed.output,'Bonjour ECE\nun\ndeux');
+  assert.match(api.bashSimulate('for x in un deux; do\necho $x').output,/done manquant/);
+  assert.equal(api.bashSimulate('false\necho $?').output,'1');
+  assert.equal(api.bashSimulate('if test 85 -gt 80; then echo Alerte; else echo OK; fi').output,'Alerte');
+  assert.equal(api.bashSimulate('mkdir -p /tmp/a\ncp /etc/hosts /tmp/a/hosts').changes.length,2);
+  assert.equal(api.bashSimulate('echo $(whoami)').status,null);
+  assert.equal(api.bashSimulate('while true; do echo x; done').complete,false);
+  assert.equal(api.bashSimulate('#!/bin/sh\necho ok','direct',true).status,null);
 });
 
 check('No missing local stylesheet or image references', () => {
