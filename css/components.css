@@ -1422,3 +1422,29 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 @media(min-width:1051px){@supports(grid-template-rows:subgrid){.progress-domain-grid>.progress-domain{grid-row:span 5;grid-template-rows:subgrid}}}
 @media(max-width:1050px){.progress-overview,.progress-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-domain-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.progress-next{flex-direction:column;align-items:stretch}.progress-next .actions{flex-shrink:1}.progress-overview,.progress-summary-grid,.progress-domain-metrics{grid-template-columns:minmax(0,1fr)}.progress-review li{flex-wrap:wrap}}
+
+/* Phase 5.5–5.8 : cartographie formative et planning, tokens ECE existants. */
+.revision-section{margin:0 0 20px;min-width:0;display:grid;gap:14px}
+.revision-section h2,.revision-section p,.revision-invitation h2,.revision-invitation p{margin:0 0 6px}
+.revision-section-head,.revision-due,.revision-invitation{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
+.revision-section-head>div:first-child,.revision-due>div,.revision-invitation>div:first-child{min-width:0;flex:1 1 270px}
+.revision-invitation{margin-bottom:20px;border-color:var(--cyan)}
+.revision-invitation .actions{margin:0}
+.revision-field{font-size:13px;display:grid;gap:5px;max-width:100%;min-width:0}
+.revision-field select{width:100%;max-width:100%;min-width:0}
+.revision-settings{display:flex;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
+.revision-settings .revision-field:first-child{flex:1 1 210px}
+.revision-due{padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.revision-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.revision-day{display:grid;gap:5px;align-content:start;min-width:0;padding:10px 7px;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}
+.revision-day.today{border-color:var(--cyan)}
+.revision-day strong{font-size:23px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.competence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.competence-card{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:13px;overflow-wrap:anywhere}
+.competence-card h3{margin:0 0 8px;font-size:16px}
+.competence-card .actions{margin:auto 0 0;flex-wrap:wrap}
+.competence-levels summary{cursor:pointer;color:var(--cyan);font-size:13px}
+.competence-level{display:grid;gap:3px;padding:6px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.revision-warning{color:var(--gold)}
+@media(max-width:1050px){.competence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.revision-calendar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.competence-grid{grid-template-columns:minmax(0,1fr)}.revision-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.revision-settings{width:100%}.revision-settings .revision-field{width:100%}.revision-due>button{width:100%}}

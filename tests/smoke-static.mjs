@@ -19,7 +19,7 @@ function check(name, fn) {
 
 check('All referenced local JavaScript files exist and parse', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/g)].map(match => match[1].replace(/^\.\.\//, '').split('?')[0]);
-  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/projects.js', 'courses/linux/labs/engine.js', 'courses/linux/labs/cases-data.js', 'courses/linux/labs/cases.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
+  assert.deepEqual(scripts, ['courses/linux/lessons/data.js', 'courses/linux/concepts/data.js', ...practiceFiles, 'courses/linux/labs/data.js', 'courses/linux/terminal/fs.js', 'courses/linux/simulators/mechanisms.js', 'courses/linux/simulators/advanced.js', 'courses/linux/simulators/index.js', 'courses/linux/simulators/pedagogy.js', 'courses/linux/simulators/missions.js', 'js/routing.js', 'js/storage.js', 'js/progress.js', 'js/revision.js', 'components/navigation.js', 'components/lesson.js', 'components/quiz.js', 'courses/linux/terminal/engine.js', 'courses/linux/labs/projects.js', 'courses/linux/labs/engine.js', 'courses/linux/labs/cases-data.js', 'courses/linux/labs/cases.js', 'courses/linux/terminal/bash.js', 'components/enrichment.js', 'js/app.js'], 'Unexpected script loading sequence');
   for (const path of scripts) {
     assert.ok(!path.startsWith('/') && !path.includes('..'), 'Unsafe script path');
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), 'Missing script: ' + path);
@@ -27,11 +27,11 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase5-20261225-progression"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase5-20261225-progression"'), true);
-  assert.equal((html.match(/<script\b/g) || []).length, 31);
+  assert.equal(html.includes('href="../css/styles.css?v=phase5-20261226-revision"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=phase5-20261226-revision"'), true);
+  assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
-  assert.equal((html.match(/<\/script>/g) || []).length, 31);
+  assert.equal((html.match(/<\/script>/g) || []).length, 32);
 });
 check('Stylesheet and branding assets exist', () => {
   assert.match(css, /@import url\('\.\/tokens\.css'\)/);
@@ -787,4 +787,33 @@ check('Phase 4.2: 14 independent diagnostics, all proof variants, scripts, decis
 check('Phase 4.3: reference commands and Bash cases agree with Linux utilities',()=>{
  const r=spawnSync(process.execPath,['tests/lab-scientific.test.mjs'],{encoding:'utf8',timeout:30000});
  assert.equal(r.status,0,r.stderr||r.stdout);console.log(r.stdout.trim());
+});
+
+check('Phase 5.5–5.8: dated evidence, intervals, calendar capacity, resume and invalid records',()=>{
+ const ctx={window:{}};runInNewContext(read('js/revision.js'),ctx);const r=ctx.window.ECE_REVISION;
+ const qs=Array.from({length:12},(_,i)=>({id:'q'+i,part:i<10?1:2,concept:i<10?'a':'b',level:i%2?'Appliquer':'Comprendre',type:'QCU',options:['a','b'],correct:[0]}));
+ const date=s=>new Date(s+'T12:00:00');
+ const session=(id,score,mode='targeted')=>({mode,questionIds:[id],evidence:[{id,score}]});
+ const rec={};r.ingest(rec,session('q0',0.5),qs,date('2026-03-28'));assert.equal(rec.q0.due,'2026-03-29');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-03-29'));assert.equal(rec.q0.due,'2026-03-30');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-03-30'));assert.equal(rec.q0.due,'2026-04-02');
+ r.ingest(rec,session('q0',1),qs,date('2026-03-31'));assert.equal(rec.q0.due,'2026-04-02','early success does not postpone');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-04-02'));assert.equal(rec.q0.due,'2026-04-09');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-04-09'));assert.equal(rec.q0.due,'2026-04-23');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-04-23'));assert.equal(rec.q0.due,'2026-05-23');
+ r.ingest(rec,session('q0',1,'review'),qs,date('2026-05-23'));assert.equal(rec.q0.due,'2026-06-22');
+ r.ingest(rec,session('q0',1,'guided'),qs,date('2026-06-01'));assert.equal(rec.q0.stage,0);assert.equal(rec.q0.due,'2026-06-02');assert.equal(rec.q0.independent,false);
+ r.ingest(rec,session('q0',0,'review'),qs,date('2026-06-02'));assert.equal(rec.q0.stage,0);assert.equal(rec.q0.score,0);
+ const old=[{...session('q0',0),date:'2026-06-01T12:00:00'},{...session('q1',1),date:'invalid'},{mode:'exam',questionIds:['q2'],points:0,total:1,date:'2026-06-01T12:00:00'}];
+ const migrated=r.restoreRecords(null,old,qs,date('2026-06-02'));assert.deepEqual(Object.keys(migrated),['q0']);
+ const restored=r.restoreRecords({version:1,records:{...migrated,q1:{score:4},unknown:migrated.q0}},old,qs,date('2026-06-02'));assert.deepEqual(Object.keys(restored),['q0']);
+ for(let i=0;i<qs.length;i++)r.ingest(rec,session(qs[i].id,i%2===0?0:1),qs,date('2026-06-02'));
+ r.ingest(rec,{mode:'targeted',questionIds:['q1'],evidence:[{id:'q3',score:0},{id:'q1',score:5}]},qs,date('2026-06-03'));assert.equal(rec.q3.score,1);
+ const plan=r.plan(rec,qs,{part:1,capacity:5},'2026-06-03');assert.equal(plan.due,10);assert.equal(plan.days.length,7);assert.equal(plan.days[0].ids.length,5);assert.equal(plan.days[1].ids.length,5);assert.equal(plan.scheduled,10);assert.equal(new Set(plan.days.flatMap(d=>d.ids)).size,10);assert.ok(plan.days[0].ids.every(id=>rec[id].score===0));
+ assert.equal(r.plan(rec,qs,{part:2,capacity:5},'2026-06-03').due,2);
+ const concepts=[{id:'a',part:1,title:'A'},{id:'b',part:2,title:'B'}];const map=r.map(concepts,qs,rec,new Set(['a']));assert.equal(map[0].answered,10);assert.equal(map[0].review,5);assert.equal(map[0].full,5);assert.equal(map[0].levels[0].answered,5);assert.equal(map[1].studied,false);
+ const s={mode:'targeted',part:1,index:1,questions:qs.slice(0,3),orders:{q0:[1,0],q1:[0,1],q2:[1,0]},responses:{q0:[0]},deadline:null,draft:[1],finished:false};
+ const snap=r.snapshot(s);const back=r.restoreSession(snap,qs);assert.equal(back.index,1);assert.deepEqual(Array.from(back.orders.q0),[1,0]);assert.deepEqual(Array.from(back.responses.q0),[0]);assert.deepEqual(Array.from(back.draft),[1]);
+ assert.equal(r.restoreSession({...snap,questionIds:['q0','q0']},qs),null);assert.equal(r.restoreSession({...snap,orders:{...snap.orders,q1:[0,0]}},qs),null);assert.equal(r.restoreSession({...snap,responses:{q0:[99]}},qs),null);assert.equal(r.restoreSession({...snap,responses:{}},qs),null);assert.equal(r.snapshot({...s,finished:true}),null);
+ const rc={id:'rc',part:1,concept:'a',type:'RC',options:[],correct:['pwd']};const short=r.restoreSession({version:1,mode:'guided',part:1,index:0,questionIds:['rc'],orders:{rc:[]},responses:{},deadline:null,draft:'pwd'},[rc]);assert.equal(short.draft,'pwd');
 });

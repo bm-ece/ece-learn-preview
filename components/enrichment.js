@@ -7,7 +7,7 @@ function linkedLessons(c){return [...new Set([...c.links,...window.ECE_LINUX_DAT
 function linkedConcepts(id){const a=alignmentFor(id);return CONCEPTS.filter(c=>c.links.includes(id)||a.concepts.includes(c.id))}
 function conceptProgress(part){const concepts=CONCEPTS.filter(c=>c.part===part);return {total:concepts.length,done:concepts.filter(c=>state.conceptDone.has(c.id)).length}}
 const typeLabels={QCU:'Choix unique',QCM:'Choix multiples',VF:'Vrai / Faux',RC:'Réponse courte'};
-const practiceLabels={guided:'Apprentissage guidé',targeted:'Entraînement ciblé',exam:'Examen blanc'};
+const practiceLabels={guided:'Apprentissage guidé',targeted:'Entraînement ciblé',exam:'Examen blanc',review:'Révision espacée'};
 const practiceState={mode:'guided',part:1,concept:'',level:'all',difficulty:'all',type:'all',count:10,session:null};
 function practiceScore(q,response){
  if(q.type==='RC')return q.correct.includes(String(response??'').trim())?1:0;
@@ -125,18 +125,18 @@ function practiceView(){
  const s=practiceState.session;
  if(!s)return practiceSetup();
  if(s.finished)return practiceResults(s);
- const q=s.questions[s.index],answered=Object.hasOwn(s.responses,q.id),response=s.responses[q.id];
+ const q=s.questions[s.index],answered=Object.hasOwn(s.responses,q.id),response=answered?s.responses[q.id]:s.draft;
  const order=s.orders[q.id],mode=s.mode;
- const correction=answered&&mode==='guided';
+ const correction=answered&&(mode==='guided'||mode==='review');
  const c=conceptById(q.concept);
  const hint=mode==='guided'&&!answered&&c?`<details class="practice-review practice-hint"><summary>Indice · Rappel du cours</summary><p><strong>${esc(c.title)}</strong></p><ul>${c.keyPoints.map(point=>`<li>${esc(point)}</li>`).join('')}</ul></details>`:'';
  const acknowledgement=answered&&!correction?'Réponse enregistrée. La correction sera disponible à la fin de la session.':'';
- const control=q.type==='RC'?`<label for="practice-answer">Réponse courte</label><input id="practice-answer" autocomplete="off" spellcheck="false" value="${esc(response??'')}" ${answered?'disabled':''}>`:
+ const control=q.type==='RC'?`<label for="practice-answer">Réponse courte</label><input id="practice-answer" maxlength="2000" autocomplete="off" spellcheck="false" value="${esc(response??'')}" ${answered?'disabled':''}>`:
  `<div class="practice-options" role="group" aria-label="Propositions">${order.map(i=>`<label class="practice-option"><input name="practice-choice" type="${q.type==='QCM'?'checkbox':'radio'}" value="${i}" ${Array.isArray(response)&&response.includes(i)?'checked':''} ${answered?'disabled':''}><span>${esc(q.options[i])}</span></label>`).join('')}</div>`;
- return `<div class="hero"><h1>${practiceLabels[mode]}</h1><p class="muted">Question ${s.index+1} / ${s.questions.length}</p><div class="progress" role="progressbar" aria-label="Questions répondues" aria-valuemin="0" aria-valuemax="${s.questions.length}" aria-valuenow="${Object.keys(s.responses).length}"><div style="width:${Object.keys(s.responses).length/s.questions.length*100}%"></div></div>${s.deadline?`<p id="practice-clock" aria-live="off">Temps restant : ${clockText(s.deadline)}</p>`:''}</div>
+ return `<div class="hero"><h1>${practiceLabels[mode]}</h1><p class="muted small"><span id="practice-save-status">${state.storageAvailable?'Session sauvegardée dans ce navigateur.':'Stockage indisponible : la reprise après fermeture n’est pas garantie.'}</span> ${s.deadline?'Le chronomètre continue même si tu quittes la page.':'Tu peux quitter cette page et reprendre ensuite.'}</p><p class="muted">Question ${s.index+1} / ${s.questions.length}</p><div class="progress" role="progressbar" aria-label="Questions répondues" aria-valuemin="0" aria-valuemax="${s.questions.length}" aria-valuenow="${Object.keys(s.responses).length}"><div style="width:${Object.keys(s.responses).length/s.questions.length*100}%"></div></div>${s.deadline?`<p id="practice-clock" aria-live="off">Temps restant : ${clockText(s.deadline)}</p>`:''}</div>
  <div class="card practice-card"><div class="actions">${pill('P'+q.part)}${pill(typeLabels[q.type])}${pill(q.level)}${pill(q.difficulty)}</div><h2>${esc(q.prompt)}</h2><p class="muted small">${q.type==='QCM'?'Sélectionne les propositions correctes.':q.type==='RC'?'Saisis une réponse courte en respectant la casse.':'Sélectionne une proposition.'}</p>${hint}${control}<p id="practice-message" role="status">${acknowledgement}</p>
  ${correction?practiceCorrection(q,response,order):''}
- <div class="actions">${!answered?'<button class="primary" data-practice-submit="1">Valider la réponse</button>':`<button class="primary" data-practice-next="1">${s.index===s.questions.length-1?'Voir le bilan':'Question suivante →'}</button>`}<button data-practice-stop="1">Terminer la session</button></div></div>`;
+ <div class="actions">${!answered?'<button class="primary" data-practice-submit="1">Valider la réponse</button>':`<button class="primary" data-practice-next="1">${s.index===s.questions.length-1?'Voir le bilan':'Question suivante →'}</button>`}<button data-practice-stop="1">Terminer la session</button><button data-nav="progress">Reprendre plus tard</button><button data-practice-discard="1">Abandonner sans bilan</button></div></div>`;
 }
 function practiceSetup(){
  const p=practiceState,exam=p.mode==='exam',targeted=p.mode==='targeted';
@@ -144,7 +144,7 @@ function practiceSetup(){
  const available=practicePool(p).length;
  const sessionCount=exam?drawExam(practicePool(p),()=>0.5).length:Math.min(available,p.count);
  const topicChoices=[['','Toutes les fiches conceptuelles'],...CONCEPTS.filter(c=>p.part===0||c.part===p.part).map(c=>[c.id,(p.part===0?'P'+c.part+' · ':'')+c.title])];
- return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div><div class="grid practice-modes">${[['guided',practiceLabels.guided,'Progresse du plus simple au plus complexe, avec des rappels du cours et une correction immédiate.'],['targeted',practiceLabels.targeted,'Choisis les compétences à travailler et réponds sans aide. Correction en fin de session.'],['exam',practiceLabels.exam,'20 questions équilibrées par domaine, chronomètre facultatif et correction à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
+ return `<div class="hero"><h1>Entraînement Linux</h1><p class="muted">${PRACTICE.length} questions originales de formation. Les évaluations Moodle restent séparées.</p></div>${reviewInvitation()}<div class="grid practice-modes">${[['guided',practiceLabels.guided,'Progresse du plus simple au plus complexe, avec des rappels du cours et une correction immédiate.'],['targeted',practiceLabels.targeted,'Choisis les compétences à travailler et réponds sans aide. Correction en fin de session.'],['exam',practiceLabels.exam,'20 questions équilibrées par domaine, chronomètre facultatif et correction à la fin.']].map(([id,title,desc])=>`<button class="practice-mode ${id===p.mode?'selected':''}" data-practice-mode="${id}" aria-pressed="${id===p.mode}"><strong>${title}</strong><span>${desc}</span></button>`).join('')}</div>
  <div class="card practice-section"><h2>Configurer la session</h2>
  <div class="practice-fields">${select('practice-part','Domaine',domainChoices(0,1,!exam),p.part)}
  ${exam?select('practice-duration','Chronomètre',[[0,'Sans limite'],[15,'15 minutes'],[20,'20 minutes'],[30,'30 minutes']],p.duration||0):select('practice-concept','Fiche conceptuelle',topicChoices,p.concept)+(targeted?select('practice-level','Niveau cognitif',[['all','Tous'],...cognitiveLevels.map(x=>[x,x])],p.level)+select('practice-difficulty','Difficulté',[['all','Toutes'],['Standard','Standard'],['Approfondi','Approfondi']],p.difficulty)+select('practice-type','Type',[['all','Tous'],...Object.entries(typeLabels)],p.type):'')+select('practice-count','Nombre de questions',[[5,'5'],[10,'10'],[20,'20'],[40,'40'],[70,'70']],p.count)}</div>
@@ -172,30 +172,67 @@ function practiceResults(s){
    const score=questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0);
    return {level,max,score};
  }).filter(x=>x.max);
- return `<div class="hero"><h1>Bilan d’entraînement</h1><p class="muted">${Object.keys(s.responses).length} / ${total} réponses enregistrées · ${practiceLabels[s.mode]}</p><div class="grid"><div class="card"><div class="big">${fmt(points)}/${total}</div><p>Points obtenus</p></div><div class="card"><div class="big">${fmt(points/total*20)}/20</div><p>Score ramené sur 20</p></div><div class="card"><div class="big">${correctCount}/${total}</div><p>Questions entièrement réussies</p></div></div><div class="actions"><button class="primary" data-practice-new="1">Nouvelle session</button>${s.mode==='exam'?'<button data-practice-repeat="1">Nouveau tirage du même domaine →</button>':''}</div></div>
+ return `<div class="hero"><h1>Bilan d’entraînement</h1><p class="muted">${Object.keys(s.responses).length} / ${total} réponses enregistrées · ${practiceLabels[s.mode]}</p><div class="grid"><div class="card"><div class="big">${fmt(points)}/${total}</div><p>Points obtenus</p></div><div class="card"><div class="big">${fmt(points/total*20)}/20</div><p>Score ramené sur 20</p></div><div class="card"><div class="big">${correctCount}/${total}</div><p>Questions entièrement réussies</p></div></div><div class="actions"><button class="primary" data-practice-new="1">Nouvelle session</button><button data-nav="progress">Voir ma progression →</button>${s.mode==='exam'?'<button data-practice-repeat="1">Nouveau tirage du même domaine →</button>':''}</div></div>
  <div class="card practice-section"><h2>Bilan par niveau cognitif</h2>${stats.map(x=>`<p><strong>${x.level}</strong> · ${fmt(x.score)}/${x.max}</p><div class="progress" role="progressbar" aria-label="${x.level}" aria-valuemin="0" aria-valuemax="${x.max}" aria-valuenow="${x.score}"><div style="width:${100*x.score/x.max}%"></div></div>`).join('')}</div>
  <div class="card practice-section"><h2>Correction détaillée</h2>${s.questions.map((q,i)=>{const a=s.responses[q.id];return `<details class="practice-review" ${practiceScore(q,a)!==1?'open':''}><summary>Question ${i+1} · ${fmt(practiceScore(q,a))}/1 · ${esc(q.prompt)}</summary><p>Ta réponse : ${esc(a===undefined?'Non répondue':q.type==='RC'?a:a.map(j=>q.options[j]).join(' · '))}</p>${practiceCorrection(q,a,s.orders[q.id])}</details>`}).join('')}</div>`;
 }
 function clockText(deadline){const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 let practiceTimer=null;
+function reviewInvitation(){
+ const due=window.ECE_REVISION.dueQuestions(state.revisionRecords,PRACTICE,state.revisionPrefs.part).length;
+ return `<section class="card revision-invitation"><div><h2>Révision espacée</h2><p class="muted small">${due?`${due} question${due>1?'s':''} à réviser selon ton historique.`:'Aucune question à échéance pour ce périmètre. Termine des entraînements pour constituer ton programme.'}</p></div><div class="actions"><button data-review-start="1" ${due?'':'disabled'}>Réviser →</button><button data-nav="progress">Mon planning</button></div></section>`;
+}
 function finishPractice(){
  const s=practiceState.session;if(!s||s.finished)return;
  s.finished=true;clearInterval(practiceTimer);practiceTimer=null;
  const points=s.questions.reduce((n,q)=>n+practiceScore(q,s.responses[q.id]),0);
- state.practiceHistory.push({date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length,questionIds:s.questions.map(q=>q.id),evidence:s.questions.filter(q=>Object.hasOwn(s.responses,q.id)).map(q=>({id:q.id,score:practiceScore(q,s.responses[q.id])}))});
+ const entry={date:new Date().toISOString(),mode:s.mode,part:s.part,points,total:s.questions.length,questionIds:s.questions.map(q=>q.id),evidence:s.questions.filter(q=>Object.hasOwn(s.responses,q.id)).map(q=>({id:q.id,score:practiceScore(q,s.responses[q.id])}))};
+ state.practiceHistory.push(entry);
  state.practiceHistory=state.practiceHistory.slice(-100);
- if(state.view==='practice')render();else save();
+ window.ECE_REVISION.ingest(state.revisionRecords,entry,PRACTICE,new Date(entry.date));
+ if(['practice','home','progress'].includes(state.view))render();else save();
+}
+function armPracticeTimer(){
+ clearInterval(practiceTimer);practiceTimer=null;
+ const s=practiceState.session;if(!s||s.finished||!s.deadline)return;
+ if(Date.now()>=s.deadline){finishPractice();return}
+ practiceTimer=setInterval(()=>{const active=practiceState.session;if(!active||active.finished)return;if(Date.now()>=active.deadline)finishPractice();else if($('practice-clock'))$('practice-clock').textContent='Temps restant : '+clockText(active.deadline)},250);
+}
+function resumePractice(raw){
+ const s=window.ECE_REVISION.restoreSession(raw,PRACTICE);if(!s)return;
+ practiceState.session=s;practiceState.mode=s.mode==='review'?'guided':s.mode;practiceState.part=s.mode==='exam'?s.part:(s.part||0);practiceState.duration=s.duration;
+ armPracticeTimer();
+}
+function newPracticeSession(qs,mode,part,deadline=null,duration=0){
+ practiceState.session={mode,part,index:0,questions:qs,responses:{},orders:Object.fromEntries(qs.map(q=>[q.id,q.type==='VF'?[0,1]:shuffle(q.options.map((_,i)=>i))])),finished:false,deadline,duration,draft:null};
+ armPracticeTimer();
 }
 function startPractice(){
  const p=practiceState;
+ if(p.session&&!p.session.finished)return;
  const previous=state.practiceHistory.slice().reverse().find(x=>x.mode==='exam'&&x.part===p.part&&Array.isArray(x.questionIds));
  const qs=chooseQuestions({...p,avoidIds:p.mode==='exam'?previous?.questionIds:[]});if(!qs.length)return;
- p.session={mode:p.mode,part:p.part,index:0,questions:qs,responses:{},orders:Object.fromEntries(qs.map(q=>[q.id,q.type==='VF'?[0,1]:shuffle(q.options.map((_,i)=>i))])),finished:false,deadline:p.mode==='exam'&&p.duration?Date.now()+p.duration*60000:null};
- clearInterval(practiceTimer);
- if(p.session.deadline)practiceTimer=setInterval(()=>{const s=p.session;if(!s||s.finished)return;if(Date.now()>=s.deadline)finishPractice();else if($('practice-clock'))$('practice-clock').textContent='Temps restant : '+clockText(s.deadline)},250);
- render();
+ newPracticeSession(qs,p.mode,p.part,p.mode==='exam'&&p.duration?Date.now()+p.duration*60000:null,p.mode==='exam'?(p.duration||0):0);render();
+}
+function startReview(){
+ if(practiceState.session&&!practiceState.session.finished){goto('practice');return}
+ const prefs=state.revisionPrefs;const qs=window.ECE_REVISION.dueQuestions(state.revisionRecords,PRACTICE,prefs.part).slice(0,prefs.capacity);
+ if(!qs.length){render();return}
+ newPracticeSession(qs,'review',prefs.part);goto('practice');
+}
+function capturePracticeDraft(e){
+ const s=practiceState.session;if(state.view!=='practice'||!s||s.finished)return;
+ const q=s.questions[s.index];if(Object.hasOwn(s.responses,q.id))return;
+ if(e.target.id==='practice-answer')s.draft=e.target.value.slice(0,2000);
+ else if(e.target.name==='practice-choice')s.draft=[...document.querySelectorAll('input[name="practice-choice"]:checked')].map(input=>Number(input.value));
+ else return;
+ save();
 }
 function handleEnrichmentClick(d){
+ if(d.reviewStart){startReview();return true}
+ if(d.practiceResume){goto('practice');return true}
+ if(d.practiceDiscard){if(confirm('Abandonner cette session sans enregistrer de bilan ni modifier les révisions ?')){clearInterval(practiceTimer);practiceTimer=null;practiceState.session=null;render()}return true}
+ if(d.competenceDomain!==undefined){state.competenceDomain=Number(d.competenceDomain);render();return true}
  if(d.progressReview||d.progressPractice){
   // Ne jamais écraser une session en cours via une recommandation.
   if(practiceState.session&&!practiceState.session.finished){goto('practice');return true}
@@ -207,23 +244,25 @@ function handleEnrichmentClick(d){
  }
  if(d.concept){state.conceptId=d.concept;goto('concept');return true}
  if(d.conceptDone){state.conceptDone.add(d.conceptDone);render();return true}
- if(d.practiceConcept){const c=conceptById(d.practiceConcept);Object.assign(practiceState,{mode:'guided',part:c.part,concept:c.id,level:'all',difficulty:'all',type:'all',count:10,session:null});clearInterval(practiceTimer);goto('practice');return true}
+ if(d.practiceConcept){if(practiceState.session&&!practiceState.session.finished){goto('practice');return true}const c=conceptById(d.practiceConcept);if(!c)return true;Object.assign(practiceState,{mode:'guided',part:c.part,concept:c.id,level:'all',difficulty:'all',type:'all',count:10,session:null});clearInterval(practiceTimer);goto('practice');return true}
  if(d.practiceMode){const p=practiceState;p.mode=d.practiceMode;p.concept='';if(p.mode==='exam'&&!p.part)p.part=1;render();return true}
  if(d.clearTopic){practiceState.concept='';render();return true}
  if(d.practiceStart||d.practiceRepeat){startPractice();return true}
  if(d.practiceSubmit){
-  const s=practiceState.session,q=s.questions[s.index];if(Object.hasOwn(s.responses,q.id))return true;
+  const s=practiceState.session;if(!s||s.finished)return true;if(s.deadline&&Date.now()>=s.deadline){finishPractice();return true}const q=s.questions[s.index];if(Object.hasOwn(s.responses,q.id))return true;
   const response=q.type==='RC'?$('practice-answer').value.trim():[...document.querySelectorAll('input[name="practice-choice"]:checked')].map(input=>Number(input.value));
   if(!response.length){$('practice-message').textContent='Saisis ou sélectionne une réponse avant de valider.';return true}
-  s.responses[q.id]=response;render();return true;
+  s.responses[q.id]=response;s.draft=null;render();return true;
  }
- if(d.practiceNext){const s=practiceState.session;if(s.index+1===s.questions.length)finishPractice();else{s.index++;render()}return true}
+ if(d.practiceNext){const s=practiceState.session;if(!s||s.finished||!Object.hasOwn(s.responses,s.questions[s.index].id))return true;if((s.deadline&&Date.now()>=s.deadline)||s.index+1===s.questions.length)finishPractice();else{s.index++;s.draft=null;render()}return true}
  if(d.practiceStop){if(confirm('Terminer la session ? Les questions sans réponse compteront zéro.'))finishPractice();return true}
- if(d.practiceNew){clearInterval(practiceTimer);practiceState.session=null;render();return true}
+ if(d.practiceNew){if(practiceState.session&&!practiceState.session.finished)return true;clearInterval(practiceTimer);practiceState.session=null;render();return true}
  return false;
 }
 function handleEnrichmentChange(e){
  const id=e.target.id,v=e.target.value;
+ if(id==='revision-domain'||id==='revision-capacity'){state.revisionPrefs=window.ECE_REVISION.options({...state.revisionPrefs,[id==='revision-domain'?'part':'capacity']:Number(v)});render();$(id)?.focus({preventScroll:true});return}
+ if(id==='competence-domain'){state.competenceDomain=Number(v);render();$(id)?.focus({preventScroll:true});return}
  const match=/^practice-(part|concept|level|difficulty|type|count|duration)$/.exec(id);
  if(match){const k=match[1];practiceState[k]=['part','count','duration'].includes(k)?Number(v):v;if(k==='part')practiceState.concept='';render()}
 }

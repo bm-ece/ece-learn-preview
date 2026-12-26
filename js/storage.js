@@ -10,8 +10,8 @@
       catch { return {}; }
     },
     save(data) {
-      try { localStorage.setItem(key, JSON.stringify(data)); }
-      catch { /* Stockage indisponible : conserver le comportement historique. */ }
+      try { localStorage.setItem(key, JSON.stringify(data)); return true; }
+      catch { return false; }
     }
   };
 })();

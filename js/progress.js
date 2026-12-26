@@ -23,7 +23,9 @@
     return [...observations.values()];
   }
   function report(state, data) {
-    const observations = latestEvidence(state.practiceHistory, data.questions);
+    const latest = new Map(latestEvidence(state.practiceHistory, data.questions).map(o=>[o.question.id,o]));
+    for(const q of data.questions){const record=state.revisionRecords?.[q.id];if(record)latest.set(q.id,{question:q,score:record.score});}
+    const observations = [...latest.values()];
     return data.parts.map((part, index) => {
       const n = index + 1;
       const concepts = data.concepts.filter(c => c.part === n);

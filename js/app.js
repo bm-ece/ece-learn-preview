@@ -40,6 +40,8 @@ const state={
   simDomain:0,
   simTick:0
 };
+state.revisionRecords=window.ECE_REVISION.restoreRecords(persisted.revisionLedger,state.practiceHistory,PRACTICE);
+state.revisionPrefs=window.ECE_REVISION.options(persisted.revisionPrefs);
 for(const id of state.simValidated)state.simExplored.add(id);
 restoreChallengeRuns(persisted.challengeRuns);restoreMissionRuns(persisted.missionRuns);
 const initialFS=window.ECE_LINUX_INITIAL_FS;
@@ -58,10 +60,12 @@ if(persisted.fs && typeof persisted.fs==='object' && !Array.isArray(persisted.fs
 state.fs=JSON.parse(JSON.stringify(persisted.fs||initialFS));
 restoreGuidedRuns(persisted.guidedRuns);restoreProjectRuns(persisted.projectRuns);restoreCaseRuns(persisted.caseRuns);
 function save() {
-  window.ECE_STORAGE.save({
+  state.storageAvailable=window.ECE_STORAGE.save({
     done: [...state.done],
     conceptDone:[...state.conceptDone],
     practiceHistory:state.practiceHistory,
+    revisionLedger:{version:1,records:state.revisionRecords},revisionPrefs:state.revisionPrefs,
+    practiceSession:window.ECE_REVISION.snapshot(practiceState.session),
     simExplored:[...state.simExplored],
     simValidated:[...state.simValidated],
     missionDone:[...state.missionDone],
@@ -73,6 +77,7 @@ function save() {
     attempts: state.attempts,
     fs: state.fs
   });
+  const saveStatus=$('practice-save-status');if(saveStatus)saveStatus.textContent=state.storageAvailable?'Session sauvegardée dans ce navigateur.':'Stockage indisponible : la reprise après fermeture n’est pas garantie.';
   const summary=window.ECE_PROGRESS.summary(state, COMMANDS.length);
   document.getElementById('status').innerHTML = `<span class="status-item"><span class="status-value">${state.conceptDone.size}/${CONCEPTS.length}</span> fiches conceptuelles</span>` +
     `<span class="status-divider" aria-hidden="true"></span>` +
@@ -149,7 +154,7 @@ function home(){
     `<p class="muted" style="max-width:670px">Un véritable parcours d'entraînement : découvre pourquoi une commande existe, lis un exemple expliqué, exécute-la dans un laboratoire isolé, résous des enquêtes et mesure ta progression. Construit à partir des compétences du cours Operating Systems: Linux.</p>` +
     `<div class="actions"><button class="primary" data-nav="library">Explorer la bibliothèque · ${COMMANDS.length+CONCEPTS.length} fiches →</button>` +
     `<button data-nav="practice">S’entraîner →</button><button data-nav="labs">Lancer un laboratoire</button>` +
-    `<button data-nav="terminal">Ouvrir le terminal</button><button data-nav="sim">Simulateurs interactifs</button></div></div>${progressNext(progressReport(),true)}${learningPath()}${homeDashboard()}<h2>Choisir un premier défi</h2>` +
+    `<button data-nav="terminal">Ouvrir le terminal</button><button data-nav="sim">Simulateurs interactifs</button></div></div>${resumeCard()}${progressNext(progressReport(),true)}${learningPath()}${homeDashboard()}<h2>Choisir un premier défi</h2>` +
     `<div class="grid"><div class="card"><div class="iconbox">📂</div><h3>Je découvre les fichiers</h3><p class="muted">Chemins, répertoires, fichiers et métadonnées.</p>` +
     `<button data-learn="1">Commencer avec ls →</button></div>` +
     `<div class="card"><div class="iconbox">🔎</div><h3>J'enquête sur des erreurs</h3><p class="muted">grep, wc, pipes et journaux.</p>` +
@@ -663,6 +668,24 @@ function progressDomainCard(row){
    <div class="progress-domain-next"><p class="muted small">Activité conseillée</p><h4>${esc(next.title)}</h4><p class="muted small">${esc(next.reason)}</p><div class="actions">${progressAction(next,true)}</div></div>
    <div class="actions progress-domain-links"><button data-concept-domain="${part-1}">Fiches conceptuelles</button><button data-practical-domain="${part-1}">Fiches pratiques</button><button data-labs-domain="${part}">Laboratoires</button></div></article>`;
 }
+function resumeCard(){
+ const s=practiceState.session;if(!s||s.finished)return '';
+ return `<section class="card revision-invitation" aria-label="Session interrompue"><div><h2>Session en cours</h2><p class="muted">${practiceLabels[s.mode]} · ${Object.keys(s.responses).length}/${s.questions.length} réponses enregistrées · question ${s.index+1}</p>${s.deadline?'<p class="muted small">Le chronomètre de l’examen blanc continue pendant ton absence.</p>':''}</div><button class="primary" data-practice-resume="1">Reprendre →</button></section>`;
+}
+function competenceMap(){
+ const all=window.ECE_REVISION.map(CONCEPTS,PRACTICE,state.revisionRecords,state.conceptDone,window.ECE_PROGRESS.latestEvidence(state.practiceHistory,PRACTICE));
+ const selected=state.competenceDomain||1,shown=all.filter(t=>t.part===selected);
+ const options=PARTS.map((p,i)=>`<option value="${i+1}" ${selected===i+1?'selected':''}>P${i+1} · ${esc(p.title)}</option>`).join('');
+ return `<section class="card revision-section" aria-labelledby="map-title"><div class="revision-section-head"><div><h2 id="map-title">Cartographie des compétences</h2><p class="muted small">42 thèmes reliés au cours. Consulte les réponses observées, sans assimiler une fiche étudiée à une maîtrise.</p></div><label class="revision-field" for="competence-domain">Domaine<select id="competence-domain">${options}</select></label></div>
+ <div class="competence-grid">${shown.map(t=>`<article class="competence-card" data-competence="${esc(t.id)}"><div><h3>${esc(t.title)}</h3><span class="tag">${t.studied?'Fiche étudiée':'Fiche à découvrir'}</span></div><div class="progress-metric"><div><span>Questions observées</span><strong>${t.answered}/${t.total}</strong></div>${progressBar('Couverture '+t.title,t.answered,t.total)}</div><p class="small ${t.review?'revision-warning':'muted'}">${t.answered?`${t.full} entièrement réussie${t.full>1?'s':''} · ${t.review} à revoir · ${t.independent} dernière${t.independent>1?'s':''} réponse${t.independent>1?'s':''} en mode sans indice`:'Pas encore de réponse observée.'}</p><details class="competence-levels"><summary>Par niveau cognitif</summary>${t.levels.map(l=>`<div class="competence-level"><strong>${l.level}</strong><span>${l.answered}/${l.total} observées · ${l.full} réussies · ${l.review} à revoir</span></div>`).join('')}</details><div class="actions"><button data-concept="${esc(t.id)}">Voir la fiche</button><button data-progress-review="${esc(t.id)}">S’entraîner →</button></div></article>`).join('')}</div><p class="muted small">Couverture : questions distinctes avec réponse enregistrée. Réussite : dernière réponse à 1 point, y compris guidée ; les réponses anciennes sans détail ne sont pas interprétées. Ces indices ne constituent pas une certification.</p></section>`;
+}
+function revisionPlanner(){
+ const prefs=state.revisionPrefs,plan=window.ECE_REVISION.plan(state.revisionRecords,PRACTICE,prefs),format=date=>new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+ const domains=domainChoices(0,1).map(([v,n])=>`<option value="${v}" ${v===prefs.part?'selected':''}>${esc(n)}</option>`).join('');
+ return `<section class="card revision-section" aria-labelledby="revision-title"><div class="revision-section-head"><div><h2 id="revision-title">Mon planning de révision</h2><p class="muted small">À partir de tes dernières réponses, sans créer de note ni d’obligation. Choisis un périmètre et un objectif quotidien.</p></div><div class="revision-settings"><label class="revision-field" for="revision-domain">Domaine<select id="revision-domain">${domains}</select></label><label class="revision-field" for="revision-capacity">Objectif par jour<select id="revision-capacity">${[5,10,20].map(n=>`<option value="${n}" ${n===prefs.capacity?'selected':''}>${n} questions</option>`).join('')}</select></label></div></div>
+ <div class="revision-due"><div><strong class="progress-count">${plan.due}</strong><p>Questions à échéance aujourd’hui (retards inclus)</p><p class="muted small">${plan.observed} question${plan.observed!==1?'s':''} avec historique daté dans ce périmètre.</p></div><button class="primary" data-review-start="1" ${plan.due?'':'disabled'}>${plan.due?`Réviser ${Math.min(plan.due,prefs.capacity)} question${Math.min(plan.due,prefs.capacity)>1?'s':''} →`:'Aucune révision à échéance'}</button></div>
+ <div class="revision-calendar" aria-label="Planning sur sept jours">${plan.days.map((d,i)=>`<div class="revision-day ${i===0?'today':''}" data-plan-day="${i}"><span class="muted small">${i===0?'Aujourd’hui':esc(format(d.date))}</span><strong>${d.ids.length}</strong><span class="small">question${d.ids.length!==1?'s':''}</span>${progressBar('Charge '+d.date,d.ids.length,prefs.capacity)}${d.backlog?`<span class="muted small">${d.backlog} reportée${d.backlog>1?'s':''}</span>`:''}</div>`).join('')}</div><p class="small muted">${plan.scheduled} questions prévues sur 7 jours${plan.beyond?` · ${plan.beyond} à échéance restent au-delà de la capacité`:''}. Les dates sont recalculées après chaque session terminée ; les jours futurs restent indicatifs.</p><details class="competence-levels"><summary>Comment fonctionne la répétition espacée ?</summary><p>Une erreur ou un crédit partiel rend la question à revoir le lendemain. Les réussites complètes en mode sans indice à échéance espacent progressivement les retours : 1, 3, 7, 14 puis 30 jours. Une réussite guidée ne prolonge pas l’intervalle. Les questions non répondues ne sont pas planifiées. Les intervalles sont une règle formative explicite, non une mesure de mémorisation.</p></details></section>`;
+}
 function progressView(){
   const rows=progressReport();
   // Garder les compteurs historiques séparés des démarches déclaratives et formatives.
@@ -676,14 +699,15 @@ function progressView(){
    <div class="progress-overview-item"><strong>${state.labDone.size}/${LABS.length}</strong><span>laboratoires réussis</span>${progressBar('Laboratoires réussis',state.labDone.size,LABS.length)}</div>
    <div class="progress-overview-item"><strong>${xp}</strong><span>points d’expérience (XP)</span><p class="muted small">Fiches pratiques et laboratoires guidés</p></div>
   </div></div>
-  ${progressNext(rows)}
+  ${resumeCard()}${progressNext(rows)}
+  ${revisionPlanner()}${competenceMap()}
   <div class="progress-summary-grid">
    <section class="card progress-summary-card"><h2>Entraînement</h2><p><strong class="progress-count">${sc}</strong> session${sc>1?'s':''} terminée${sc>1?'s':''}</p>${last?`<p class="muted small">Dernière session : ${last.points}/${last.total}</p>`:'<p class="muted small">Aucune session terminée.</p>'}<div class="actions"><button data-nav="practice">S’entraîner →</button></div></section>
    <section class="card progress-summary-card"><h2>Simulations et missions</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p>${progressBar('Simulateurs validés',state.simValidated.size,SIMULATORS.length)}<div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></section>
    <section class="card progress-summary-card"><h2>Mise en situation</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis</p>${progressBar('Ateliers réussis',state.labProjectDone.size,LAB_PROJECTS.length)}<p>${state.labCaseDone.size}/${LAB_CASES.length} diagnostics résolus</p>${progressBar('Diagnostics autonomes réussis',state.labCaseDone.size,LAB_CASES.length)}<div class="actions"><button data-labs-domain="0">Laboratoires Linux</button></div></section>
   </div>
   <section class="progress-domains" aria-label="Progression par domaine"><div class="progress-section-header"><h2>Progression par domaine</h2><span class="muted small">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><div class="progress-domain-grid">${rows.map(progressDomainCard).join('')}</div></section>
-  <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Seules les 100 dernières sessions sont conservées. Les missions transversales sont suivies séparément.</p>
+  <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Les 100 derniers bilans de session et la dernière observation datée de chaque question sont conservés. Les missions transversales sont suivies séparément.</p>
   <div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div>`;
 }
 function render(){
@@ -781,11 +805,11 @@ document.addEventListener('click',e=>{
   else if(d.script)runScript();
   else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
-  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,simulateursExplores:[...state.simExplored],simulateursValides:[...state.simValidated],missionsReussies:[...state.missionDone],laboratoires:[...state.labDone].map(i=>LABS[i].title),ateliersReussis:[...state.labProjectDone].map(i=>LAB_PROJECTS[i].title),diagnosticsAutonomesReussis:[...state.labCaseDone],xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
+  else if(d.exportprogress)download('bilan_ece_learn_linux.json',JSON.stringify({date:new Date().toISOString(),notions:[...state.done].map(i=>COMMANDS[i].name),concepts:[...state.conceptDone],entrainements:state.practiceHistory,revisions:state.revisionRecords,planRevision:state.revisionPrefs,sessionEnCours:window.ECE_REVISION.snapshot(practiceState.session),simulateursExplores:[...state.simExplored],simulateursValides:[...state.simValidated],missionsReussies:[...state.missionDone],laboratoires:[...state.labDone].map(i=>LABS[i].title),ateliersReussis:[...state.labProjectDone].map(i=>LAB_PROJECTS[i].title),diagnosticsAutonomesReussis:[...state.labCaseDone],xp:window.ECE_PROGRESS.summary(state, COMMANDS.length).xp},null,2),'application/json');
   else if(d.resetprogress){
     if(confirm('Effacer les validations et points ?')){
       state.done.clear();
-      state.conceptDone.clear();state.practiceHistory=[];clearInterval(practiceTimer);practiceState.session=null;
+      state.conceptDone.clear();state.practiceHistory=[];state.revisionRecords={};state.revisionPrefs=window.ECE_REVISION.options();clearInterval(practiceTimer);practiceTimer=null;practiceState.session=null;
       state.simExplored.clear();state.simValidated.clear();state.missionDone.clear();
       for(const id of Object.keys(challengeRuns))delete challengeRuns[id];
       for(const id of Object.keys(missionRuns))delete missionRuns[id];
@@ -799,6 +823,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  capturePracticeDraft(e);
   if(e.target.id==='search'){state.search=e.target.value;filterCards()}
   handleSimInput(e);
   if(e.target.id==='script')state.scriptSource=e.target.value;
@@ -855,6 +880,7 @@ if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrol
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFloatingStatus,{passive:true});
 if(typeof window.addEventListener==='function')window.addEventListener('resize',syncFooterAtEnd);
 const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.labCase=initialRoute.labCase;state.labCaseDomain=initialRoute.labCaseDomain;state.sim=initialRoute.sim;state.simDomain=initialRoute.simDomain;state.simMode=initialRoute.simMode;state.mission=initialRoute.mission;state.conceptId=initialRoute.conceptId;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
+resumePractice(persisted.practiceSession);
 render();
 syncFooterAtEnd();
 syncFloatingStatus();

@@ -44,3 +44,5 @@ Référence graphique : commit `52354f55`. Toute évolution suit **développemen
 La plateforme est encore en test : aucune mise à disposition des étudiants n'est déclarée.
 
 Voir [enrichissement pédagogique](ENRICHISSEMENT.md).
+
+Phase 5.5–5.9 : `js/revision.js` (transport de données local, calendrier, cartographie et reprise), `docs/AUDIT-PHASE5.md` et les tests statiques/navigateur étendus. Aucun nouveau contenu Moodle.

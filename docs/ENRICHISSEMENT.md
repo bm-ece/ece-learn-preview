@@ -217,7 +217,7 @@ Objectif : passer de la visualisation des mécanismes à la production de preuve
 ### 4.3 — Audit scientifique et pédagogique
 Voir [AUDIT-PHASE4.md](AUDIT-PHASE4.md) : analyse des 28 activités (7 guidées, 7 ateliers, 14 diagnostics), corrections appliquées, 80 commandes de référence vérifiées avec les utilitaires natifs et 12 tests Bash indépendants. Les tests navigateur étendent également la recette aux deux cas de chaque domaine. Les limites du modèle, l'entraînement non noté et les références sont documentés. La recette enseignant (phase 4.4) reste sur Preview.
 
-## Phase 5 — Suivi personnalisé des apprentissages (proposition, premier lot Preview)
+## Phase 5 — Suivi personnalisé des apprentissages (recette Preview)
 
 La suite n'était pas détaillée dans la feuille de route écrite. Ce lot propose de relier les activités des phases 1 à 4 sans modifier les contenus ni transformer le suivi formatif en note.
 
@@ -227,3 +227,12 @@ La suite n'était pas détaillée dans la feuille de route écrite. Ce lot propo
 - **5.4 — Contrôles et recette** : tests des recommandations, du calcul des indicateurs, de la non-régression des XP, de la conservation des données historiques, de la réinitialisation et des liens. Validation enseignant sur Preview avant toute synchronisation officielle.
 
 L'export JSON historique inclut les nouvelles observations dans `entrainements` ; l'effacement des résultats supprime aussi ces observations. La distinction de clés entre Preview et le site officiel est conservée. Aucun envoi de données, aucune modification de Moodle, aucune nouvelle question officielle. Ce lot ne réalise pas encore la répétition espacée ni la reprise d'un examen interrompu par actualisation.
+
+### Second lot — 5.5 à 5.9
+
+- **5.5 — Cartographie affinée** : les 42 thèmes (6 par domaine) sont consultables par domaine. Pour chaque thème : fiche étudiée, couverture par questions distinctes, dernières réponses entièrement réussies, partielles ou incorrectes à revoir, mode avec/sans indice, et détail Comprendre / Appliquer / Analyser. Les liens permettent de revenir au cours ou de s'entraîner. Pas de pourcentage de maîtrise déduit d'un faible échantillon.
+- **5.6 — Répétition espacée** : la dernière observation datée de chaque question formative est conservée au-delà des 100 bilans. Une réponse partielle, incorrecte ou guidée donne une échéance à J+1 ; une réussite complète en mode sans indice à échéance permet d'espacer progressivement les retours (1, 3, 7, 14, 30 jours). Une réussite anticipée ne repousse pas l'échéance existante. Priorité aux scores faibles, puis aux échéances les plus anciennes. Les questions non répondues et historiques sans détail daté ne reçoivent aucune échéance. Le parcours de révision réutilise les questions originales, sans indice et avec correction immédiate.
+- **5.7 — Planification** : calendrier glissant de sept jours, choix du domaine ou de tous les domaines, objectif de 5, 10 ou 20 questions par jour, report des excédents sans perte, révision à la demande. Les échéances et prévisions se recalculent après chaque bilan ; c'est un objectif, pas une limite obligatoire ni une notification externe.
+- **5.8 — Reprise** : une seule session active, sauvegarde de la sélection, de l'ordre des questions et propositions, des réponses validées, du brouillon et du chronomètre absolu. Reprise via Accueil, Progression ou Entraînement. L'examen continue pendant l'absence et se termine à échéance ; l'abandon explicite ne crée ni bilan ni observation. Les données restent locales au navigateur.
+- **5.9 — Audit** : voir [AUDIT-PHASE5.md](AUDIT-PHASE5.md) pour les choix, contrôles et limites. Validation enseignant sur Preview avant toute synchronisation officielle.
+
