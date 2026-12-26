@@ -146,9 +146,20 @@ check('Atelier Bash: modes, shebang, activités des sept domaines et isolation',
       for(const executable of [false,true]){
         chmodSync(path,executable?0o700:0o600);
         for(const mode of ['explicit','direct']){
-          const real=spawnSync('bash',['-c',mode==='direct'?'./script.sh':'bash script.sh'],{cwd:root,encoding:'utf8',timeout:3000});
+          const real=spawnSync('bash',['-c',mode==='direct'?'./script.sh':'bash script.sh'],{cwd:root,encoding:'utf8',timeout:3000,env:{...process.env,LC_ALL:'C'}});
           const simulated=api.bashSimulate(source,mode,executable);
-          assert.equal(simulated.status,real.status,header+' '+mode+' '+executable);
+          const label=header+' '+mode+' '+executable;
+          assert.equal(real.error,undefined,label);assert.equal(real.signal,null,label);
+          if(mode==='direct'&&executable&&kind==='missing-interpreter'){
+            // Native Bash environments may report 126 or 127 for a missing shebang interpreter.
+            // Keep the educational model's status precise and verify the actual failure.
+            assert.equal(simulated.status,127,label);
+            assert.ok([126,127].includes(real.status),label+' native status '+real.status);
+            assert.equal(real.stdout,'',label);
+            assert.match(real.stderr,/required file not found|bad interpreter|no such file|cannot execute/i,label);
+            assert.match(simulated.output,/interpréteur introuvable/i,label);
+            assert.equal(simulated.complete,false,label);
+          }else assert.equal(simulated.status,real.status,label);
           if(real.status===0)assert.equal(simulated.output,real.stdout.trimEnd());
           else assert.equal(simulated.output.includes('ECE'),false);
         }
