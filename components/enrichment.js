@@ -180,7 +180,7 @@ function clockText(deadline){const seconds=Math.max(0,Math.ceil((deadline-Date.n
 let practiceTimer=null;
 function reviewInvitation(){
  const due=window.ECE_REVISION.dueQuestions(state.revisionRecords,PRACTICE,state.revisionPrefs.part).length;
- return `<section class="card revision-invitation"><div><h2>Révision espacée</h2><p class="muted small">${due?`${due} question${due>1?'s':''} à réviser selon ton historique.`:'Aucune question à échéance pour ce périmètre. Termine des entraînements pour constituer ton programme.'}</p></div><div class="actions"><button data-review-start="1" ${due?'':'disabled'}>Réviser →</button><button data-nav="progress">Mon planning</button></div></section>`;
+ return `<section class="card revision-invitation"><div><h2>Révision espacée</h2><p class="muted small">${due?`${due} question${due>1?'s':''} à réviser selon ton historique.`:'Aucune question à échéance pour ce périmètre. Termine des entraînements pour constituer ton programme.'}</p></div><div class="actions"><button data-review-start="1" ${due?'':'disabled'}>Réviser →</button><button data-progress-tab="revisions">Mon planning</button></div></section>`;
 }
 function finishPractice(){
  const s=practiceState.session;if(!s||s.finished)return;

@@ -238,3 +238,5 @@ L'export JSON historique inclut les nouvelles observations dans `entrainements` 
 
 
 **Ajustements de recette 5.9 :** filtre de progression (tous les domaines par défaut, carte pleine largeur sur sélection, compteur global conservé, indépendant du planning et de la cartographie), introduction actualisée et menu ordonné selon la démarche pédagogique : Accueil, Bibliothèque, Simulateurs, Terminal, Atelier Bash, Laboratoires, Entraînement, Progression. Aucun changement de contenu ni de calcul.
+
+**Organisation de la page Progression :** quatre onglets (Vue d’ensemble, Par domaine, Compétences, Révisions) accessibles directement sous le titre, avec navigation et historique navigateur. Le menu latéral conserve une seule rubrique Progression. Le lien Mon planning ouvre directement Révisions ; l'export et la réinitialisation restent accessibles depuis Vue d’ensemble. Le point de retour avant ce changement est la branche `backup/phase5-avant-onglets-20261226` (commit `4aa74579`).

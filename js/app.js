@@ -39,6 +39,7 @@ const state={
   missionDone:new Set(Array.isArray(persisted.missionDone)?persisted.missionDone.filter(missionById):[]),
   simDomain:0,
   progressDomain:0,
+  progressTab:'overview',
   simTick:0
 };
 state.revisionRecords=window.ECE_REVISION.restoreRecords(persisted.revisionLedger,state.practiceHistory,PRACTICE);
@@ -687,6 +688,10 @@ function revisionPlanner(){
  <div class="revision-due"><div><strong class="progress-count">${plan.due}</strong><p>Questions à échéance aujourd’hui (retards inclus)</p><p class="muted small">${plan.observed} question${plan.observed!==1?'s':''} avec historique daté dans ce périmètre.</p></div><button class="primary" data-review-start="1" ${plan.due?'':'disabled'}>${plan.due?`Réviser ${Math.min(plan.due,prefs.capacity)} question${Math.min(plan.due,prefs.capacity)>1?'s':''} →`:'Aucune révision à échéance'}</button></div>
  <div class="revision-calendar" aria-label="Planning sur sept jours">${plan.days.map((d,i)=>`<div class="revision-day ${i===0?'today':''}" data-plan-day="${i}"><span class="muted small">${i===0?'Aujourd’hui':esc(format(d.date))}</span><strong>${d.ids.length}</strong><span class="small">question${d.ids.length!==1?'s':''}</span>${progressBar('Charge '+d.date,d.ids.length,prefs.capacity)}${d.backlog?`<span class="muted small">${d.backlog} reportée${d.backlog>1?'s':''}</span>`:''}</div>`).join('')}</div><p class="small muted">${plan.scheduled} questions prévues sur 7 jours${plan.beyond?` · ${plan.beyond} à échéance restent au-delà de la capacité`:''}. Les dates sont recalculées après chaque session terminée ; les jours futurs restent indicatifs.</p><details class="competence-levels"><summary>Comment fonctionne la répétition espacée ?</summary><p>Une erreur ou un crédit partiel rend la question à revoir le lendemain. Les réussites complètes en mode sans indice à échéance espacent progressivement les retours : 1, 3, 7, 14 puis 30 jours. Une réussite guidée ne prolonge pas l’intervalle. Les questions non répondues ne sont pas planifiées. Les intervalles sont une règle formative explicite, non une mesure de mémorisation.</p></details></section>`;
 }
+function progressTabBar(){
+ const labels=['Vue d’ensemble','Par domaine','Compétences','Révisions'];
+ return `<div class="progress-tabs" role="group" aria-label="Rubriques de progression">${progressTabs.map((id,i)=>`<button data-progress-tab="${id}" aria-pressed="${state.progressTab===id}" aria-controls="progress-panel" class="${state.progressTab===id?'selected':''}">${labels[i]}</button>`).join('')}</div>`;
+}
 function progressView(){
   const rows=progressReport();
   // Garder les compteurs historiques séparés des démarches déclaratives et formatives.
@@ -697,22 +702,24 @@ function progressView(){
   const selected=state.progressDomain;
   const shown=selected?rows.filter(r=>r.part===selected):rows;
   const options=domainChoices(0,1).map(([v,n])=>`<option value="${v}" ${v===selected?'selected':''}>${esc(n)}</option>`).join('');
-  return `<div class="hero progress-hero"><h1>Ma progression Linux</h1><p class="muted">Suis ta progression dans les sept domaines, identifie les notions à retravailler, organise tes révisions à l’aide de ton planning personnalisé et découvre la prochaine activité conseillée.</p><p class="muted small">Les données restent dans ce navigateur. Les indicateurs ne constituent ni une note officielle ni une mesure exhaustive de maîtrise.</p><div class="progress-overview">
+  const tab=state.progressTab;
+  const overview=tab==='overview';
+  const meters=`<div class="progress-overview">
    <div class="progress-overview-item"><strong>${state.conceptDone.size}/${CONCEPTS.length}</strong><span>fiches conceptuelles étudiées</span>${progressBar('Fiches conceptuelles étudiées',state.conceptDone.size,CONCEPTS.length)}</div>
    <div class="progress-overview-item"><strong>${state.done.size}/${COMMANDS.length}</strong><span>fiches pratiques validées</span>${progressBar('Fiches pratiques validées',state.done.size,COMMANDS.length)}</div>
    <div class="progress-overview-item"><strong>${state.labDone.size}/${LABS.length}</strong><span>laboratoires réussis</span>${progressBar('Laboratoires réussis',state.labDone.size,LABS.length)}</div>
    <div class="progress-overview-item"><strong>${xp}</strong><span>points d’expérience (XP)</span><p class="muted small">Fiches pratiques et laboratoires guidés</p></div>
-  </div></div>
-  ${resumeCard()}${progressNext(rows)}
-  ${revisionPlanner()}${competenceMap()}
-  <div class="progress-summary-grid">
+  </div>`;
+  const summary=`<div class="progress-summary-grid">
    <section class="card progress-summary-card"><h2>Entraînement</h2><p><strong class="progress-count">${sc}</strong> session${sc>1?'s':''} terminée${sc>1?'s':''}</p>${last?`<p class="muted small">Dernière session : ${last.points}/${last.total}</p>`:'<p class="muted small">Aucune session terminée.</p>'}<div class="actions"><button data-nav="practice">S’entraîner →</button></div></section>
    <section class="card progress-summary-card"><h2>Simulations et missions</h2><p>${state.simExplored.size}/${SIMULATORS.length} simulateurs explorés · ${state.simValidated.size}/${SIMULATORS.length} défis validés · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} missions réussies</p>${progressBar('Simulateurs validés',state.simValidated.size,SIMULATORS.length)}<div class="actions"><button data-nav="sim">Simulateurs</button><button data-nav="missions">Missions de diagnostic</button></div></section>
    <section class="card progress-summary-card"><h2>Mise en situation</h2><p>${state.labProjectDone.size}/${LAB_PROJECTS.length} ateliers réussis</p>${progressBar('Ateliers réussis',state.labProjectDone.size,LAB_PROJECTS.length)}<p>${state.labCaseDone.size}/${LAB_CASES.length} diagnostics résolus</p>${progressBar('Diagnostics autonomes réussis',state.labCaseDone.size,LAB_CASES.length)}<div class="actions"><button data-labs-domain="0">Laboratoires Linux</button></div></section>
-  </div>
-  <section class="progress-domains" aria-labelledby="progress-domains-title"><div class="progress-section-header"><div><h2 id="progress-domains-title">Progression par domaine</h2><span class="muted small" id="progress-domain-total">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><label class="revision-field progress-domain-filter" for="progress-domain">Domaine<select id="progress-domain">${options}</select></label></div><div class="progress-domain-grid${selected?' is-single':''}">${shown.map(progressDomainCard).join('')}</div></section>
-  <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Les 100 derniers bilans de session et la dernière observation datée de chaque question sont conservés. Les missions transversales sont suivies séparément.</p>
-  <div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div>`;
+  </div>`;
+  const domainSection=`<section class="progress-domains" aria-labelledby="progress-domains-title"><div class="progress-section-header"><div><h2 id="progress-domains-title">Progression par domaine</h2><span class="muted small" id="progress-domain-total">${completed}/${PARTS.length} domaines dont les activités sont parcourues</span></div><label class="revision-field progress-domain-filter" for="progress-domain">Domaine<select id="progress-domain">${options}</select></label></div><div class="progress-domain-grid${selected?' is-single':''}">${shown.map(progressDomainCard).join('')}</div></section>
+  <p class="muted small progress-explanation">Les thèmes à retravailler reposent sur la dernière réponse enregistrée à chaque question, y compris en mode guidé ; une réponse partiellement juste reste à revoir. Les questions sans réponse et les anciennes sessions sans détail ne sont pas interprétées comme des erreurs. Les 100 derniers bilans de session et la dernière observation datée de chaque question sont conservés. Les missions transversales sont suivies séparément.</p>`;
+  const actions=`<div class="actions"><button data-exportprogress="1">Exporter mon bilan JSON</button><button data-resetprogress="1">Réinitialiser la progression</button></div>`;
+  const content=tab==='domaines'?domainSection:tab==='competences'?competenceMap():tab==='revisions'?revisionPlanner():resumeCard()+progressNext(rows)+summary+actions;
+  return `<div class="hero progress-hero"><h1>Ma progression Linux</h1><p class="muted">Suis ta progression dans les sept domaines, identifie les notions à retravailler, organise tes révisions à l’aide de ton planning personnalisé et découvre la prochaine activité conseillée.</p><p class="muted small">Les données restent dans ce navigateur. Les indicateurs ne constituent ni une note officielle ni une mesure exhaustive de maîtrise.</p>${progressTabBar()}${overview?meters:''}</div><div id="progress-panel" role="region" aria-label="Rubrique de progression sélectionnée">${content}</div>`;
 }
 function render(){
   save();
@@ -756,6 +763,7 @@ document.addEventListener('click',e=>{
   let b=e.target.closest('button');
   if(!b)return;
   let d=b.dataset;
+  if(d.progressTab&&progressTabs.includes(d.progressTab)){if(state.view!=='progress'||state.progressTab!==d.progressTab)goto('progress',d.progressTab);document.querySelector('[data-progress-tab="'+d.progressTab+'"]')?.focus({preventScroll:true});return}
   if(handleEnrichmentClick(d))return;
   if(d.progressSim&&simulatorExists(d.progressSim)){
     state.sim=d.progressSim;state.simDomain=SIMULATORS.find(s=>s.id===d.progressSim).part;state.simMode='challenge';goto('sim');return;
@@ -883,7 +891,7 @@ function syncFooterAtEnd(){
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFooterAtEnd,{passive:true});
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFloatingStatus,{passive:true});
 if(typeof window.addEventListener==='function')window.addEventListener('resize',syncFooterAtEnd);
-const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.labCase=initialRoute.labCase;state.labCaseDomain=initialRoute.labCaseDomain;state.sim=initialRoute.sim;state.simDomain=initialRoute.simDomain;state.simMode=initialRoute.simMode;state.mission=initialRoute.mission;state.conceptId=initialRoute.conceptId;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
+const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.labCase=initialRoute.labCase;state.labCaseDomain=initialRoute.labCaseDomain;state.sim=initialRoute.sim;state.simDomain=initialRoute.simDomain;state.simMode=initialRoute.simMode;state.mission=initialRoute.mission;state.conceptId=initialRoute.conceptId;state.progressTab=initialRoute.progressTab;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
 resumePractice(persisted.practiceSession);
 render();
 syncFooterAtEnd();

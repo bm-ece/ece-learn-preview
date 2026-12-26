@@ -26,3 +26,5 @@ Le test statique comporte des vérifications des transitions, de la migration, d
 La réussite des workflows de développement puis de Preview, ainsi que la parité hors workflows et la publication Pages, sont à vérifier pour le commit livré. Recette enseignant : ouvrir Progression, changer de domaine et d'objectif, terminer un entraînement, constater le calendrier et les thèmes, commencer un nouvel entraînement, recharger puis reprendre. Tester également sur mobile. Aucun déploiement officiel sans validation explicite.
 
 Ajustements de recette : vérifier l’ordre du menu, le texte introductif, le filtre indépendant de progression, la conservation du compteur global et la largeur de la carte unique sur ordinateur et mobile.
+
+Recette de la sous-navigation : onglet par défaut, contenu exclusif, filtres indépendants, liens directs, rechargement, historique précédent/suivant, accès au planning depuis l’entraînement, conservation des bilans et reprise. Sauvegarde de l’état antérieur dans `backup/phase5-avant-onglets-20261226`.

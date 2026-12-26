@@ -251,13 +251,17 @@ try {
     assert.equal(await page.evaluate(() => state.conceptDone.has('C-P6-02')), true);
     assert.match(await page.locator('#status').innerText(), /1\/42\s+fiches conceptuelles/);
     await page.locator('#nav [data-nav="progress"]').click();
-    assert.equal(await page.locator('[aria-label="P6 fiches conceptuelles étudiées"]').getAttribute('aria-valuenow'),'1');
     assert.match((await page.locator('.progress-overview').innerText()).replace(/\s+/g,' '),/1\/42 fiches conceptuelles étudiées/);
+    await page.locator('[data-progress-tab="domaines"]').click();
+    assert.equal(await page.locator('[aria-label="P6 fiches conceptuelles étudiées"]').getAttribute('aria-valuenow'),'1');
     await page.locator('#app [data-practical-domain="5"]').click();
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#domainselect').inputValue(),'5');
-    await page.goBack();
-    await page.goBack();
+    await page.goBack(); // retour à Par domaine
+    assert.equal(await page.locator('[data-progress-tab="domaines"]').getAttribute('aria-pressed'),'true');
+    await page.goBack(); // retour à Vue d'ensemble
+    assert.equal(await page.locator('[data-progress-tab="overview"]').getAttribute('aria-pressed'),'true');
+    await page.goBack(); // retour à la fiche conceptuelle
 
     assert.equal(await page.evaluate(() => state.done.has(11)), true);
     await page.locator('[data-practice-concept]').click();
@@ -905,6 +909,7 @@ try {
     assert.equal(await page.evaluate(()=>state.missionDone.size),7);
     await page.locator('.nav[data-nav=progress]').click();
     assert.match(await page.locator('#app').innerText(),/44\/44 simulateurs explorés · 44\/44 défis validés · 7\/7 missions réussies/);
+    await page.locator('[data-progress-tab="domaines"]').click();
     assert.equal(await page.locator('[aria-label^=P][aria-label$="défis validés"]').count(),7);
     await page.goto(base+'linux/?view=missions&mission=invalid');assert.equal(await page.evaluate(()=>state.view),'home');
     await page.goto(base+'linux/?view=sim&simulateur=invalid');assert.equal(await page.evaluate(()=>state.view),'home');
@@ -920,7 +925,16 @@ try {
     await progressPage.goto(base+'linux/');
     assert.equal(await progressPage.locator('.progress-next [data-concept]').count(),1);
     await progressPage.locator('.progress-next [data-nav=progress]').click();
+    assert.equal(await progressPage.locator('[data-progress-tab]').count(),4);
+    assert.deepEqual(await progressPage.locator('.progress-tabs button').allTextContents(),['Vue d’ensemble','Par domaine','Compétences','Révisions']);
+    assert.equal(await progressPage.locator('[data-progress-tab=overview]').getAttribute('aria-pressed'),'true');
+    assert.equal(await progressPage.locator('[data-progress-domain], [data-competence], [data-plan-day]').count(),0);
+    await progressPage.locator('[data-progress-tab=domaines]').click();
+    assert.equal(new URL(progressPage.url()).searchParams.get('onglet'),'domaines');
     assert.equal(await progressPage.locator('[data-progress-domain]').count(),7);
+    assert.equal(await progressPage.locator('[data-competence], [data-plan-day], .progress-summary-grid').count(),0);
+    await progressPage.reload();
+    assert.equal(await progressPage.locator('[data-progress-tab=domaines]').getAttribute('aria-pressed'),'true');
     assert.match(await progressPage.locator('.progress-hero').innerText(),/organise tes révisions à l’aide de ton planning personnalisé et découvre la prochaine activité conseillée/);
     const globalCount=await progressPage.locator('#progress-domain-total').innerText();
     for(const part of ['1','7']){
@@ -928,10 +942,24 @@ try {
       assert.equal(await progressPage.locator('[data-progress-domain]').count(),1);
       assert.equal(await progressPage.locator('[data-progress-domain]').getAttribute('data-progress-domain'),part);
       assert.equal(await progressPage.locator('#progress-domain-total').innerText(),globalCount);
-      assert.equal(await progressPage.locator('#revision-domain').inputValue(),'0');
-      assert.equal(await progressPage.locator('#competence-domain').inputValue(),'1');
+      assert.equal(await progressPage.evaluate(()=>state.revisionPrefs.part),0);
+      assert.equal(await progressPage.evaluate(()=>state.competenceDomain||1),1);
       assert.ok(await progressPage.locator('.progress-domain-grid').evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.firstElementChild.getBoundingClientRect().width)<2),label+': single domain occupies full width');
     }
+    await progressPage.locator('[data-progress-tab=competences]').click();
+    assert.equal(await progressPage.locator('[data-competence]').count(),6);
+    assert.equal(await progressPage.locator('#competence-domain').inputValue(),'1');
+    assert.equal(await progressPage.locator('[data-progress-domain], [data-plan-day]').count(),0);
+    await progressPage.locator('[data-progress-tab=revisions]').click();
+    assert.equal(await progressPage.locator('#revision-domain').inputValue(),'0');
+    assert.equal(await progressPage.locator('[data-plan-day]').count(),7);
+    assert.equal(await progressPage.locator('[data-progress-domain], [data-competence]').count(),0);
+    await progressPage.goBack();
+    assert.equal(await progressPage.locator('[data-progress-tab=competences]').getAttribute('aria-pressed'),'true');
+    await progressPage.goForward();
+    assert.equal(await progressPage.locator('[data-progress-tab=revisions]').getAttribute('aria-pressed'),'true');
+    await progressPage.locator('[data-progress-tab=domaines]').click();
+    assert.equal(await progressPage.locator('#progress-domain').inputValue(),'7');
     await progressPage.locator('#progress-domain').selectOption('0');
     assert.equal(await progressPage.locator('[data-progress-domain]').count(),7);
     assert.ok(await progressPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': progress fits viewport');
@@ -956,6 +984,7 @@ try {
     await progressPage.locator('[data-practice-next]').click();
     assert.equal(await progressPage.evaluate(()=>state.practiceHistory.at(-1).evidence[0].score),0);
     await progressPage.locator('#nav [data-nav=progress]').click();
+    await progressPage.locator('[data-progress-tab=domaines]').click();
     assert.match(await card.innerText(),/1 question distincte avec réponse enregistrée · 1 à retravailler/);
     await card.locator('.progress-review summary').click();
     await card.locator('.progress-review [data-progress-review]').click();
@@ -963,21 +992,25 @@ try {
     await progressPage.locator('[data-practice-start]').click();
     const ids=await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id));
     await progressPage.locator('#nav [data-nav=progress]').click();
+    await progressPage.locator('[data-progress-tab=domaines]').click();
     await card.locator('.progress-domain-next [data-progress-review]').click();
     assert.deepEqual(await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id)),ids,'recommendation must not overwrite running session');
-    await progressPage.goto(base+'linux/?view=progress');
+    await progressPage.goto(base+'linux/?view=progress&onglet=domaines');
     assert.match(await card.innerText(),/1 à retravailler/);
     assert.equal(await progressPage.evaluate(()=>window.ECE_PROGRESS.summary(state,COMMANDS.length).xp),25);
     // Cartographie, calendrier et reprise exacte de la session en cours.
+    await progressPage.locator('[data-progress-tab=competences]').click();
     assert.equal(await progressPage.locator('[data-competence]').count(),6);
     await progressPage.locator('#competence-domain').selectOption('7');
     assert.ok(await progressPage.locator('[data-competence]').evaluateAll(cards=>cards.every(c=>c.dataset.competence.startsWith('C-P7-'))));
+    await progressPage.locator('[data-progress-tab=revisions]').click();
     assert.equal(await progressPage.locator('[data-plan-day]').count(),7);
     await progressPage.locator('#revision-capacity').selectOption('5');
     await progressPage.locator('#revision-domain').selectOption('1');
     await progressPage.reload();
     assert.equal(await progressPage.locator('#revision-capacity').inputValue(),'5');
     assert.equal(await progressPage.locator('#revision-domain').inputValue(),'1');
+    await progressPage.locator('[data-progress-tab=overview]').click();
     await progressPage.locator('[data-practice-resume]').click();
     assert.deepEqual(await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id)),ids);
     const first=await progressPage.evaluate(()=>({q:practiceState.session.questions[0],order:practiceState.session.orders[practiceState.session.questions[0].id]}));
@@ -996,7 +1029,7 @@ try {
     assert.equal(await progressPage.evaluate(()=>practiceState.session.index),1);
     progressPage.once('dialog',d=>d.accept());await progressPage.locator('[data-practice-discard]').click();
     assert.equal(await progressPage.evaluate(()=>practiceState.session),null);
-    await progressPage.evaluate(({id})=>{const r=state.revisionRecords[id];r.last=window.ECE_REVISION.addDays(window.ECE_REVISION.day(new Date()),-1);r.due=window.ECE_REVISION.day(new Date());goto('progress')},fixture);
+    await progressPage.evaluate(({id})=>{const r=state.revisionRecords[id];r.last=window.ECE_REVISION.addDays(window.ECE_REVISION.day(new Date()),-1);r.due=window.ECE_REVISION.day(new Date());goto('progress','revisions')},fixture);
     await progressPage.locator('[data-review-start]').click();
     assert.equal(await progressPage.evaluate(()=>practiceState.session.mode),'review');
     assert.deepEqual(await progressPage.evaluate(()=>practiceState.session.questions.map(q=>q.id)),[fixture.id]);
@@ -1007,6 +1040,9 @@ try {
     await progressPage.locator('[data-practice-next]').click();
     assert.equal(await progressPage.evaluate(id=>state.revisionRecords[id].due,fixture.id),await progressPage.evaluate(()=>window.ECE_REVISION.addDays(window.ECE_REVISION.day(new Date()),1)));
     await progressPage.locator('[data-practice-new]').click();
+    await progressPage.locator('[data-progress-tab=revisions]').click();
+    assert.equal(await progressPage.locator('[data-plan-day]').count(),7);
+    await progressPage.locator('#nav [data-nav=practice]').click();
     await progressPage.locator('[data-practice-mode="exam"]').click();
     await progressPage.locator('#practice-part').selectOption('1');await progressPage.locator('#practice-duration').selectOption('15');await progressPage.locator('[data-practice-start]').click();
     const deadline=await progressPage.evaluate(()=>practiceState.session.deadline);
@@ -1021,7 +1057,10 @@ try {
     assert.equal(await progressPage.evaluate(()=>state.practiceHistory.length),0);
     assert.equal(await progressPage.evaluate(()=>Object.keys(state.revisionRecords).length),0);
     assert.equal(await progressPage.evaluate(()=>practiceState.session),null);
+    await progressPage.locator('[data-progress-tab=domaines]').click();
     assert.equal(await progressPage.locator('.progress-review').count(),0);
+    await progressPage.goto(base+'linux/?view=progress&onglet=invalide');
+    assert.equal(await progressPage.locator('[data-progress-tab=overview]').getAttribute('aria-pressed'),'true');
     assert.deepEqual(progressErrors,[]);
     await progressPage.close();
     // Préparer une seconde matière sans publier de cours fictif ni modifier le catalogue réel.

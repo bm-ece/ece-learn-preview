@@ -1456,3 +1456,11 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .progress-domain-grid.is-single{grid-template-columns:minmax(0,1fr)}
 .progress-domain-grid.is-single>.progress-domain{grid-row:auto;grid-template-rows:auto auto 1fr auto auto}
 @media(max-width:650px){.progress-domain-filter{flex:1 1 100%}}
+
+/* Phase 5.9 : sous-navigation Progression, même langage graphique que la bibliothèque. */
+.progress-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:min(100%,760px);padding:5px;margin-top:18px;background:var(--bg);border:1px solid var(--line);border-radius:13px;position:relative;z-index:1}
+.progress-tabs button{min-width:0;padding:12px 10px;background:transparent;border:1px solid transparent;color:var(--muted);font-weight:600;white-space:normal;line-height:1.35}
+.progress-tabs button:hover{border-color:var(--line);background:var(--p)}
+.progress-tabs button.selected{background:var(--p2);border-color:var(--ece-turquoise);color:var(--ece-cream);box-shadow:inset 0 -2px 0 var(--ece-turquoise)}
+#progress-panel>.actions{margin-top:16px}
+@media(max-width:600px){.progress-tabs{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.progress-tabs button{padding:10px 6px;font-size:12px}}
