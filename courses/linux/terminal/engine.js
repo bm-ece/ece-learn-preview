@@ -1,5 +1,63 @@
 // Moteur Linux extrait sans modification de comportement.
 function isRunnable(x){return /^(pwd|ls|cd|cat|head|tail|grep|cut|sort|uniq|wc|awk|sed|tee|xargs|echo|printf|touch|mkdir|cp|mv|rm|file|stat|du|df|man|whoami|id|chmod|chown|chgrp|umask|ln|ps|top|htop|kill|jobs|free|vmstat|uptime|ip|ping|ss|dig|nslookup|systemctl|journalctl|docker|busybox|sysctl|mount|lsblk|traceroute|ssh|true|false)\b/.test(x)}
+// Vue uniquement : l’exploration ne modifie ni le système de fichiers ni cwd.
+const terminalTreeOpen=new Set(['/','/data','/etc','/home','/home/student']);
+let terminalTreePreviousPaths=null,terminalTreePreviousCwd=null;
+function terminalTreeParent(path){return path.slice(0,path.lastIndexOf('/'))||'/'}
+function terminalTreeReveal(path){
+  for(let parent=terminalTreeParent(path);;parent=terminalTreeParent(parent)){
+    if(state.fs[parent]?.dir)terminalTreeOpen.add(parent);
+    if(parent==='/')break;
+  }
+}
+function terminalTreeReset(){
+  terminalTreeOpen.clear();
+  for(const path of ['/','/data','/etc','/home','/home/student'])terminalTreeOpen.add(path);
+  terminalTreePreviousPaths=null;terminalTreePreviousCwd=null;
+}
+function terminalTreeView(){
+  const paths=Object.keys(state.fs).sort((a,b)=>a.localeCompare(b,'fr'));
+  const currentPaths=new Set(paths);
+  for(const path of terminalTreeOpen)if(!state.fs[path]?.dir)terminalTreeOpen.delete(path);
+  if(terminalTreePreviousCwd!==state.cwd){
+    terminalTreeReveal(state.cwd);
+    if(state.fs[state.cwd]?.dir)terminalTreeOpen.add(state.cwd);
+  }
+  if(terminalTreePreviousPaths)for(const path of paths)if(!terminalTreePreviousPaths.has(path))terminalTreeReveal(path);
+  terminalTreePreviousPaths=currentPaths;terminalTreePreviousCwd=state.cwd;
+  const children=new Map(),roots=[];
+  for(const path of paths){
+    const parent=terminalTreeParent(path);
+    if(path==='/'||!state.fs[parent]?.dir){roots.push(path);continue}
+    if(!children.has(parent))children.set(parent,[]);
+    children.get(parent).push(path);
+  }
+  const sortNodes=list=>list.sort((a,b)=>Number(!!state.fs[b]?.dir)-Number(!!state.fs[a]?.dir)||a.localeCompare(b,'fr'));
+  let nextId=0;
+  function node(path,detached=false){
+    const directory=!!state.fs[path]?.dir,current=path===state.cwd&&directory;
+    const label=path==='/'||detached?path:path.slice(path.lastIndexOf('/')+1);
+    const icon='<span aria-hidden="true" class="fs-icon '+(directory?'fs-icon-folder':'fs-icon-file')+'"></span>';
+    const name='<span class="fs-name">'+esc(label)+'</span>';
+    const pathAttr=' title="'+esc(path)+'"';
+    if(!directory)return '<li><div class="fs-row fs-file" data-fs-path="'+esc(path)+'"'+pathAttr+'><span class="fs-caret-space" aria-hidden="true"></span>'+icon+name+'</div></li>';
+    const id='fs-children-'+(++nextId),open=terminalTreeOpen.has(path);
+    const badge=current?'<span class="fs-current-badge">Courant</span>':'';
+    const list=sortNodes(children.get(path)||[]);
+    return '<li><button type="button" class="fs-row fs-folder'+(current?' fs-current':'')+'" data-fs-toggle="'+esc(path)+'" aria-expanded="'+open+'" aria-controls="'+id+'"'+(current?' aria-current="location"':'')+pathAttr+'><span class="fs-caret" aria-hidden="true"></span>'+icon+name+badge+'</button><ul id="'+id+'" class="fs-children"'+(open?'':' hidden')+'>'+(list.length?list.map(child=>node(child)).join(''):'<li class="fs-empty">Dossier vide</li>')+'</ul></li>';
+  }
+  const root=roots.includes('/')?node('/'):'';
+  const detached=roots.filter(p=>p!=='/');
+  return '<div class="fs-current-line"><span>Répertoire courant</span><code>'+esc(state.cwd)+'</code>'+(state.fs[state.cwd]?.dir?'':'<span class="small muted">Répertoire absent du système de fichiers virtuel.</span>')+'</div><div class="fs-tree" id="fs-tree" role="region" aria-label="Arborescence du système de fichiers virtuel" tabindex="0"><ul class="fs-root">'+root+'</ul>'+(detached.length?'<p class="fs-detached-label">Entrées sans répertoire parent dans la simulation</p><ul class="fs-root">'+sortNodes(detached).map(path=>node(path,true)).join('')+'</ul>':'')+(!root&&!detached.length?'<p class="muted small">Aucune entrée.</p>':'')+'</div>';
+}
+function terminalTreeToggle(button){
+  const path=button.dataset.fsToggle;
+  const children=document.getElementById(button.getAttribute('aria-controls'));
+  if(!children||!state.fs[path]?.dir)return;
+  const open=button.getAttribute('aria-expanded')!=='true';
+  if(open)terminalTreeOpen.add(path);else terminalTreeOpen.delete(path);
+  button.setAttribute('aria-expanded',String(open));children.hidden=!open;
+}
 function terminalView(){
   return `<div class="hero"><div class="eyebrow">TERMINAL PÉDAGOGIQUE ISOLÉ</div><h1>Expérimente sans risque.</h1>` +
     `<p class="muted">Le système de fichiers est fictif, mais les commandes prises en charge agissent sur son état. Les pipelines, les redirections, la navigation et plusieurs outils de traitement de texte sont interprétés localement. Aucune commande ne touche à ton ordinateur.</p>` +
@@ -7,8 +65,8 @@ function terminalView(){
     `<div class="split"><div><div class="terminal"><div class="termbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">student@ece-learn — bash simulé</span></div>` +
     `<div class="termout" id="termout">${esc(state.termLog)}</div>` +
     `<div class="termline"><span id="prompt">student@ece-os:${esc(state.cwd)}$</span><input id="cmd" spellcheck="false" autocomplete="off" aria-label="Commande du terminal" placeholder="Tape une commande puis Entrée"></div></div>` +
-    `<p class="muted small">Astuce : ↑ et ↓ parcourent l'historique. Tape <code>help</code> pour afficher les commandes reconnues.</p></div><div><div class="card"><h3>🗂️ Système de fichiers virtuel</h3><p class="muted small">Ces fichiers existent dans le navigateur et sont conservés localement.</p>` +
-    `<div class="code" style="max-height:320px;overflow:auto">${Object.keys(state.fs).sort().map(k=>`${state.fs[k].dir?'📁':'📄'} ${k}`).join('\n')}</div></div>` +
+    `<p class="muted small">Astuce : ↑ et ↓ parcourent l'historique. Tape <code>help</code> pour afficher les commandes reconnues.</p></div><div><div class="card"><h3>Système de fichiers virtuel</h3><p class="muted small">Ces fichiers existent dans le navigateur et sont conservés localement. Déplie les dossiers pour les explorer ; utilise <code>cd</code> dans le terminal pour changer de répertoire.</p>` +
+    `${terminalTreeView()}</div>` +
     `<div class="card" style="margin-top:14px"><h3>Idées de manipulations</h3><div class="code">ls -la /etc\ncat /var/log/app.log\ngrep ERROR /var/log/app.log | wc -l\ncut -d: -f1 /etc/passwd\nsort /data/names.txt | uniq -c\necho bonjour > /tmp/message.txt\ncat /tmp/message.txt</div></div></div></div>`
 }
 function normPath(p){p=p||'.';if(p==='~')p='/home/student';if(p.startsWith('~/'))p='/home/student/'+p.slice(2);let arr=[];for(let part of (p.startsWith('/')?p:state.cwd+'/'+p).split('/')){if(!part||part==='.')continue;if(part==='..')arr.pop();else arr.push(part)}return '/'+arr.join('/')}

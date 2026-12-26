@@ -27,8 +27,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=phase5-20261226-onglets"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=phase5-20261226-onglets"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=terminal-20261226-arbre"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=terminal-20261226-arbre"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 32);
@@ -96,6 +96,31 @@ check('Interactive entry points remain present', () => {
     assert.match(read(path), new RegExp(String.raw`function\s+${name}\s*\(`), name);
   }
   assert.match(app, /\brender\(\);/);
+});
+
+check('Terminal tree is hierarchical, escaped and read-only; command mutations are reflected', () => {
+  const context={window:{},LABS:undefined,esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),TextEncoder};
+  runInNewContext(read('courses/linux/terminal/fs.js'),context);
+  context.window.ECE_LINUX_LABS=Array.from({length:7},()=>({}));
+  runInNewContext('const state={fs:window.ECE_LINUX_INITIAL_FS,cwd:"/home/student"};'+read('courses/linux/terminal/engine.js'),context);
+  const original=runInNewContext('JSON.stringify(state)',context);
+  const initial=runInNewContext('terminalTreeView()',context);
+  assert.match(initial,/data-fs-toggle="\/home\/student"[^>]+aria-current="location"/);
+  assert.match(initial,/title="\/etc\/passwd"/);
+  assert.equal(runInNewContext('JSON.stringify(state)',context),original);
+  runInNewContext('terminalTreeOpen.delete("/etc");execute("pwd")',context);
+  assert.match(runInNewContext('terminalTreeView()',context),/data-fs-toggle="\/etc" aria-expanded="false"/);
+  runInNewContext('execute("cd /var/log");execute("mkdir -p /tmp/audit");execute("touch /tmp/audit/<test>")',context);
+  const changed=runInNewContext('terminalTreeView()',context);
+  assert.match(changed,/data-fs-toggle="\/var\/log"[^>]+aria-current="location"/);
+  assert.match(changed,/data-fs-toggle="\/tmp\/audit" aria-expanded="true"/);
+  assert.match(changed,/data-fs-path="\/tmp\/audit\/&lt;test&gt;"/);
+  assert.ok(!changed.includes('<test>'));
+  runInNewContext('execute("rm -r /tmp/audit");execute("touch /missing/file")',context);
+  const removed=runInNewContext('terminalTreeView()',context);
+  assert.ok(!removed.includes('/tmp/audit'));
+  assert.match(removed,/Entrées sans répertoire parent/);
+  assert.match(removed,/data-fs-path="\/missing\/file"/);
 });
 
 check('No missing local stylesheet or image references', () => {

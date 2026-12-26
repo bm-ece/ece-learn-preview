@@ -35,3 +35,11 @@ Les tests automatisés sur des formats ordinateur et mobile ne remplacent pas la
 5. Accord explicite avant toute modification du site officiel de test.
 
 **Important :** un site techniquement accessible sur GitHub Pages n'est pas pour autant livré aux étudiants. La décision de livraison est distincte et reste à prendre.
+
+
+### Terminal — arborescence virtuelle (recette complémentaire)
+
+- Racine `/`, dossiers repliables avec commandes natives au clavier, fichiers indentés, chemin absolu au survol et répertoire courant distingué.
+- Un clic sur un dossier ne lance aucune commande et ne modifie ni le répertoire courant, ni les fichiers, ni l’historique.
+- Vérifier `cd`, `mkdir -p`, `touch`, `cp`, `mv` et `rm` ; les nouvelles entrées sont révélées et les anciennes disparaissent. Les branches volontairement repliées restent fermées lors d’une commande sans modification de leur contenu. Les entrées sans parent, possibles dans le moteur simplifié, sont signalées à part plutôt que de présenter un dossier fictif supplémentaire.
+- Aucun changement des commandes interprétées, du stockage de progression ou du contenu de l’Atelier Bash.

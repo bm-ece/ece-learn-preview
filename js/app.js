@@ -726,6 +726,7 @@ function render(){
   navRender();
   syncFloatingStatus();
   let app=$('app');
+  const treeScroll=state.view==='terminal'?$('fs-tree')?.scrollTop:0;
   app.innerHTML=state.view==='home'?home()
     :state.view==='catalog'?catalog()
     :state.view==='learn'?lesson()
@@ -745,7 +746,8 @@ function render(){
   if(state.view==='terminal'){
     let o=$('termout');
     o.scrollTop=o.scrollHeight;
-    $('cmd').focus();
+    $('cmd').focus({preventScroll:true});
+    if(treeScroll)$('fs-tree').scrollTop=treeScroll;
   }
   if(state.view==='lab'){
     let o=$('labout');
@@ -763,6 +765,7 @@ document.addEventListener('click',e=>{
   let b=e.target.closest('button');
   if(!b)return;
   let d=b.dataset;
+  if(d.fsToggle!==undefined){terminalTreeToggle(b);return}
   if(d.progressTab&&progressTabs.includes(d.progressTab)){if(state.view!=='progress'||state.progressTab!==d.progressTab)goto('progress',d.progressTab);document.querySelector('[data-progress-tab="'+d.progressTab+'"]')?.focus({preventScroll:true});return}
   if(handleEnrichmentClick(d))return;
   if(d.progressSim&&simulatorExists(d.progressSim)){
@@ -813,7 +816,7 @@ document.addEventListener('click',e=>{
   else if(d.projectAnswer!==undefined){answerLabProject(state.lab,+d.projectAnswer)}
   else if(d.projectExport){exportLabProject()}
   else if(d.clear){state.termLog='';render()}
-  else if(d.resetfs){if(confirm('Réinitialiser les fichiers virtuels ?')){state.fs=JSON.parse(JSON.stringify(initialFS));save();render()}}
+  else if(d.resetfs){if(confirm('Réinitialiser les fichiers virtuels ?')){state.fs=JSON.parse(JSON.stringify(initialFS));terminalTreeReset();save();render()}}
   else if(d.script)runScript();
   else if(d.preset){state.scriptSource=d.preset==='backup'?'#!/usr/bin/env bash\n# Démonstration de sauvegarde\nSOURCE=/home/student\necho "Sauvegarde de $SOURCE"\nfor f in notes logs docs; do\n  echo "Copie de $f"\ndone\necho "Terminé"':'#!/usr/bin/env bash\n# Monitoring pédagogique\necho "Rapport de supervision"\nfree -h\nuptime\necho "Analyse terminée"';render()}
   else if(d.export)download('script_ece_learn_linux.sh',$('script').value);
