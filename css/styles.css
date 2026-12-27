@@ -1,4 +1,4 @@
 /* Styles Linux : trois couches CSS, sans surcharge temporaire. */
 @import url('./tokens.css');
 @import url('./layout.css');
-@import url('./components.css?v=bash-20261226-atelier');
+@import url('./components.css?v=simulateurs-20261227-fenetre');

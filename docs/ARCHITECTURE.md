@@ -183,3 +183,8 @@ Phase 4.2 : `courses/linux/labs/cases-data.js` contient les 14 incidents et crit
 Phase 5 : `js/revision.js` contient les calculs purs de cartographie, répétition espacée, planning civil sur sept jours et validation des snapshots. Les clés locales additives `revisionLedger` (version 1, dernière observation par question), `revisionPrefs` (domaine et objectif) et `practiceSession` (version 1, identifiants, permutations, réponses, brouillon, échéance et durée) conservent le profil historique. La migration n'utilise que les observations datées des sessions antérieures ; aucune nouvelle observation n'est inventée. Les 100 derniers bilans restent conservés dans `practiceHistory`. L'export inclut le planning et l'éventuel brouillon ; la réinitialisation efface aussi ces clés. Le stockage est local, sans synchronisation ni garantie en cas d'effacement du navigateur. Les banques Moodle restent séparées.
 
 Progression : `?view=progress` ouvre la vue d'ensemble ; `onglet=domaines`, `onglet=competences` et `onglet=revisions` donnent accès directement aux autres sections. Les onglets utilisent l'historique du navigateur, sans modifier les clés du profil ni les calculs.
+
+
+### Navigation des simulateurs
+
+`?view=sim` est le catalogue seul, avec `domaine` facultatif. Les routes historiques `?view=sim&simulateur=…` ouvrent le détail dans un dialogue natif ; `mode` et le filtre restent supportés. L'état d'ouverture et la position du catalogue sont des données de navigation (historique du navigateur), non des acquis pédagogiques. Les modèles et leur persistance restent indépendants.

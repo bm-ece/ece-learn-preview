@@ -32,7 +32,7 @@ const state={
   scriptOutput:'',
   bashTab:'free',bashDomain:0,bashActivity:'',bashMode:'explicit',bashExecutable:false,bashResult:null,bashDrafts:Object.create(null),
   scriptSource:'#!/usr/bin/env bash\n# Script de découverte\nNOM=Linux\necho "Bonjour $NOM"\nfor x in 1 2 3; do\n  echo "Étape $x"\ndone',
-  sim:'process',
+  sim:'process',simOpen:false,
   simMode:'experiment',
   mission:DIAGNOSTIC_MISSIONS[0].id,
   simExplored:new Set(Array.isArray(persisted.simExplored)?persisted.simExplored.filter(simulatorExists):[]),
@@ -744,6 +744,7 @@ function render(){
     :state.view==='sim'?simView()
     :state.view==='missions'?missionView():progressView();
   if(isCollectionView(state.view))filterCards();
+  if(state.view==='sim'&&state.simOpen)presentSimDialog();
   if(state.view==='terminal'){
     let o=$('termout');
     o.scrollTop=o.scrollHeight;
@@ -771,7 +772,7 @@ document.addEventListener('click',e=>{
   if(d.progressTab&&progressTabs.includes(d.progressTab)){if(state.view!=='progress'||state.progressTab!==d.progressTab)goto('progress',d.progressTab);document.querySelector('[data-progress-tab="'+d.progressTab+'"]')?.focus({preventScroll:true});return}
   if(handleEnrichmentClick(d))return;
   if(d.progressSim&&simulatorExists(d.progressSim)){
-    state.sim=d.progressSim;state.simDomain=SIMULATORS.find(s=>s.id===d.progressSim).part;state.simMode='challenge';goto('sim');return;
+    openSimulator(d.progressSim,'challenge',SIMULATORS.find(s=>s.id===d.progressSim).part);return;
   }
   if(handleSimClick(d,b))return;
   if(d.collectionTab){
@@ -897,7 +898,7 @@ function syncFooterAtEnd(){
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFooterAtEnd,{passive:true});
 if(mainScrollPane&&typeof mainScrollPane.addEventListener==='function')mainScrollPane.addEventListener('scroll',syncFloatingStatus,{passive:true});
 if(typeof window.addEventListener==='function')window.addEventListener('resize',syncFooterAtEnd);
-const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.labCase=initialRoute.labCase;state.labCaseDomain=initialRoute.labCaseDomain;state.sim=initialRoute.sim;state.simDomain=initialRoute.simDomain;state.simMode=initialRoute.simMode;state.mission=initialRoute.mission;state.conceptId=initialRoute.conceptId;state.progressTab=initialRoute.progressTab;}window.history.replaceState(routeSnapshot(),'',routeURL(routeSnapshot()));
+const initialRoute=routeFromURL();if(initialRoute){state.view=initialRoute.view;state.active=initialRoute.active;state.domain=initialRoute.domain;state.lab=initialRoute.lab;state.labCase=initialRoute.labCase;state.labCaseDomain=initialRoute.labCaseDomain;state.sim=initialRoute.sim;state.simOpen=initialRoute.simOpen;state.simDomain=initialRoute.simDomain;state.simMode=initialRoute.simMode;state.mission=initialRoute.mission;state.conceptId=initialRoute.conceptId;state.progressTab=initialRoute.progressTab;}window.history.replaceState({...window.history.state,...routeSnapshot()},'',routeURL(routeSnapshot()));
 resumePractice(persisted.practiceSession);
 render();
 syncFooterAtEnd();
