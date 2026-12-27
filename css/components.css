@@ -1286,7 +1286,9 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .sim-progress-summary strong{color:var(--cyan)}
 .sim-progress-summary>span{padding:0 4px}
 .sim-card-status,.sim-status-badge{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;line-height:1.3;color:var(--muted);background:var(--bg);white-space:nowrap}
-.sim-card-status{margin-top:auto;max-width:100%}
+.sim-card-heading{display:flex;align-items:center;justify-content:space-between;align-self:stretch;gap:6px;min-width:0}
+.sim-card-heading .sim-domain{flex:none}
+.sim-card-status{align-self:center;max-width:100%}
 [data-sim-status="explored"]{color:var(--cyan);border-color:#397F83;background:#103E43}
 [data-sim-status="validated"]{color:var(--green);border-color:#438D78;background:#123D35}
 .sim-mode-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin:14px 0 20px;max-width:730px}
@@ -1537,7 +1539,7 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 
 
 /* Fenêtre de découverte des simulateurs : même palette ECE, contenu défilant indépendant. */
-.sim-card-action{color:var(--cyan);font-size:13px;font-weight:700;line-height:1.35}
+.sim-card-action{color:var(--cyan);font-size:13px;font-weight:700;line-height:1.35;margin-top:auto;padding-top:4px}
 .sim-dialog{box-sizing:border-box;width:min(1120px,calc(100vw - 48px));max-width:100%;height:auto;max-height:calc(100dvh - 48px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;color:var(--fg);background:var(--bg);border:1px solid var(--cyan);border-radius:16px;box-shadow:0 24px 80px #0009}
 .sim-dialog::backdrop{background:rgba(3,18,21,.78)}
 .sim-dialog-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;background:var(--p);border-bottom:1px solid var(--line)}

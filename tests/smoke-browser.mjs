@@ -727,6 +727,22 @@ try {
     assert.equal(await page.locator('.sim-card-action').count(),44);
     assert.ok((await page.locator('.sim-card-action').allTextContents()).every(x=>x==='Découvrir →'));
     assert.equal(await page.locator('.sim-nav [data-sim-card-status]').count(),44);
+    // Les badges doivent rester en face du domaine, sans recouvrement, y compris sur mobile.
+    assert.equal(await catalogCards.locator('.sim-card-heading').count(),44);
+    const cardLayout=await catalogCards.evaluateAll(cards=>cards.map(card=>{
+      const head=card.querySelector('.sim-card-heading').getBoundingClientRect();
+      const p=card.querySelector('.sim-domain').getBoundingClientRect();
+      const badge=card.querySelector('.sim-card-status').getBoundingClientRect();
+      const title=card.querySelector('strong').getBoundingClientRect();
+      const action=card.querySelector('.sim-card-action').getBoundingClientRect();
+      const desc=card.querySelector('.sim-nav-desc').getBoundingClientRect();
+      const c=card.getBoundingClientRect();
+      return Math.abs((p.top+p.bottom)/2-(badge.top+badge.bottom)/2)<2
+        && p.right<=badge.left&&Math.abs(head.right-badge.right)<2
+        && badge.right<=c.right&&head.bottom<=title.top&&desc.bottom<=action.top&&action.bottom<=c.bottom;
+    }));
+    assert.ok(cardLayout.every(Boolean),label+': badge beside domain and action below description');
+
     assert.ok((await page.locator('.sim-nav [data-sim-card-status]').allTextContents()).every(x=>['Non exploré','Exploré','Validé'].includes(x)));
     assert.equal(await page.locator('[data-sim-card-status="permissions"]').innerText(),'Non exploré');
     assert.equal(await page.locator('[data-sim-card-status="permissions"]').getAttribute('data-sim-status'),'unexplored');
