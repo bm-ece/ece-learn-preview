@@ -98,7 +98,10 @@ const SIM_TRANSFER={
 const SIM_MODES=['discovery','experiment','challenge'];
 const simModeLabels={discovery:'Découverte',experiment:'Expérimentation',challenge:'Défi'};
 const challengeRuns={};
-const simulatorProgress=id=>state.simValidated?.has(id)?'Validé':state.simExplored?.has(id)?'Exploré':'À découvrir';
+const simulatorStatus=id=>state.simValidated?.has(id)?'validated':state.simExplored?.has(id)?'explored':'unexplored';
+const simStatusLabels={unexplored:'Non exploré',explored:'Exploré',validated:'Validé'};
+const simulatorProgress=id=>simStatusLabels[simulatorStatus(id)];
+function updateSimStatus(el,id){el.dataset.simStatus=simulatorStatus(id);el.textContent=simulatorProgress(id);}
 function recordSimulationExploration(id){
  if(!state.simExplored.has(id)){state.simExplored.add(id);save();}
 }
@@ -152,6 +155,6 @@ function updateSimProgressUI(){
  const a=document.querySelector('[data-sim-validated-count]'),b=document.querySelector('[data-sim-explored-count]');
  if(a)a.textContent=state.simValidated.size+'/'+SIMULATORS.length;
  if(b)b.textContent=state.simExplored.size+'/'+SIMULATORS.length;
- for(const el of document.querySelectorAll('[data-sim-card-status]'))el.textContent=simulatorProgress(el.dataset.simCardStatus);
- const current=document.querySelector('[data-sim-panel-status]');if(current)current.textContent=simulatorProgress(state.sim);
+ for(const el of document.querySelectorAll('[data-sim-card-status]'))updateSimStatus(el,el.dataset.simCardStatus);
+ const current=document.querySelector('[data-sim-panel-status]');if(current)updateSimStatus(current,state.sim);
 }

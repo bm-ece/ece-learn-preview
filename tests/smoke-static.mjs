@@ -27,7 +27,7 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=simulateurs-20261227-fenetre"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=simulateurs-20261227-statuts"'), true);
   assert.equal(html.includes('src="../js/app.js?v=simulateurs-20261227-fenetre"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
@@ -671,6 +671,8 @@ check('Phase 3: 44 discovery guides and challenges, 7 cross-domain missions and 
    assert.equal(g.length,6);assert.ok(g[0].length>40&&g[1].length>30&&g[2].length>20&&g[5].length>20);
    assert.equal(new Set(g[3]).size,3);assert.ok(g[4]>=0&&g[4]<3);
    assert.ok(!prompts.has(g[2]));prompts.add(g[2]);
+   assert.equal(simulatorStatus(id),'unexplored');assert.equal(simulatorProgress(id),'Non exploré');
+   recordSimulationExploration(id);assert.equal(simulatorStatus(id),'explored');assert.equal(simulatorProgress(id),'Exploré');
    assert.equal(challengeAnswer(id,-1),false);
    assert.equal(challengeAnswer(id,(g[4]+1)%3),false);assert.equal(state.simValidated.has(id),false);
    assert.equal(challengeAnswer(id,g[4]),true);assert.equal(state.simValidated.has(id),false);
@@ -679,6 +681,8 @@ check('Phase 3: 44 discovery guides and challenges, 7 cross-domain missions and 
    const t=SIM_TRANSFER[id];assert.equal(t.length,4);assert.equal(t[1].length,3);assert.ok(t[1][t[2]]&&t[3].length>20);
    assert.equal(challengeAnswer(id,(t[2]+1)%3),false);assert.equal(state.simValidated.has(id),false);
    assert.equal(challengeAnswer(id,t[2]),true);assert.ok(state.simValidated.has(id)&&state.simExplored.has(id));
+   assert.equal(simulatorStatus(id),'validated');assert.equal(simulatorProgress(id),'Validé');
+   const badge={dataset:{}};updateSimStatus(badge,id);assert.equal(badge.dataset.simStatus,'validated');assert.equal(badge.textContent,'Validé');
  }
  assert.equal(state.simValidated.size,44);
  assert.equal(Object.keys(SIM_TRANSFER).length,44);

@@ -726,6 +726,11 @@ try {
     assert.equal(await catalogCards.count(),44,`${label}: forty-four simulator choices`);
     assert.equal(await page.locator('.sim-card-action').count(),44);
     assert.ok((await page.locator('.sim-card-action').allTextContents()).every(x=>x==='Découvrir →'));
+    assert.equal(await page.locator('.sim-nav [data-sim-card-status]').count(),44);
+    assert.ok((await page.locator('.sim-nav [data-sim-card-status]').allTextContents()).every(x=>['Non exploré','Exploré','Validé'].includes(x)));
+    assert.equal(await page.locator('[data-sim-card-status="permissions"]').innerText(),'Non exploré');
+    assert.equal(await page.locator('[data-sim-card-status="permissions"]').getAttribute('data-sim-status'),'unexplored');
+
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
     const closeSim=async()=>{if(await opened.count()){await page.locator('[data-sim-close]').click();await opened.waitFor({state:'detached'});}};
@@ -789,6 +794,10 @@ try {
     await page.locator('[data-perm="1"]').selectOption('0');
     await page.locator('[data-perm="2"]').selectOption('0');
     assert.equal(await page.evaluate(() => state.perm), '700', `${label}: permissions selection updates state`);
+    assert.equal(await page.locator('[data-sim-card-status="permissions"]').innerText(),'Exploré');
+    assert.equal(await page.locator('[data-sim-card-status="permissions"]').getAttribute('data-sim-status'),'explored');
+    assert.equal(await page.locator('[data-sim-panel-status]').innerText(),'Exploré');
+
     assert.ok((await page.locator('#simcontent').innerText()).includes('chmod 700 fichier.txt'), `${label}: octal permissions rendered`);
     await openSim('memory');
     await page.locator('#ram').fill('92');
@@ -990,6 +999,10 @@ try {
       await page.locator('[data-sim-answer="'+second+'"]').click();
       assert.match(await page.locator('.sim-feedback').innerText(),/Défi réussi/);
       assert.equal(await page.locator('[data-sim-panel-status]').innerText(),'Validé');
+      assert.equal(await page.locator('[data-sim-panel-status]').getAttribute('data-sim-status'),'validated');
+      assert.equal(await page.locator('[data-sim-card-status="'+id+'"]').innerText(),'Validé');
+      assert.equal(await page.locator('[data-sim-card-status="'+id+'"]').getAttribute('data-sim-status'),'validated');
+
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': challenge overflow '+id);
     }
     await page.reload();

@@ -1285,7 +1285,10 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .sim-progress-summary{font-size:13px;color:var(--muted)}
 .sim-progress-summary strong{color:var(--cyan)}
 .sim-progress-summary>span{padding:0 4px}
-.sim-card-status{font-size:11px;color:var(--cyan);margin-top:auto;padding-top:5px}
+.sim-card-status,.sim-status-badge{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;line-height:1.3;color:var(--muted);background:var(--bg);white-space:nowrap}
+.sim-card-status{margin-top:auto;max-width:100%}
+[data-sim-status="explored"]{color:var(--cyan);border-color:#397F83;background:#103E43}
+[data-sim-status="validated"]{color:var(--green);border-color:#438D78;background:#123D35}
 .sim-mode-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin:14px 0 20px;max-width:730px}
 .sim-mode-bar button{min-width:0;white-space:normal;overflow-wrap:anywhere;border-color:transparent;background:transparent;padding:10px 8px}
 .sim-mode-bar button.selected,.sim-answer-list button.selected{border-color:var(--cyan);background:var(--p2);box-shadow:inset 0 0 0 1px var(--cyan)}

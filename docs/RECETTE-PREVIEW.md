@@ -60,3 +60,5 @@ Les tests automatisés sur des formats ordinateur et mobile ne remplacent pas la
 - Un clic sur une carte ouvre immédiatement un dialogue natif nommé par le simulateur, avec bouton Fermer toujours accessible ; la fenêtre est large sur ordinateur et plein écran sur mobile. Les trois modes (Découverte, Expérimentation, Défi) sont conservés.
 - Fermer ou Échap rétablit le filtre, la position du catalogue et le focus sur la carte d'origine. Le navigateur Précédent/Suivant referme/réouvre le simulateur. Un lien direct contenant `simulateur` (et éventuellement `mode`, `domaine`) ouvre la fenêtre au chargement ; les liens des fiches, des missions et de la progression restent fonctionnels.
 - Vérifier les 44 modèles, leurs défis, les compteurs d'exploration/validation, la persistance après rechargement, le focus clavier et l'absence de débordement horizontal. Aucun changement de contenu ni de calcul de progression.
+
+- Les badges « Non exploré », « Exploré » et « Validé » distinguent le statut de l’action « Découvrir → ». Le statut est également affiché dans la fenêtre et s’actualise lors d’une manipulation ou d’un défi réussi, sans modifier les règles de progression.
