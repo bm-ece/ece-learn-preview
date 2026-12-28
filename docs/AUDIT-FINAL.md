@@ -6,7 +6,7 @@
 
 - Sept domaines du syllabus ECE OS Linux S6 et les supports de cours LaTeX ; 14 titres de séances et activités/TP synchronisés avec [le syllabus officiel](https://github.com/bm-ece/ece-os-linux-s6/blob/main/public/syllabus.html).
 - Bibliothèque : 42 fiches conceptuelles et 79 pratiques ; identifiants, objectifs et références conservés.
-- Entraînement : 490 questions formatives, 70 par domaine ; banques Moodle officielles séparées et inchangées.
+- Entraînement : 490 questions formatives, 70 par domaine ; entraînement exclusivement formatif et indépendant des examens officiels. Les banques d’examen sont strictement exclues : aucun accès nécessaire, aucune modification, reproduction, importation ou référence vers leurs dépôts dans la plateforme.
 - 44 simulations, 44 défis, 7 missions, 7 laboratoires guidés, 7 ateliers et 14 diagnostics autonomes ; progression et révisions personnalisées.
 - Charte ECE 2026 : couleurs existantes, polices locales Funnel Display et Funnel Sans. Source : [Google Fonts](https://github.com/google/fonts/tree/main/ofl), licence SIL OFL dans assets/fonts/OFL.txt.
 

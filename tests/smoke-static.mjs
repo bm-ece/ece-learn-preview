@@ -906,3 +906,10 @@ check('Consolidation finale : terminal Linux comparatif, fichiers, stockage et p
  const r=spawnSync(process.execPath,['tests/consolidation.test.mjs'],{encoding:'utf8',timeout:30000});
  assert.equal(r.status,0,r.stderr||r.stdout);console.log(r.stdout.trim());
 });
+
+check('Entraînement : présentation exclusivement formative, sans référence externe aux examens',()=>{
+ const ui=read('components/enrichment.js');
+ assert.match(ui,/questions originales pour apprendre et s’entraîner/);
+ assert.match(ui,/ne constituent pas une note officielle/);
+ assert.doesNotMatch(ui,/moodle|question[-_ ]bank/i);
+});
