@@ -5,7 +5,7 @@ import { resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = resolve('.');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.ttf': 'font/ttf' };
 const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
@@ -41,6 +41,7 @@ try {
       }
     });
     await page.goto(base, { waitUntil: 'load' });
+    assert.equal(await page.evaluate(async () => {await document.fonts.ready;return [...document.fonts].some(f=>f.family==='Funnel Display'&&f.status==='loaded')&&[...document.fonts].some(f=>f.family==='Funnel Sans'&&f.status==='loaded')}),true,label+': authentic ECE fonts loaded');
     assert.equal(await page.locator('#courses .course').count(), 0, `${label}: no courses before level selection`);
     for (const level of ['ING1', 'ING2']) {
       await page.locator('#level').selectOption(level);
@@ -644,9 +645,9 @@ try {
     assert.equal(await treeFile('/tmp/audit-tree/renamed.txt').isVisible(),true);
     await cmd('rm -r /tmp/audit-tree');
     assert.equal(await folder('/tmp/audit-tree').count(),0);
-    await cmd('touch /tmp/<audit>');
+    await cmd("touch '/tmp/<audit>'");
     assert.equal(await treeFile('/tmp/<audit>').innerText(),'<audit>');
-    await cmd('rm /tmp/<audit>');
+    await cmd("rm '/tmp/<audit>'");
     await cmd('cd /home/student');
     assert.equal(await folder('/home/student').getAttribute('aria-current'),'location');
     assert.equal(await tree.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,label+': tree no horizontal overflow');

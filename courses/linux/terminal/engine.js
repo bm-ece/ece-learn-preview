@@ -1,4 +1,4 @@
-// Moteur Linux extrait sans modification de comportement.
+// Moteur Linux pédagogique : sous-ensemble interprété localement, pas un shell réel.
 function isRunnable(x){return /^(pwd|ls|cd|cat|head|tail|grep|cut|sort|uniq|wc|awk|sed|tee|xargs|echo|printf|touch|mkdir|cp|mv|rm|file|stat|du|df|man|whoami|id|chmod|chown|chgrp|umask|ln|ps|top|htop|kill|jobs|free|vmstat|uptime|ip|ping|ss|dig|nslookup|systemctl|journalctl|docker|busybox|sysctl|mount|lsblk|traceroute|ssh|true|false)\b/.test(x)}
 // Vue uniquement : l’exploration ne modifie ni le système de fichiers ni cwd.
 const terminalTreeOpen=new Set(['/','/data','/etc','/home','/home/student']);
@@ -72,22 +72,70 @@ function terminalView(){
 function normPath(p){p=p||'.';if(p==='~')p='/home/student';if(p.startsWith('~/'))p='/home/student/'+p.slice(2);let arr=[];for(let part of (p.startsWith('/')?p:state.cwd+'/'+p).split('/')){if(!part||part==='.')continue;if(part==='..')arr.pop();else arr.push(part)}return '/'+arr.join('/')}
 function entries(p){return Object.keys(state.fs).filter(x=>x!==p&&x.startsWith(p==='/'?'/':p+'/')&&!x.slice(p==='/'?1:p.length+1).includes('/'))}
 function tokenize(s){return (s.match(/"(?:\\.|[^"])*"|'[^']*'|[^\s]+/g)||[]).map(x=>x.replace(/^(['"])([\s\S]*)\1$/,'$2'))}
-function execute(line){
-  let out='',error='',status=0;
-  let cmd=line.trim();
-  if(!cmd)return {out:'',error:'',status:0};
-  if(/\$\(|`/.test(cmd))return {out:'',error:'Substitution de commandes non prise en charge dans ce simulateur.',status:2};
-  if(cmd==='clear')return {out:'__CLEAR__',error:'',status:0};
-  if(cmd==='history')return {out:state.history.map((x,i)=>`${i+1}  ${x}`).join('\n')+'\n',error:'',status:0};
-  if(cmd==='help')return {out:'Commandes interactives : pwd ls cd cat head tail grep cut sort uniq wc awk sed tee xargs echo printf touch mkdir cp mv rm file stat du df man whoami id chmod chown chgrp umask ln ps top htop kill jobs free vmstat uptime ip ping ss dig nslookup systemctl journalctl docker busybox sysctl mount lsblk traceroute ssh true false.\nPipes |, redirections > >> 2>, ; (séquences simples). Certaines commandes retournent des observations fictives.\n',error:'',status:0};
-  let stages=splitOutside(cmd,';');
-  for(let stage of stages){
-    let r=runPipeline(stage.trim());
-    out+=r.out;
-    error+=r.error;
-    status=r.status;
+// Analyse lexicale limitée et explicite : aucune évaluation de code.
+function terminalLex(source){
+ const tokens=[];let word='',active=false,plain=true,quote='';
+ const flush=()=>{if(active)tokens.push({word});word='';active=false;plain=true};
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(c==='\\'&&quote!=="'"){
+   if(i+1===source.length)throw Error('antislash final non pris en charge');
+   const n=source[++i];word+=quote==='"'&&!['"','\\','$','`'].includes(n)?'\\'+n:n;active=true;plain=false;continue;
   }
-  return {out,error,status};
+  if(quote){if(c===quote)quote='';else {if(quote==='"'&&c==='$'&&/[A-Za-z0-9_?{(@#*!$-]/.test(source[i+1]||''))throw Error('expansion de variable non simulée dans le terminal');word+=c}active=true;continue}
+  if(c==='"'||c==="'"){quote=c;active=true;plain=false;continue}
+  if(/\s/.test(c)){flush();continue}
+  if(c==='#'&&!active)break;
+  if(c==='&'||c==='`'||(c==='$'&&/[A-Za-z0-9_?{(@#*!$-]/.test(source[i+1]||'')))throw Error('opérateur ou substitution non pris en charge');
+  if(c==='|'||c===';'){flush();tokens.push({op:c});continue}
+  if(c==='>'||c==='<'){
+   let fd=c==='<'?0:1;
+   if(active&&plain&&/^\d+$/.test(word)){fd=Number(word);word='';active=false}else flush();
+   if(fd<0||fd>2||c==='<'&&fd!==0||c==='>'&&fd===0)throw Error('descripteur non pris en charge');
+   let op=c;
+   if(c==='>'&&source[i+1]==='>'){op='>>';i++}
+   if(c==='>'&&source[i+1]==='&'){
+    const dest=source[i+2];if(op!=='>'||!['1','2'].includes(dest)||/\d/.test(source[i+3]||''))throw Error('duplication de descripteur non prise en charge');
+    tokens.push({op:'dup',fd,dest:Number(dest)});i+=2;continue;
+   }
+   if(c==='<'&&source[i+1]==='<')throw Error('here-document non pris en charge');
+   tokens.push({op,fd});continue;
+  }
+  word+=c;active=true;
+ }
+ if(quote)throw Error('guillemet non fermé');
+ flush();return tokens;
+}
+function terminalParse(source){
+ const tokens=terminalLex(source),groups=[];let stages=[],words=[],redirs=[];
+ const finish=()=>{if(!words.length&&!redirs.length)throw Error('commande manquante');stages.push({words,redirs});words=[];redirs=[]};
+ for(let i=0;i<tokens.length;i++){
+  const t=tokens[i];if('word'in t){words.push(t.word);continue}
+  if(t.op==='|'||t.op===';'){finish();if(t.op===';'){groups.push(stages);stages=[]}continue}
+  if(t.op==='dup'){redirs.push(t);continue}
+  const next=tokens[++i];if(!next||!('word'in next))throw Error('nom de fichier attendu après '+t.op);
+  redirs.push({...t,path:next.word});
+ }
+ if(words.length||redirs.length)finish();else if(stages.length)throw Error('commande manquante après le pipe');
+ if(stages.length)groups.push(stages);return groups;
+}
+function terminalFileTarget(p){
+ const fs=state.fs;
+ if(!fs[terminalTreeParent(p)]?.dir)throw Error('répertoire parent absent : '+p);
+ if(fs[p]?.dir)throw Error('est un répertoire : '+p);
+ return p;
+}
+function execute(line){
+ let out='',error='',status=0;const cmd=line.trim();
+ if(!cmd)return {out,error,status};
+ if(cmd==='clear')return {out:'__CLEAR__',error:'',status:0};
+ if(cmd==='history')return {out:state.history.map((x,i)=>`${i+1}  ${x}`).join('\n')+'\n',error:'',status:0};
+ if(cmd==='help')return {out:'Commandes interactives : pwd ls cd cat head tail grep cut sort uniq wc awk sed tee xargs echo printf touch mkdir cp mv rm file stat du df man whoami id chmod chown chgrp umask ln ps top htop kill jobs free vmstat uptime ip ping ss dig nslookup systemctl journalctl docker busybox sysctl mount lsblk traceroute ssh true false.\nPipes |, redirections < > >> 2> 2>> 2>&1 1>&2, ; (séquences simples). Options limitées ; ps sans option présente un instantané fictif enrichi (PID, PPID, STAT, COMMAND), différent du ps réel sans option. Certaines autres commandes retournent des observations fictives.\n',error:'',status:0};
+ try{
+  const groups=terminalParse(cmd);
+  for(const stages of groups){const r=runPipeline(stages);out+=r.out;error+=r.error;status=r.status;}
+ }catch(e){return {out,error:error+'Simulation : '+e.message+'\n',status:2}}
+ return {out,error,status};
 }
 function splitOutside(str,sep){
   let result=[],start=0,q='',escNext=false;
@@ -101,28 +149,28 @@ function splitOutside(str,sep){
   result.push(str.slice(start));
   return result;
 }
-function runPipeline(text){
-  let parts=splitOutside(text,'|'),input='',err='',status=0;
-  for(let i=0;i<parts.length;i++){
-    let part=parts[i].trim();
-    let stderrFile=part.match(/\s+2>\s*(\S+)\s*$/);
-    if(stderrFile)part=part.slice(0,stderrFile.index);
-    let redirect=part.match(/\s*(>>|>)\s*(\S+)\s*$/);
-    if(redirect)part=part.slice(0,redirect.index);
-    let r=runSingle(part,input);
-    input=r.out;
-    status=r.status;if(stderrFile){state.fs[normPath(stderrFile[1])]={text:r.error.trimEnd()};}
-    else err+=r.error;if(redirect){
-      let p=normPath(redirect[2]);if(!state.fs[normPath('..')]&&p===''){}
-      if(redirect[1]==='>>')state.fs[p]={text:(state.fs[p]?.text||'')+input};
-      else state.fs[p]={text:input};
-      input='';
-    }
-  }
-  return {out:input,error:err,status};
+function runPipeline(stages){
+ let input='',err='',status=0;
+ for(const {words,redirs} of stages){
+  let pipe='',stdout=x=>{pipe+=x},stderr=x=>{err+=x},stdin=input;
+  try{
+   for(const r of redirs){
+    if(r.op==='dup'){if(r.fd===1)stdout=stderr;else stderr=stdout;continue}
+    const p=normPath(r.path);
+    if(r.fd===0){if(!state.fs[p]||state.fs[p].dir)throw Error('fichier absent ou répertoire : '+p);stdin=state.fs[p].text;continue}
+    terminalFileTarget(p);
+    if(r.op==='>'||!state.fs[p])state.fs[p]={text:''};
+    const write=x=>{state.fs[p].text+=x};
+    if(r.fd===1)stdout=write;else stderr=write;
+   }
+   const result=runSingle('',stdin,words);stdout(result.out);stderr(result.error);status=result.status;
+  }catch(e){stderr('Simulation : '+e.message+'\n');status=1}
+  input=pipe;
+ }
+ return {out:input,error:err,status};
 }
-function runSingle(text,stdin){
-  let a=tokenize(text),c=(a.shift()||'').toLowerCase(),
+function runSingle(text,stdin,words){
+  let a=words?[...words]:tokenize(text),c=a.shift()||'',
     opts=a.filter(x=>x.startsWith('-')),
     args=a.filter(x=>!x.startsWith('-')),
     first=args[0],
@@ -132,125 +180,173 @@ function runSingle(text,stdin){
     ok=(s='')=>({out:String(s),error:'',status:0}),
     read=(p)=>{let f=fs[normPath(p)];return f&&!f.dir?f.text:null},
     content=first?read(first):stdin;
-if(!c)return ok(stdin);
+if(!c)return ok();
+const lines=s=>s===''?[]:s.replace(/\n$/,'').split('\n');
+const outputLines=l=>l.length?l.join('\n')+'\n':'';
+const flags=(allowed,options=opts)=>options.every(o=>/^-[a-zA-Z]+$/.test(o)&&Array.from(o.slice(1)).every(ch=>allowed.includes(ch)));
+const unsupported=()=>err('option ou syntaxe non simulée ; consulte help ou utilise Linux.');
+const requireTarget=p=>{try{terminalFileTarget(p);return true}catch{return false}};
 if(c==='true')return ok();if(c==='false')return {out:'',error:'',status:1};
 if(c==='pwd')return ok(state.cwd+'\n');if(c==='whoami')return ok('student\n');if(c==='id')return ok('uid=1000(student) gid=1000(student) groupes=1000(student),27(sudo)\n');
 if(c==='cd'){
+  if(opts.length||args.length>1)return unsupported();
   if(!first)path=normPath('~');
   if(!fs[path]?.dir)return err('répertoire introuvable : '+path);
   state.cwd=path;
   return ok();
 }
-if(c==='ls'){let p=first?path:state.cwd;if(!fs[p])return err('aucun fichier : '+p);let names=fs[p].dir?entries(p):[p];return ok(names.filter(x=>opts.some(o=>o.includes('a'))||!x.split('/').pop().startsWith('.')).map(x=>opts.some(o=>o.includes('l'))?`${fs[x].dir?'drwxr-xr-x':'-rw-r--r--'} 1 student student ${fs[x].dir?4096:new TextEncoder().encode(fs[x].text||'').length} Nov 17 ${x.split('/').pop()}`:x.split('/').pop()).join('\n')+'\n')}
-if(c==='cat'||c==='head'||c==='tail'){let fileArg=(c==='head'||c==='tail')?a.find((v,i)=>!v.startsWith('-')&&!(i>0&&a[i-1]==='-n')):first;let value=fileArg?read(fileArg):stdin;if(value===null||value===undefined)return err('fichier absent : '+path);if(c==='cat')return ok(value);let lines=value.trimEnd().split('\n');let n=Number((a.join(' ').match(/-n\s*(\d+)/)||[])[1]||10);if(c==='head')lines=lines.slice(0,n);if(c==='tail')lines=lines.slice(-n);return ok(lines.join('\n')+'\n')}
+if(c==='ls'){if(!flags('al')||args.length>1)return unsupported();let p=first?path:state.cwd;if(!fs[p])return err('aucun fichier : '+p);let names=fs[p].dir?entries(p):[p];return ok(names.filter(x=>opts.some(o=>o.includes('a'))||!x.split('/').pop().startsWith('.')).map(x=>opts.some(o=>o.includes('l'))?`${fs[x].dir?'drwxr-xr-x':'-rw-r--r--'} 1 student student ${fs[x].dir?4096:new TextEncoder().encode(fs[x].text||'').length} Nov 17 ${x.split('/').pop()}`:x.split('/').pop()).join('\n')+'\n')}
+if(c==='cat'){if(opts.length)return unsupported();const values=args.length?args.map(read):[stdin];if(values.some(v=>v==null))return err('fichier absent ou répertoire');return ok(values.join(''))}
+if(c==='head'||c==='tail'){
+ let n=10,file=null;
+ for(let i=0;i<a.length;i++){if(a[i]==='-n'){n=Number(a[++i])}else if(/^-n\d+$/.test(a[i]))n=Number(a[i].slice(2));else if(/^-[0-9]+$/.test(a[i]))n=Number(a[i].slice(1));else if(a[i].startsWith('-')||file!==null)return unsupported();else file=a[i]}
+ if(!Number.isSafeInteger(n)||n<0)return unsupported();
+ const s=file?read(file):stdin;if(s==null)return err('fichier absent');
+ const l=lines(s),selected=c==='head'?l.slice(0,n):n?l.slice(-n):[];
+ return ok(selected.join('\n')+(selected.length&&(s.endsWith('\n')||c==='head'&&n<l.length)?'\n':''));
+}
 if(c==='mkdir'){
-  for(let p of args){
-    let full=normPath(p);
-    if(opts.includes('-p')){
-      let acc='';
-      for(let seg of full.split('/').filter(Boolean)){
-        acc+='/'+seg;
-        if(!fs[acc])fs[acc]={dir:true};
-      }
-    }else{
-      if(!fs[normPath(full+'/..')]?.dir)return err('répertoire parent absent');
-      fs[full]={dir:true};
-    }
+ if(!flags('p')||!args.length)return unsupported();
+ for(const p of args){
+  const full=normPath(p);
+  if(opts.includes('-p')){
+   let acc='';for(const seg of full.split('/').filter(Boolean)){acc+='/'+seg;if(fs[acc]&&!fs[acc].dir)return err('n’est pas un répertoire : '+acc);if(!fs[acc])fs[acc]={dir:true}}
+  }else{
+   if(fs[full])return err('existe déjà : '+full);
+   if(!fs[terminalTreeParent(full)]?.dir)return err('répertoire parent absent : '+full);
+   fs[full]={dir:true};
   }
-  return ok();
+ }
+ return ok();
 }
 if(c==='touch'){
-  for(let p of args){
-    let full=normPath(p);
-    if(!fs[full])fs[full]={text:''};
-  }
-  return ok();
+ if(opts.length||!args.length)return unsupported();
+ for(const p of args){const full=normPath(p);if(!fs[terminalTreeParent(full)]?.dir)return err('répertoire parent absent : '+full);if(!fs[full])fs[full]={text:''}}
+ return ok();
 }
 if(c==='cp'||c==='mv'){
-  let src=normPath(args[0]),dest=normPath(args[1]);
-  if(!fs[src]||!args[1])return err('source ou destination invalide');
-  fs[dest]=JSON.parse(JSON.stringify(fs[src]));
-  if(c==='mv')delete fs[src];
-  return ok();
+ if(opts.length||args.length!==2)return unsupported();
+ const src=normPath(args[0]);let dest=normPath(args[1]);
+ if(!fs[src]||fs[src].dir)return err('source absente ou dossier (copie/déplacement de dossiers non simulé)');
+ if(fs[dest]?.dir)dest=normPath(dest+'/'+src.split('/').pop());
+ if(src===dest)return err('source et destination identiques');
+ if(!requireTarget(dest))return err('destination invalide : '+dest);
+ fs[dest]={...fs[src]};if(c==='mv')delete fs[src];return ok();
 }
 if(c==='rm'){
-  for(let p of args){
-    let full=normPath(p);
-    if(fs[full]?.dir&&!opts.some(o=>o.includes('r')))return err('utilise -r pour un dossier');
-    for(let key of Object.keys(fs)){
-      if(key===full||(opts.some(o=>o.includes('r'))&&key.startsWith(full+'/')))delete fs[key];
-    }
-  }
-  return ok();
+ if(!flags('rfR')||!args.length)return unsupported();
+ const recursive=opts.some(o=>/[rR]/.test(o)),force=opts.some(o=>o.includes('f'));let errors=[];
+ for(const p of args){
+  const full=normPath(p);
+  if(full==='/'||state.cwd===full||state.cwd.startsWith(full+'/')){errors.push('suppression du répertoire courant ou d’un ancêtre non simulée : '+full);continue}
+  if(!fs[full]){if(!force)errors.push('fichier absent : '+full);continue}
+  if(fs[full].dir&&!recursive){errors.push('utilise -r pour un dossier : '+full);continue}
+  for(const key of Object.keys(fs))if(key===full||recursive&&key.startsWith(full+'/'))delete fs[key];
+ }
+ return errors.length?err(errors.join('\n')):ok();
 }
-if(c==='echo'||c==='printf'){
-  let s=a.join(' ').replace(/\\n/g,'\n');
-  if(c==='echo')s+='\n';
-  return ok(s);
+if(c==='echo'){
+ if(a[0]==='-n')return ok(a.slice(1).join(' '));
+ if(a[0]==='-e'||a[0]==='-E')return unsupported();
+ return ok(a.join(' ')+'\n');
+}
+if(c==='printf'){
+ if(!a.length)return err('format requis');
+ const format=a[0],values=a.slice(1);
+ if(/%(?![%sd])/.test(format))return unsupported();
+ let index=0,rendered='';
+ do{
+  rendered+=format.replace(/\\[nrt\\]|%[%sd]/g,m=>m[0]==='\\'?({'\\n':'\n','\\r':'\r','\\t':'\t','\\\\':'\\'}[m]):m==='%%'?'%':m==='%s'?(values[index++]??''):String(Number(values[index++]??0)));
+  if(!/%[sd]/.test(format)||index===0)break;
+ }while(index<values.length);
+ return ok(rendered);
 }
 if(c==='grep'){
-  let pattern=args[0]||'',source=args[1]?read(args[1]):stdin;
-  if(source==null)return {...err('fichier absent'),status:2};
-  let lines=source===''?[]:source.replace(/\n$/,'').split('\n');
-  let flags=opts.some(o=>o.includes('i'))?'i':'';
-  let reg;
-  try{reg=new RegExp(pattern,flags)}
-  catch{return {...err('expression régulière invalide'),status:2}}let matches=lines.map((x,i)=>({x,i})).filter(x=>reg.test(x.x)!==opts.some(o=>o.includes('v')));
-  if(opts.some(o=>o.includes('c')))return {...ok(matches.length+'\n'),status:matches.length?0:1};
-  return {...ok(matches.map(o=>(opts.some(x=>x.includes('n'))?(o.i+1)+':':'')+o.x).join('\n')+(matches.length?'\n':'')),status:matches.length?0:1}
+ if(a[0]==='--help')return ok('grep [options] MOTIF [FICHIER]\n-F : texte littéral ; -E : expression régulière étendue ; -i : ignorer la casse ; -v : inverser ; -n : numéroter ; -c : compter. Expressions régulières limitées.\n');
+ if(!flags('FEivnc')||!args.length||args.length>2)return {...unsupported(),status:2};
+ const pattern=args[0],source=args[1]?read(args[1]):stdin;
+ if(source==null)return {...err('fichier absent'),status:2};
+ const has=x=>opts.some(o=>o.includes(x));let match;
+ try{
+  if(has('F'))match=line=>has('i')?line.toLowerCase().includes(pattern.toLowerCase()):line.includes(pattern);
+  else{
+   // BRE : les opérateurs ERE non échappés sont littéraux.
+   if(/\[\[:|\[\[\.|\[\[=/.test(pattern))return {...err('classes POSIX non simulées'),status:2};
+   const p=has('E')?pattern:pattern.replace(/\\([+?|(){}])|([+?|(){}])/g,(_,escaped,literal)=>escaped||'\\'+literal);
+   const re=new RegExp(p,has('i')?'i':'');match=line=>re.test(line);
+  }
+ }catch{return {...err('expression régulière invalide'),status:2}}
+ const matches=lines(source).map((x,i)=>({x,i})).filter(x=>match(x.x)!==has('v'));
+ return {...ok(has('c')?matches.length+'\n':outputLines(matches.map(o=>(has('n')?(o.i+1)+':':'')+o.x))),status:matches.length?0:1};
 }
 if(c==='wc'){
-  let s=first?read(first):stdin;
-  if(s==null)return err('fichier absent');
-  let n=opts.some(o=>o.includes('l'))?(s.match(/\n/g)||[]).length:opts.some(o=>o.includes('w'))?s.trim().split(/\s+/).filter(Boolean).length:opts.some(o=>o.includes('c'))?new TextEncoder().encode(s).length:[(s.match(/\n/g)||[]).length,s.trim().split(/\s+/).filter(Boolean).length,new TextEncoder().encode(s).length].join(' ');
-  return ok(n+(first?' '+first:'')+'\n')
+ if(!flags('lwmc')||opts.some(o=>o.includes('c'))&&opts.some(o=>o.includes('m')))return unsupported();
+ const has=x=>!opts.length?'lwc'.includes(x):opts.some(o=>o.includes(x));
+ const files=args.length?args:[null],counts=[];
+ for(const file of files){
+  const s=file?read(file):stdin;if(s==null)return err('fichier absent : '+file);
+  const all=[(s.match(/\n/g)||[]).length,s.trim().split(/\s+/).filter(Boolean).length,Array.from(s).length,new TextEncoder().encode(s).length];
+  counts.push(all.filter((_,i)=>has('lwmc'[i])));
+ }
+ let out=counts.map((ns,i)=>ns.join(' ')+(files[i]?' '+files[i]:'')+'\n').join('');
+ if(files.length>1)out+=counts[0].map((_,i)=>counts.reduce((sum,row)=>sum+row[i],0)).join(' ')+' total\n';
+ return ok(out);
 }
-if(c==='sort'){
-  let s=first?read(first):stdin;
-  if(s==null)return err('fichier absent');
-  let l=s.trimEnd().split('\n');l.sort(opts.some(o=>o.includes('n'))?(x,y)=>Number(x)-Number(y):undefined);
-  if(opts.some(o=>o.includes('r')))l.reverse();
-  return ok(l.join('\n')+'\n')
+if(c==='sort'||c==='uniq'){
+ if(!flags(c==='sort'?'nru':'cdu')||args.length>1)return unsupported();
+ const s=first?read(first):stdin;if(s==null)return err('fichier absent');
+ const has=x=>opts.some(o=>o.includes(x));let l=lines(s);
+ if(c==='sort'){
+  const cmp=has('n')?(a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0):(a,b)=>a<b?-1:a>b?1:0;
+  l.sort((a,b)=>(has('r')?-1:1)*(cmp(a,b)||(has('u')?0:a<b?-1:a>b?1:0)));
+  if(has('u'))l=l.filter((x,i)=>!i||cmp(x,l[i-1])!==0);
+  return ok(outputLines(l));
+ }
+ const res=[];for(const v of l){if(res.length&&res.at(-1)[0]===v)res.at(-1)[1]++;else res.push([v,1])}
+ return ok(outputLines(res.filter(([,n])=>(!has('d')||n>1)&&(!has('u')||n===1)).map(([v,n])=>(has('c')?String(n).padStart(7)+' ':'')+v)));
 }
-if(c==='uniq'){
-  let s=first?read(first):stdin;
-  if(s==null)return err('fichier absent');
-  let l=s.trimEnd().split('\n'),res=[];
-  for(let v of l){if(res.length&&res[res.length-1][0]===v)res[res.length-1][1]++;
-    else res.push([v,1])}return ok(res.map(([v,n])=>(opts.some(o=>o.includes('c'))?String(n).padStart(4)+' ':'')+v).join('\n')+'\n')
-}
-if(c==='cut'){
-  let sep=(text.match(/-d\s*([^\s]+)/)||[])[1]||':',field=Number((text.match(/-f\s*(\d+)/)||[])[1]||1),f=first?read(first):stdin;
-  if(f==null)return err('fichier absent');
-  return ok(f.trimEnd().split('\n').map(x=>x.split(sep)[field-1]||'').join('\n')+'\n')
+if(c==='cut'||c==='awk'){
+ let sep=c==='cut'?'\t':null,field=null,file=null,expr=null;
+ for(let i=0;i<a.length;i++){
+  const arg=a[i];
+  if(arg.startsWith(c==='cut'?'-d':'-F')){sep=arg.slice(2)||a[++i];continue}
+  if(c==='cut'&&arg.startsWith('-f')){field=Number(arg.slice(2)||a[++i]);continue}
+  if(arg.startsWith('-'))return unsupported();
+  if(c==='awk'&&expr===null)expr=arg;else if(file===null)file=arg;else return unsupported();
+ }
+ if(c==='awk'){const m=expr?.match(/^\{\s*print\s+\$(\d+)\s*\}$/);if(!m)return unsupported();field=Number(m[1])}
+ if(!Number.isInteger(field)||field<1||sep!==null&&Array.from(sep).length!==1)return unsupported();
+ const s=file?read(file):stdin;if(s==null)return err('fichier absent');
+ return ok(outputLines(lines(s).map(x=>c==='cut'&&!x.includes(sep)?x:(sep===null?x.trim().split(/\s+/):x.split(sep))[field-1]??'')));
 }
 if(c==='sed'){
-  let expression=a[0]||'',f=a[1]?read(a[1]):stdin;
-  if(f==null)return err('fichier absent');
-  let m=expression.match(/^s(.)(.*?)\1(.*?)\1([g]*)$/);
-  if(!m)return err('simulation : seule la substitution s/ancien/nouveau/g est prise en charge');
-  return ok(f.replace(new RegExp(m[2],m[4]?'g':''),m[3]))
-}
-if(c==='awk'){
-  let m=text.match(/\{\s*print\s+\$(\d+)\s*\}/),sep=(text.match(/-F\s*([^\s]+)/)||[])[1]||/\s+/,file=a.find(x=>x.startsWith('/'));
-  let s=file?read(file):stdin;
-  if(!m||s==null)return err('simulation : awk {print $N} est pris en charge');
-  return ok(s.trimEnd().split('\n').map(x=>x.split(sep)[Number(m[1])-1]||'').join('\n')+'\n')
+ if(a.length<1||a.length>2)return unsupported();
+ const f=a[1]?read(a[1]):stdin;if(f==null)return err('fichier absent');
+ const m=a[0].match(/^s(.)(.*?)\1(.*?)\1([g]*)$/);
+ if(!m)return unsupported();
+ try{
+  const pattern=m[2].replace(/\\([+?|(){}])|([+?|(){}])/g,(_,escaped,literal)=>escaped||'\\'+literal);
+  const re=new RegExp(pattern,m[4]?'g':'');
+  if(/\\|\[\[:/.test(m[3])||/\[\[:/.test(pattern))return unsupported();
+  const replaced=lines(f).map(line=>line.replace(re,match=>m[3].replace(/&/g,match)));
+  return ok(replaced.join('\n')+(f.endsWith('\n')?'\n':''));
+ }catch{return err('expression régulière invalide')}
 }
 if(c==='tee'){
-  if(!first)return err('nom de fichier requis');
-  fs[path]={text:(opts.some(o=>o.includes('a'))?(fs[path]?.text||''):'')+stdin};
-  return ok(stdin);
+ if(!flags('a'))return unsupported();
+ for(const target of args){const p=normPath(target);if(!requireTarget(p))return err('destination invalide : '+p);fs[p]={text:(opts.some(o=>o.includes('a'))?(fs[p]?.text||''):'')+stdin}}
+ return ok(stdin);
 }
 if(c==='xargs'){
-  let next=a.join(' ')||'echo',joined=stdin.trim().split(/\s+/).join(' ');
-  return runSingle(next+' '+joined,'');
+ if(a[0]?.startsWith('-')||/['"\\]/.test(stdin))return unsupported();
+ return runSingle('','',[...(a.length?a:['echo']),...stdin.trim().split(/\s+/).filter(Boolean)]);
 }
 if(c==='file')return ok(`${path}: ${fs[path]?.dir?'directory':fs[path]?'UTF-8 text':'cannot open'}\n`);
 if(c==='stat'){if(!fs[path])return err('fichier absent');return ok(`Fichier : ${path}\nTaille : ${fs[path].dir?4096:new TextEncoder().encode(fs[path].text||'').length} octets\nInode : ${10000+Array.from(path).reduce((n,c)=>(n*31+c.codePointAt(0))%1000000,0)} (simulé)\nAccès : ${fs[path].dir?'(0755/drwxr-xr-x)':'(0644/-rw-r--r--)'} (mode fictif)\n`)}
 if(c==='du')return ok(`4.0K\t${first||'.'}\n`);if(c==='df')return ok('Filesystem Size Used Avail Use% Mounted on\n/dev/vda1 20G 8G 12G 40% /\n');
 if(c==='man')return ok(`MANUEL SIMULÉ — ${first||'linux'}\nConsulte la fiche de la bibliothèque pour l’explication détaillée.\n`);
 if(c==='chmod'||c==='chown'||c==='chgrp'||c==='umask'||c==='ln')return ok(`Commande ${c} prise en compte conceptuellement dans le laboratoire. Pour vérifier les effets Unix réels, utilise une VM Linux.\n`);
+if(c==='ps'&&a.join(' ')==='-eo pid,stat,comm')return ok(' PID STAT COMMAND\n 1 Ss systemd\n210 Ss sshd\n412 S bash\n540 R ps\n');
 if(c==='ps')return ok(' PID PPID STAT COMMAND\n  1    0 Ss   systemd\n210    1 Ss   sshd\n412  210 S    bash\n540  412 R    ps\n');
 if(c==='top'||c==='htop')return ok('top - 08:10 up 3 days, load average: 1.24, 0.87, 0.65\nTasks: 78 total, 1 running, 77 sleeping\n%Cpu(s): 24.0 us, 6.0 sy, 70.0 id\nMiB Mem: 8000 total, 500 free, 2400 used, 5100 buff/cache\n');
 if(c==='kill'||c==='jobs')return ok(c==='jobs'?'[1] Running sleep 120 &\n':'Signal simulé : aucune tâche réelle affectée.\n');

@@ -638,12 +638,12 @@ window.ECE_LINUX_DATA={
       "title": "Fondamentaux et architecture Linux",
       "sessions": [
         {
-          "title": "Architecture & environnement système",
-          "tp": "Activité Exploration guidée de l'arborescence système, identification des répertoires clés et de leur rôle"
+          "title": "Fondamentaux et environnement système",
+          "tp": "Activités: Activités guidées de compréhension de l'architecture Linux, d'observation du système et d'exploration de l'environnement utilisateur."
         },
         {
-          "title": "Commandes fondamentales & documentation",
-          "tp": "TP Mini-enquête système : localiser, décrire et analyser des fichiers de configuration réels à partir d'indices fournis"
+          "title": "Exploration et investigation système",
+          "tp": "TP · 1 h 30: Enquête système : établir le profil d'une machine Linux à partir d'observations et d'informations système vérifiables."
         }
       ]
     },
@@ -651,12 +651,12 @@ window.ECE_LINUX_DATA={
       "title": "Commandes avancées et traitement de données",
       "sessions": [
         {
-          "title": "Flux, pipes & outils Unix classiques",
-          "tp": "Activité Extraction et comptage de données depuis un fichier texte structuré (journal, CSV, liste)"
+          "title": "Flux, pipelines et outils Unix classiques",
+          "tp": "Activités: Activités guidées de manipulation des flux, de composition de commandes, de traitement de données et de vérification de la fiabilité des résultats."
         },
         {
-          "title": "awk, sed & pipelines complexes",
-          "tp": "TP Challenge pipeline : extraire des statistiques d'un journal d'accès web au format Combined Log Format"
+          "title": "Analyse de données et diagnostic système",
+          "tp": "TP · 1 h 30: Analyse d'un journal d'accès web : extraire des informations pertinentes, produire des statistiques fiables et établir un diagnostic d'exploitation."
         }
       ]
     },
@@ -664,12 +664,12 @@ window.ECE_LINUX_DATA={
       "title": "Scripts shell et automatisation",
       "sessions": [
         {
-          "title": "Structure d'un script & contrôle de flux",
-          "tp": "Activité Écriture d'un script de sauvegarde incrémentale avec rapport de sortie et gestion des arguments"
+          "title": "Conception de scripts Bash et automatisation",
+          "tp": "Activités: Activités guidées de conception, de paramétrage, de structuration et de sécurisation de scripts Bash, ainsi que d'automatisation de tâches."
         },
         {
-          "title": "Robustesse, erreurs & automatisation",
-          "tp": "TP Script de monitoring système : alerte si charge CPU ou mémoire dépasse un seuil, journalisation horodatée, planification cron"
+          "title": "Automatisation et surveillance système",
+          "tp": "TP · 1 h 30: Monitoring système automatisé : concevoir un script robuste de surveillance des ressources, de génération d'alertes et de journalisation des mesures."
         }
       ]
     },
@@ -677,12 +677,12 @@ window.ECE_LINUX_DATA={
       "title": "Processus et exécution des programmes",
       "sessions": [
         {
-          "title": "Processus, threads & cycle de vie",
-          "tp": "Activité Observation de la création de processus parent/enfant, envoi de signaux et analyse de l'arbre de processus"
+          "title": "Processus, appels système et mécanismes d'exécution",
+          "tp": "Activités: Activités guidées d'observation, de création et de contrôle des processus, d'analyse de leurs ressources et de traçage des appels système."
         },
         {
-          "title": "Observation & introspection système",
-          "tp": "TP Analyse comportementale d'un binaire : identifier ses ressources, fichiers ouverts et interactions réseau via strace"
+          "title": "Investigation et diagnostic des processus",
+          "tp": "TP · 1 h 30: Incident d'exploitation : analyser le comportement d'un programme en exécution, identifier les causes d'un dysfonctionnement et établir un diagnostic système argumenté."
         }
       ]
     },
@@ -690,12 +690,12 @@ window.ECE_LINUX_DATA={
       "title": "Systèmes de fichiers et sécurité des accès",
       "sessions": [
         {
-          "title": "Inodes, permissions & utilisateurs",
-          "tp": "Activité Diagnostic et correction d'un système avec des droits incorrects : analyse, identification, correction documentée"
+          "title": "Systèmes de fichiers, permissions et contrôle des accès",
+          "tp": "Activités: Activités guidées d'analyse des permissions, de manipulation des liens, de montage et de démontage des systèmes de fichiers et d'exploration des interfaces du noyau."
         },
         {
-          "title": "Liens, montage & types de FS",
-          "tp": "TP Création d'une arborescence sécurisée multi-utilisateurs, gestion des droits partagés, montage d'un FS virtuel"
+          "title": "Investigation et sécurisation des accès aux fichiers",
+          "tp": "TP · 1 h 30: Enquête sur un espace de publication Linux : identifier les causes des dysfonctionnements d'accès aux fichiers, proposer des corrections adaptées et établir un diagnostic argumenté."
         }
       ]
     },
@@ -703,12 +703,12 @@ window.ECE_LINUX_DATA={
       "title": "Mémoire et observation du système",
       "sessions": [
         {
-          "title": "Mémoire virtuelle & noyau",
-          "tp": "Activité Lecture et interprétation de /proc/meminfo, /proc/cpuinfo et /proc/[pid]/maps d'un processus en cours"
+          "title": "Gestion de la mémoire et observation des ressources",
+          "tp": "Activités: Activités guidées d'observation de la mémoire, d'analyse des ressources système, de consultation des paramètres du noyau et d'interprétation des indicateurs de performance."
         },
         {
-          "title": "Observation & diagnostic système",
-          "tp": "TP Diagnostic d'un système dégradé : identifier la source de surcharge (mémoire, CPU, I/O) à partir des outils d'observation"
+          "title": "Investigation et diagnostic des performances système",
+          "tp": "TP · 1 h 30: Incident de performance : diagnostiquer un système Linux dégradé, identifier les ressources responsables de la dégradation et établir un diagnostic argumenté à partir de mesures vérifiables."
         }
       ]
     },
@@ -716,12 +716,12 @@ window.ECE_LINUX_DATA={
       "title": "Ouvertures technologiques Linux",
       "sessions": [
         {
-          "title": "Réseau Linux & services",
-          "tp": "TP Connexion SSH, exploration d'un service actif, diagnostic réseau complet sur un environnement de test"
+          "title": "Réseaux, services et environnements Linux",
+          "tp": "Activités: Activités guidées d'exploration des communications réseau, d'administration des services, de manipulation des conteneurs et de découverte des environnements Linux minimalistes."
         },
         {
-          "title": "Conteneurs & Linux embarqué",
-          "tp": "TP Lancement d'un conteneur minimal OU exploration d'un système Linux embarqué ; synthèse comparative en binôme"
+          "title": "Exploration et diagnostic d'environnements Linux hétérogènes",
+          "tp": "TP · 1 h 30: Exploration comparative d'environnements Linux : diagnostiquer leur fonctionnement, identifier leurs mécanismes communs et leurs contraintes spécifiques, et formuler une recommandation technique argumentée."
         }
       ]
     }

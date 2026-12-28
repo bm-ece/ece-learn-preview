@@ -27,8 +27,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=simulateurs-20261228-page"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=simulateurs-20261228-page"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=audit-20261228"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=audit-20261228"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 32);
@@ -110,13 +110,15 @@ check('Terminal tree is hierarchical, escaped and read-only; command mutations a
   assert.equal(runInNewContext('JSON.stringify(state)',context),original);
   runInNewContext('terminalTreeOpen.delete("/etc");execute("pwd")',context);
   assert.match(runInNewContext('terminalTreeView()',context),/data-fs-toggle="\/etc" aria-expanded="false"/);
-  runInNewContext('execute("cd /var/log");execute("mkdir -p /tmp/audit");execute("touch /tmp/audit/<test>")',context);
+  runInNewContext('execute("cd /var/log");execute("mkdir -p /tmp/audit");execute("touch \'/tmp/audit/<test>\'")',context);
   const changed=runInNewContext('terminalTreeView()',context);
   assert.match(changed,/data-fs-toggle="\/var\/log"[^>]+aria-current="location"/);
   assert.match(changed,/data-fs-toggle="\/tmp\/audit" aria-expanded="true"/);
   assert.match(changed,/data-fs-path="\/tmp\/audit\/&lt;test&gt;"/);
   assert.ok(!changed.includes('<test>'));
-  runInNewContext('execute("rm -r /tmp/audit");execute("touch /missing/file")',context);
+  runInNewContext('execute("rm -r /tmp/audit")',context);
+  assert.notEqual(runInNewContext('execute("touch /missing/file").status',context),0);
+  runInNewContext('state.fs["/missing/file"]={text:"historical"}',context);
   const removed=runInNewContext('terminalTreeView()',context);
   assert.ok(!removed.includes('/tmp/audit'));
   assert.match(removed,/Entrées sans répertoire parent/);
@@ -898,4 +900,9 @@ check('Phase 5.5–5.8: dated evidence, intervals, calendar capacity, resume and
  const snap=r.snapshot(s);const back=r.restoreSession(snap,qs);assert.equal(back.index,1);assert.deepEqual(Array.from(back.orders.q0),[1,0]);assert.deepEqual(Array.from(back.responses.q0),[0]);assert.deepEqual(Array.from(back.draft),[1]);
  assert.equal(r.restoreSession({...snap,questionIds:['q0','q0']},qs),null);assert.equal(r.restoreSession({...snap,orders:{...snap.orders,q1:[0,0]}},qs),null);assert.equal(r.restoreSession({...snap,responses:{q0:[99]}},qs),null);assert.equal(r.restoreSession({...snap,responses:{}},qs),null);assert.equal(r.snapshot({...s,finished:true}),null);
  const rc={id:'rc',part:1,concept:'a',type:'RC',options:[],correct:['pwd']};const short=r.restoreSession({version:1,mode:'guided',part:1,index:0,questionIds:['rc'],orders:{rc:[]},responses:{},deadline:null,draft:'pwd'},[rc]);assert.equal(short.draft,'pwd');
+});
+
+check('Consolidation finale : terminal Linux comparatif, fichiers, stockage et polices ECE',()=>{
+ const r=spawnSync(process.execPath,['tests/consolidation.test.mjs'],{encoding:'utf8',timeout:30000});
+ assert.equal(r.status,0,r.stderr||r.stdout);console.log(r.stdout.trim());
 });

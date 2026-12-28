@@ -56,12 +56,18 @@ function applyRoute(route,meta){
  if(isCollectionView(route.view))state.search='';
  render();scrollRouteTop();
  if(route.view==='sim'){if(route.simOpen)focusSimulatorHeading();else restoreSimulatorCatalog(meta);}
+ else if(!['terminal','lab','labproject'].includes(route.view))focusRouteContent();
+}
+function focusRouteContent(){
+ const heading=document.querySelector('#app h1');
+ if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
 }
 function goto(v,tab='overview'){
  state.view=v;state.simOpen=false;if(v==='progress')state.progressTab=progressTabs.includes(tab)?tab:'overview';
  const route=routeSnapshot(),url=routeURL(route);
  if(url!==window.location.pathname+window.location.search+window.location.hash)window.history.pushState(route,'',url);
  render();scrollRouteTop();
+ if(!['terminal','lab','labproject'].includes(v))focusRouteContent();
 }
 window.addEventListener('popstate',event=>{
   const route=routeFromURL()||event.state;

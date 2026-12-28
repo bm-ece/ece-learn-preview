@@ -13,11 +13,11 @@ const state={
   domain:-1,
   search:'',
   lessonTab:'learn',
-  done:new Set(persisted.done||[]),
+  done:new Set(window.ECE_STORAGE.indices(persisted.done,COMMANDS.length)),
   labProjectDone:new Set(Array.isArray(persisted.labProjectDone)?persisted.labProjectDone.filter(i=>Number.isInteger(i)&&i>=0&&i<LAB_PROJECTS.length):[]),
-  labDone:new Set(persisted.labDone||[]),
-  labStarted:new Set([...(persisted.labStarted||[]),...(persisted.labDone||[])]),
-  attempts:persisted.attempts||{},
+  labDone:new Set(window.ECE_STORAGE.indices(persisted.labDone,LABS.length)),
+  labStarted:new Set([...window.ECE_STORAGE.indices(persisted.labStarted,LABS.length),...window.ECE_STORAGE.indices(persisted.labDone,LABS.length)]),
+  attempts:window.ECE_STORAGE.attempts(persisted.attempts,COMMANDS.length),
   cwd:'/home/student',
   fs:null,
   history:[],
@@ -49,18 +49,9 @@ for(const id of state.simValidated)state.simExplored.add(id);
 restoreChallengeRuns(persisted.challengeRuns);restoreMissionRuns(persisted.missionRuns);
 const initialFS=window.ECE_LINUX_INITIAL_FS;
 if(!initialFS || !initialFS['/home/student']) throw new Error('Terminal initial filesystem failed to load');
-// Restauration des fichiers enregistrés dans le profil local, sans effacer les exercices.
-if(persisted.fs && typeof persisted.fs==='object' && !Array.isArray(persisted.fs)){
-  const migrated={};
-  for(const [oldPath,oldNode] of Object.entries(persisted.fs)){
-    const path=oldPath.replace(/^\/home\/alex(?=\/|$)/,'/home/student');
-    const node=oldNode && typeof oldNode==='object' ? {...oldNode} : oldNode;
-    if(node && typeof node.text==='string')node.text=node.text.replaceAll('/home/alex','/home/student').replace(/\balex\b/g,'student');
-    if(!Object.prototype.hasOwnProperty.call(migrated,path) || path===oldPath)migrated[path]=node;
-  }
-  persisted.fs=migrated;
-}
-state.fs=JSON.parse(JSON.stringify(persisted.fs||initialFS));
+// Restaurer les données valides sans réécrire les textes personnels.
+state.fs=window.ECE_STORAGE.restoreFS(persisted.fs,initialFS);
+if(!state.fs[state.cwd]?.dir)state.cwd='/';
 restoreGuidedRuns(persisted.guidedRuns);restoreProjectRuns(persisted.projectRuns);restoreCaseRuns(persisted.caseRuns);
 function save() {
   state.storageAvailable=window.ECE_STORAGE.save({

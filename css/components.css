@@ -1092,8 +1092,8 @@ h1,h2,h3,.logo,.ece-brand-text{font-family:"Funnel Display","Funnel Sans",system
 .path-step.partial:before{background:linear-gradient(90deg,var(--green) 50%,#0B292D 50%)}
 button{background:#16444A;border-color:#357579}
 button:hover{background:#1D575D;border-color:#68D0D1}
-button.primary{background:linear-gradient(120deg,#00636A,#008F98);border-color:#64D6D9;color:#fff}
-button.primary:hover{background:linear-gradient(120deg,#007780,#00A3AB)}
+button.primary{background:linear-gradient(120deg,#00636A,#007078);border-color:#64D6D9;color:#fff}
+button.primary:hover{background:linear-gradient(120deg,#006D75,#00777E)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #79E6E7;outline-offset:3px}
 input,textarea,select{background:#071F23;border-color:#34696D}
 .tag{background:#103E43;color:#A3EEEB;border-color:#397F83}
@@ -1549,3 +1549,7 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 
 /* Catalogue des simulateurs : statut au-dessus, action en bas. */
 .sim-card-action{color:var(--cyan);font-size:13px;font-weight:700;line-height:1.35;margin-top:auto;padding-top:4px}
+
+/* Accès direct clavier au contenu principal. */
+.skip-link{position:fixed;z-index:10000;top:10px;left:10px;padding:12px 16px;background:#082529;color:#fff;border:2px solid #79E6E7;border-radius:8px;transform:translateY(-180%)}
+.skip-link:focus{transform:none}
