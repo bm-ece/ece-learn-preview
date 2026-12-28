@@ -1,5 +1,7 @@
 # Enrichissement pédagogique
 
+**Version 1.0 : les cinq phases et le lot final de consolidation sont validés le 28 décembre 2026.** Les sections ci-dessous constituent l’historique des étapes et des recettes, et non une liste de travaux restant à réaliser. Voir le [rapport d’audit final](AUDIT-FINAL.md).
+
 ## Historique — lot 1
 - 42 concepts originaux (6 par chapitre), rattachés aux sections pré-Lab des supports LaTeX et aux fiches pratiques historiques. Identifiants C-Pn-nn distincts des liens 1–79.
 - 140 questions formatives indépendantes, 20 par chapitre : 11 QCU, 5 QCM, 2 V/F, 2 RC ; 6 Comprendre, 8 Appliquer, 6 Analyser. Objectif ultérieur : 490 après recette pédagogique.

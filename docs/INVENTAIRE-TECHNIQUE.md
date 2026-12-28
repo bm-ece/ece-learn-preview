@@ -1,10 +1,10 @@
 # Inventaire technique — ECE Learn
 
-**Statut : environnement de test interne, sans livraison aux étudiants.**
+**Statut : ECE Learn Linux 1.0, validée le 28 décembre 2026 pour publication officielle.**
 
 ## Dépôts et sites
 
-- Site officiel de test : `bm-ece/ece-learn/main` — https://bm-ece.github.io/ece-learn/.
+- Site officiel : `bm-ece/ece-learn/main` — https://bm-ece.github.io/ece-learn/.
 - Développement : `bm-ece/ece-learn/develop/multicourse-platform`.
 - Preview : `bm-ece/ece-learn-preview/main` — https://bm-ece.github.io/ece-learn-preview/.
 
@@ -29,7 +29,7 @@ Le portail propose ING1, ING2 et ING3. **Linux est associé uniquement à ING3**
 
 ## Stockage navigateur
 
-- Progression du site officiel de test : `ece_learn_linux_progress_2026`.
+- Progression du site officiel : `ece_learn_linux_progress_2026`.
 - Progression Preview : `ece_learn_preview_linux_progress_2026`.
 - Niveau sélectionné : `ece_learn_selected_level`.
 
@@ -46,3 +46,7 @@ La plateforme est encore en test : aucune mise à disposition des étudiants n'e
 Voir [enrichissement pédagogique](ENRICHISSEMENT.md).
 
 Phase 5.5–5.9 : `js/revision.js` (transport de données local, calendrier, cartographie et reprise), `docs/AUDIT-PHASE5.md` et les tests statiques/navigateur étendus. Aucun nouveau contenu Moodle.
+
+## Consolidation finale 1.0
+
+Polices ECE locales et licence OFL dans `assets/fonts/`, déclarations dans `css/fonts.css`. Suite modulaire `tests/smoke-static.mjs`, `tests/consolidation.test.mjs`, `tests/lab-scientific.test.mjs` et `tests/smoke-browser.mjs` ; les trois points d’entrée de tests historiques redirigent vers la suite actuelle. Voir [AUDIT-FINAL.md](AUDIT-FINAL.md).

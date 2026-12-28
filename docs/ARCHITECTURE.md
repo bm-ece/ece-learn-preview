@@ -1,6 +1,6 @@
 # Architecture technique — ECE Learn
 
-**Statut : plateforme en test interne, non livrée aux étudiants.**
+**Statut : ECE Learn Linux 1.0, validée le 28 décembre 2026 pour publication officielle.**
 
 ## Objectif et périmètre
 
@@ -10,7 +10,7 @@ Le site utilise **HTML, CSS et JavaScript natifs**, sans framework, backend ni a
 
 ## Structure actuelle — inventaire des fichiers versionnés
 
-Cette arborescence décrit les fichiers réellement présents dans le dépôt. Elle n'inclut pas les cours futurs. Le dépôt Preview possède les mêmes fichiers **hors workflows**, adaptés à chaque environnement.
+Cette arborescence résume les principaux fichiers et répertoires présents dans le dépôt ; elle n’est pas exhaustive. Elle n'inclut pas les cours futurs. Le dépôt Preview possède les mêmes fichiers **hors workflows**, adaptés à chaque environnement.
 
 ```text
 ece-learn/
@@ -20,12 +20,14 @@ ece-learn/
 │   └── index.html                   # Point d'entrée du cours
 ├── assets/                          # Ressources graphiques
 │   ├── ece-logo.jpg                 # Logo ECE
-│   └── favicon.svg                  # Icône du navigateur
+│   ├── favicon.svg                  # Icône du navigateur
+│   └── fonts/                       # Polices ECE locales et licence OFL
 ├── css/                             # Présentation de l'interface
 │   ├── tokens.css                   # Variables et constantes visuelles
 │   ├── layout.css                   # Structure et adaptation responsive
 │   ├── components.css               # Styles des composants
 │   ├── portal.css                   # Styles du portail
+│   ├── fonts.css                    # Déclarations des polices locales
 │   └── styles.css                   # Point d'entrée des styles Linux
 ├── js/                              # Logique de l'application
 │   ├── app.js                       # Coordination du cours Linux
@@ -33,11 +35,13 @@ ece-learn/
 │   ├── catalog.js                   # Catalogue des matières et niveaux
 │   ├── portal.js                    # Interactions du portail
 │   ├── storage.js                   # Stockage local du cours
-│   └── progress.js                  # Gestion de la progression Linux
+│   ├── progress.js                  # Gestion de la progression Linux
+│   └── revision.js                  # Cartographie et révisions personnalisées
 ├── components/                      # Composants pédagogiques Linux
 │   ├── lesson.js                    # Présentation des leçons
 │   ├── quiz.js                      # Questions et évaluations
-│   └── navigation.js                # Navigation pédagogique
+│   ├── navigation.js                # Navigation pédagogique
+│   └── enrichment.js                # Bibliothèque et entraînement formatif
 ├── courses/                         # Données et outils par matière
 │   └── linux/                       # Cours Linux existant
 │       ├── course.json              # Métadonnées du cours
@@ -45,7 +49,9 @@ ece-learn/
 │       │   └── syllabus.json        # Domaines, notions et séances
 │       ├── lessons/                 # Contenus pédagogiques
 │       │   └── data.js              # Données des 79 notions
-│       ├── labs/                    # Laboratoires pratiques
+│       ├── concepts/                # 42 fiches conceptuelles
+│       ├── practice/                 # 490 questions formatives
+│       ├── labs/                    # Laboratoires pratiques, ateliers et diagnostics
 │       │   ├── data.js              # Données des laboratoires
 │       │   └── engine.js            # Logique des laboratoires
 │       ├── simulators/              # Simulations Linux
@@ -56,20 +62,24 @@ ece-learn/
 │           ├── engine.js            # Moteur du terminal
 │           └── fs.js                # Système de fichiers virtuel
 ├── tests/                           # Vérifications automatisées
-│   ├── command-matrix.test.cjs      # Matrice de commandes simulées
-│   ├── lessons.test.cjs             # Tests des leçons
-│   ├── simulator.test.cjs           # Tests des simulateurs
+│   ├── command-matrix.test.cjs      # Entrée historique redirigée vers la suite modulaire
+│   ├── lessons.test.cjs             # Entrée historique redirigée
+│   ├── simulator.test.cjs           # Entrée historique redirigée
+│   ├── consolidation.test.mjs      # Comparaisons natives et robustesse
+│   ├── lab-scientific.test.mjs      # Contrôles scientifiques des laboratoires
 │   ├── smoke-browser.mjs            # Démarrage en navigateur desktop/mobile
 │   └── smoke-static.mjs             # Vérifications statiques
 ├── docs/                            # Documentation du projet
 │   ├── ARCHITECTURE.md              # Présent document
 │   ├── DEPLOIEMENT-PREVIEW.md       # Procédure de déploiement Preview
 │   ├── INVENTAIRE-TECHNIQUE.md     # Inventaire technique
-│   └── RECETTE-PREVIEW.md           # Procédure de recette
+│   ├── RECETTE-PREVIEW.md           # Procédure de recette
+│   └── AUDIT-FINAL.md               # Validation de la version 1.0
 └── .github/                         # Automatisation GitHub
     └── workflows/
         ├── simulator-tests.yml      # Régressions Linux (officiel uniquement)
-        └── verify-development.yml   # CI adaptée au dépôt / à la branche
+        ├── verify-development.yml   # CI adaptée au dépôt / à la branche
+        └── trigger-private-sync.yml  # Workflow propre à main, conservé
 ```
 
 **Particularité Preview :** `simulator-tests.yml` n'y est pas présent ; `verify-development.yml` vérifie notamment la parité avec la branche de développement. Les composants et services actuels sont largement centrés sur Linux : leur réutilisation par d'autres matières n'est pas encore garantie.
@@ -97,15 +107,15 @@ La navigation directe est prise en charge :
 
 Le navigateur conserve la progression Linux et le niveau choisi dans son `localStorage`.
 
-- Site officiel de test : `ece_learn_linux_progress_2026`.
+- Site officiel : `ece_learn_linux_progress_2026`.
 - Preview : `ece_learn_preview_linux_progress_2026`.
 - Niveau : `ece_learn_selected_level`.
 
-La séparation des clés empêche les essais sur Preview de modifier la progression du site officiel de test. Aucune synchronisation entre appareils n'est fournie.
+La séparation des clés empêche les essais sur Preview de modifier la progression du site officiel. Aucune synchronisation entre appareils n'est fournie.
 
 ## Environnements
 
-- **Site officiel de test :** https://bm-ece.github.io/ece-learn/ — `bm-ece/ece-learn/main`.
+- **Site officiel :** https://bm-ece.github.io/ece-learn/ — `bm-ece/ece-learn/main`.
 - **Développement :** `bm-ece/ece-learn/develop/multicourse-platform`.
 - **Preview :** https://bm-ece.github.io/ece-learn-preview/ — `bm-ece/ece-learn-preview/main`.
 
@@ -170,7 +180,7 @@ ece-learn/
 
 Les tests couvrent les contenus, les liens profonds, la navigation, les activités et la persistance sur des formats ordinateur et mobile. Le contrôle de parité compare les fichiers applicatifs entre développement et Preview, hors workflows.
 
-La référence graphique validée est le commit `52354f55`. Toute modification visuelle ou publication sur le site officiel de test demande une validation explicite. **Aucune livraison aux étudiants n'est actée.**
+La référence graphique validée est le commit `52354f55`. Toute modification visuelle ou publication sur le site officiel demande une validation explicite. La version 1.0 de Linux est validée pour publication ; la diffusion aux étudiants relève de l’enseignant.
 
 Les prochaines matières, leurs niveaux et les éventuelles fonctions supplémentaires restent à définir et à valider.
 

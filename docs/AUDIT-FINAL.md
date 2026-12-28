@@ -1,6 +1,6 @@
 # Audit final – ECE Learn Linux (28 décembre 2026)
 
-**Statut : lot de consolidation avant recette finale sur Preview.** La clôture de développement et la publication de la version officielle sont subordonnées aux résultats des tests navigateur et à la validation de l'enseignant.
+**Statut : ECE Learn Linux 1.0, validée le 28 décembre 2026 pour publication officielle.** La recette de développement et de Preview a réussi ; l’enseignant a donné son accord final. Les cinq phases et le lot de consolidation constituent la version 1.0. La clôture du chantier initial est actée sous réserve du succès des vérifications de publication sur `main`.
 
 ## Périmètre et référentiels
 
@@ -29,4 +29,4 @@ Le terminal n'est pas GNU Bash : traitement de texte et options constituent un s
 
 `node tests/smoke-static.mjs`, `node tests/consolidation.test.mjs`, `node tests/smoke-browser.mjs` (Playwright/Chromium). Vérifier sur Preview la lisibilité et la navigation des pages, la persistance, le terminal et les simulateurs. Conserver le workflow propre à la branche officielle main ; ne pas rétablir version-stable.
 
-Une fois la recette validée, synchroniser la version officielle sans écraser ses workflows ni l'historique.
+Recette finale validée par l’enseignant le 28 décembre 2026. Vérifications prépublication réussies : [développement](https://github.com/bm-ece/ece-learn/actions/runs/52331143113), [Preview](https://github.com/bm-ece/ece-learn-preview/actions/runs/52331164756) et [déploiement Preview](https://github.com/bm-ece/ece-learn-preview/actions/runs/52331162254). Publication autorisée sur `main`, en conservant ses workflows et l’historique des branches. Aucun dépôt de banques d’examen n’est impliqué.
