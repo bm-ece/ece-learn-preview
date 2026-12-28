@@ -55,7 +55,7 @@ function applyRoute(route,meta){
  state.view=route.view;state.active=route.active;state.domain=route.domain;state.lab=route.lab;state.labCase=route.labCase??state.labCase;state.labCaseDomain=route.labCaseDomain??0;state.sim=route.sim;state.simOpen=!!route.simOpen;state.simDomain=route.simDomain??0;state.simMode=route.simMode??'experiment';state.mission=route.mission??state.mission;state.conceptId=route.conceptId;state.progressTab=progressTabs.includes(route.progressTab)?route.progressTab:'overview';
  if(isCollectionView(route.view))state.search='';
  render();scrollRouteTop();
- if(route.view==='sim'&&!route.simOpen)restoreSimulatorCatalog(meta);
+ if(route.view==='sim'){if(route.simOpen)focusSimulatorHeading();else restoreSimulatorCatalog(meta);}
 }
 function goto(v,tab='overview'){
  state.view=v;state.simOpen=false;if(v==='progress')state.progressTab=progressTabs.includes(tab)?tab:'overview';

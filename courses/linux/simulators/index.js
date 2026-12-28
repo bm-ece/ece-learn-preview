@@ -28,12 +28,16 @@ const simNote=text=>`<p class="sim-note muted small">${esc(text)}</p>`;
 function simView(){
  const visible=simulatorsForDomain(state.simDomain);
  const count=visible.length;
- return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted sim-intro">Comprendre le fonctionnement interne de Linux par l’expérimentation et la visualisation interactive.</p><p class="muted small">${SIMULATORS.length} expériences interactives · ${PARTS.length} domaines d’apprentissage</p><div class="sim-catalog-actions"><div class="sim-progress-summary" aria-live="polite"><strong data-sim-validated-count>${state.simValidated.size}/${SIMULATORS.length}</strong> simulateurs validés <span>·</span> <strong data-sim-explored-count>${state.simExplored.size}/${SIMULATORS.length}</strong> explorés</div><button data-nav="missions">Missions de diagnostic · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} →</button></div><div class="sim-catalog-filter"><label class="sim-field"><span>Domaine d’apprentissage</span><select id="sim-domain-filter" aria-label="Filtrer les simulateurs par domaine">${domainChoices(0,1).map(([id,label])=>`<option value="${id}" ${state.simDomain===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="muted small" role="status" aria-live="polite">${count} simulateur${count===1?'':'s'} affiché${count===1?'':'s'} sur ${SIMULATORS.length}</p></div><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${visible.map(s=>`<button data-sim="${s.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Découvrir : ${esc(s.title)}" aria-describedby="sim-desc-${s.id} sim-status-${s.id}" class="sim-nav-item"><span class="sim-card-heading"><span class="sim-domain">P${s.part}</span><span class="sim-card-status" id="sim-status-${s.id}" data-sim-card-status="${s.id}" data-sim-status="${simulatorStatus(s.id)}">${simulatorProgress(s.id)}</span></span><strong>${s.title}</strong><span class="sim-nav-desc" id="sim-desc-${s.id}">${s.desc}</span><span class="sim-card-action">Découvrir →</span></button>`).join('')}</div><p class="sim-catalog-note muted small">Modèles pédagogiques, sans exécution sur ta machine.</p></div><dialog id="sim-dialog" class="sim-dialog" aria-labelledby="sim-dialog-title"></dialog>`;
+ return `<div class="hero sim-hero"><h1>Simulateurs Linux</h1><p class="muted sim-intro">Comprendre le fonctionnement interne de Linux par l’expérimentation et la visualisation interactive.</p><p class="muted small">${SIMULATORS.length} expériences interactives · ${PARTS.length} domaines d’apprentissage</p><div class="sim-catalog-actions"><div class="sim-progress-summary" aria-live="polite"><strong data-sim-validated-count>${state.simValidated.size}/${SIMULATORS.length}</strong> simulateurs validés <span>·</span> <strong data-sim-explored-count>${state.simExplored.size}/${SIMULATORS.length}</strong> explorés</div><button data-nav="missions">Missions de diagnostic · ${state.missionDone.size}/${DIAGNOSTIC_MISSIONS.length} →</button></div><div class="sim-catalog-filter"><label class="sim-field"><span>Domaine d’apprentissage</span><select id="sim-domain-filter" aria-label="Filtrer les simulateurs par domaine">${domainChoices(0,1).map(([id,label])=>`<option value="${id}" ${state.simDomain===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p class="muted small" role="status" aria-live="polite">${count} simulateur${count===1?'':'s'} affiché${count===1?'':'s'} sur ${SIMULATORS.length}</p></div><div class="sim-nav" role="group" aria-label="Choisir un simulateur">${visible.map(s=>`<button data-sim="${s.id}" aria-label="Découvrir : ${esc(s.title)}" aria-describedby="sim-desc-${s.id} sim-status-${s.id}" class="sim-nav-item"><span class="sim-card-heading"><span class="sim-domain">P${s.part}</span><span class="sim-card-status" id="sim-status-${s.id}" data-sim-card-status="${s.id}" data-sim-status="${simulatorStatus(s.id)}">${simulatorProgress(s.id)}</span></span><strong>${s.title}</strong><span class="sim-nav-desc" id="sim-desc-${s.id}">${s.desc}</span><span class="sim-card-action">Découvrir →</span></button>`).join('')}</div><p class="sim-catalog-note muted small">Modèles pédagogiques, sans exécution sur ta machine.</p></div>`;
+}
+function simDetailView(){
+ const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
+ return `<header class="hero sim-detail-hero" aria-labelledby="sim-detail-title"><div class="sim-panel-heading"><span class="eyebrow">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><span class="sim-status-badge" data-sim-panel-status data-sim-status="${simulatorStatus(s.id)}" role="status">${simulatorProgress(s.id)}</span></div><h1 id="sim-detail-title" tabindex="-1">${esc(s.title)}</h1><p class="muted">${esc(s.desc)}</p><p class="sim-detail-goal"><strong>Objectif :</strong> ${esc(s.goal)}${s.extension?' <span class="tag">Approfondissement</span>':''}</p><div class="actions"><button type="button" data-sim-back>← Simulateurs Linux</button></div></header><div id="simcontent">${simContent()}</div>`;
 }
 function simContent(){
  const s=SIMULATORS.find(x=>x.id===state.sim)||SIMULATORS[0];
  const views={architecture:architectureView,process:schedulerView,lifecycle:lifecycleView,filesystem:filesystemView,permissions:permissionView,memory:memoryView,pipes:pipesView,shell:shellView,network:networkView,containers:containerView,...ADVANCED_VIEWS};
- return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-panel-head sim-panel-identity"><div class="sim-panel-heading"><span class="tag">P${s.part} · ${esc(PARTS[s.part-1].title)}</span><span class="sim-status-badge" data-sim-panel-status data-sim-status="${simulatorStatus(s.id)}">${simulatorProgress(s.id)}</span></div><p class="muted">${s.desc}</p></div><p class="sim-goal"><strong>Objectif :</strong> ${esc(s.goal)}${s.extension?' <span class="tag">Approfondissement</span>':''}</p><div class="sim-mode-controls">${simModeBar()}${state.simMode!=='discovery'?'<div class="sim-reset-actions"><button data-sim-action="reset">Réinitialiser</button></div>':''}</div>${state.simMode==='discovery'?simDiscovery(s):state.simMode==='challenge'?simChallenge(s)+'<h3 class="sim-mode-heading">Vérifier par l’expérience</h3>'+views[s.id]():views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
+ return `<section class="card sim-panel" aria-label="${s.title}"><div class="sim-mode-controls">${simModeBar()}${state.simMode!=='discovery'?'<div class="sim-reset-actions"><button data-sim-action="reset">Réinitialiser</button></div>':''}</div>${state.simMode==='discovery'?simDiscovery(s):state.simMode==='challenge'?simChallenge(s)+'<h3 class="sim-mode-heading">Vérifier par l’expérience</h3>'+views[s.id]():views[s.id]()}</section><section class="card sim-related"><h3>Revoir les fiches conceptuelles</h3><div class="actions">${s.refs.map(id=>`<button data-concept="${id}">${esc(conceptById(id).title)} →</button>`).join('')}</div></section>`;
 }
 // P1 : chemin conceptuel d'une opération et chaîne de démarrage (exemples, non traces réelles).
 function architectureSteps(a){
@@ -178,16 +182,7 @@ function containerView(){
  const s=simState.containers,app=s.selected==='A'?'serveur HTTP':'worker',limit=s.limited?50:100;
  return `<p>Deux conteneurs sur un même hôte. Modifie séparément l’isolation des PID et une limite CPU pédagogique.</p><div class="sim-controls">${simSelect('containerNS','Namespace PID',[['yes','Isolé par conteneur'],['no','PID de l’hôte partagé']],s.namespace?'yes':'no')}${simSelect('containerLimit','Quota CPU de A',[['yes','50 % d’un cœur'],['no','Sans quota dans ce modèle']],s.limited?'yes':'no')}${simSelect('containerSelected','Point de vue',[['A','Conteneur A'],['B','Conteneur B']],s.selected)}</div><div class="sim-mini-grid">${['A','B'].map((name,i)=>`<article class="sim-tile ${s.selected===name?'selected':''}"><span class="tag">Conteneur ${name}</span><h3>${i?'worker':'serveur HTTP'}</h3><p>PID hôte : ${i?4202:4201} · PID visible : ${s.namespace?1:i?4202:4201}</p><p>${i?'Sans quota défini':s.limited?'Quota 50 % d’un cœur':'Sans quota défini'}</p></article>`).join('')}</div><div class="sim-kernel"><strong>Noyau Linux partagé</strong><span>Ordonnanceur, mémoire, pilotes</span><strong>Matériel hôte</strong></div><div class="sim-mini-grid"><article class="sim-tile"><h3>Vue ps · ${s.selected}</h3><pre class="code">${s.namespace?'PID 1  '+app:'PID 4201  serveur HTTP\nPID 4202  worker\n… processus hôte'}</pre></article><article class="sim-tile"><h3>Consommation CPU illustrative · A</h3><p>Demande : 100 % d’un cœur. Plafond dans le modèle : ${limit}%.</p><div class="meter" role="progressbar" aria-label="Plafond CPU" aria-valuenow="${limit}" aria-valuemin="0" aria-valuemax="100"><div style="width:${limit}%"></div></div></article></div>${simObserve('Un namespace PID limite-t-il l’usage du CPU ?','Non. Les namespaces modifient la visibilité des ressources ; les cgroups contrôlent ou mesurent leur consommation. Un conteneur partage le noyau hôte, contrairement à une VM classique.')}${simNote('Quota non garanti comme performance réelle : concurrence, période cgroup, autres limites et configuration influencent l’exécution. Le partage de PID ne représente pas les autres namespaces ni les permissions.')}`;
 }
-// Le catalogue reste en place pendant l'ouverture ; le dialogue natif isole le focus.
-function presentSimDialog(){
- const dialog=document.getElementById('sim-dialog'),s=SIMULATORS.find(x=>x.id===state.sim);
- if(!dialog||!s||dialog.open)return;
- dialog.innerHTML=`<header class="sim-dialog-header"><h2 id="sim-dialog-title">${esc(s.title)}</h2><button type="button" class="sim-dialog-close" data-sim-close aria-label="Fermer le simulateur" autofocus>Fermer <span aria-hidden="true">×</span></button></header><div id="simcontent" class="sim-dialog-content">${simContent()}</div>`;
- const card=document.querySelector('.sim-nav [data-sim="'+s.id+'"]');
- card?.setAttribute('aria-expanded','true');card?.classList.add('selected');
- dialog.addEventListener('cancel',e=>{e.preventDefault();closeSimulator();});
- dialog.showModal();
-}
+// Une page dédiée par simulateur ; les métadonnées de retour restent dans l’historique.
 function catalogPosition(){return {main:document.querySelector('.main')?.scrollTop||0,window:window.scrollY||0};}
 function restoreSimulatorCatalog(meta){
  const position=meta?.simScroll;
@@ -198,15 +193,25 @@ function openSimulator(id,mode='experiment',domain=state.simDomain){
  if(!simulatorExists(id))return;
  if(!simulatorsForDomain(domain).some(s=>s.id===id))domain=0;
  const fromCatalog=state.view==='sim'&&!state.simOpen&&state.simDomain===domain;
- if(fromCatalog)window.history.replaceState({...routeSnapshot(),simScroll:catalogPosition(),simFocus:id},'',routeURL(routeSnapshot()));
+ if(fromCatalog){
+   window.history.scrollRestoration='manual';
+   window.history.replaceState({...routeSnapshot(),simScroll:catalogPosition(),simFocus:id},'',routeURL(routeSnapshot()));
+ }
  state.view='sim';state.sim=id;state.simDomain=domain;state.simMode=mode;state.simOpen=true;
  const route=routeSnapshot();
  window.history.pushState({...route,simFromCatalog:fromCatalog},'',routeURL(route));
- if(fromCatalog)presentSimDialog();else{render();scrollRouteTop();}
+ window.history.scrollRestoration='manual';
+ render();scrollRouteTop();focusSimulatorHeading();
 }
-function closeSimulator(){
+function focusSimulatorHeading(){document.getElementById('sim-detail-title')?.focus({preventScroll:true});}
+function returnToSimulatorCatalog(){
  if(state.view!=='sim'||!state.simOpen)return;
- if(window.history.state?.simFromCatalog){const dialog=document.getElementById('sim-dialog');if(dialog?.dataset.closing)return;if(dialog)dialog.dataset.closing='true';window.history.back();return;}
+ if(window.history.state?.simFromCatalog){
+   const back=document.querySelector('[data-sim-back]');
+   if(back?.disabled)return;
+   if(back)back.disabled=true;
+   window.history.back();return;
+ }
  state.simOpen=false;
  const route=routeSnapshot();window.history.replaceState(route,'',routeURL(route));
  render();scrollRouteTop();document.getElementById('sim-domain-filter')?.focus({preventScroll:true});
@@ -246,7 +251,7 @@ function handleSimClick(d,target){
    else panel?.querySelector('[data-mission-answer], [data-mission-next-list]')?.focus({preventScroll:true});
    return true;
  }
- if(d.simClose!==undefined){closeSimulator();return true}
+ if(d.simBack!==undefined||(d.nav==='sim'&&state.view==='sim'&&state.simOpen)){returnToSimulatorCatalog();return true}
  if(d.missionSim){openSimulator(d.missionSim,'experiment',0);return true}
  if(d.simMode){if(SIM_MODES.includes(d.simMode)){state.simMode=d.simMode;window.history.replaceState({...window.history.state,...routeSnapshot()},'',routeURL(routeSnapshot()));refreshSim();document.querySelector('.sim-mode-bar [aria-pressed=true]')?.focus({preventScroll:true});}return true}
  if(d.simAnswer!==undefined||d.simChallengeRetry||d.simChallengeNext){if(state.view==='sim'&&state.simMode==='challenge'){

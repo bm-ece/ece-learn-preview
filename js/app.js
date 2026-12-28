@@ -741,10 +741,9 @@ function render(){
     :state.view==='labcases'?labCaseCatalog()
     :state.view==='labcase'?labCaseView()
     :state.view==='bash'?bashView()
-    :state.view==='sim'?simView()
+    :state.view==='sim'?(state.simOpen?simDetailView():simView())
     :state.view==='missions'?missionView():progressView();
   if(isCollectionView(state.view))filterCards();
-  if(state.view==='sim'&&state.simOpen)presentSimDialog();
   if(state.view==='terminal'){
     let o=$('termout');
     o.scrollTop=o.scrollHeight;

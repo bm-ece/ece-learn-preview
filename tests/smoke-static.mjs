@@ -27,8 +27,8 @@ check('All referenced local JavaScript files exist and parse', () => {
   }
 });
 check('HTML loads the stylesheet and application exactly once', () => {
-  assert.equal(html.includes('href="../css/styles.css?v=simulateurs-20261228-entete"'), true);
-  assert.equal(html.includes('src="../js/app.js?v=simulateurs-20261227-fenetre"'), true);
+  assert.equal(html.includes('href="../css/styles.css?v=simulateurs-20261228-page"'), true);
+  assert.equal(html.includes('src="../js/app.js?v=simulateurs-20261228-page"'), true);
   assert.equal((html.match(/<script\b/g) || []).length, 32);
   assert.equal((html.match(/<style\b/g) || []).length, 0);
   assert.equal((html.match(/<\/script>/g) || []).length, 32);

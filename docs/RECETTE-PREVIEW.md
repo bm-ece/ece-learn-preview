@@ -54,13 +54,11 @@ Les tests automatisés sur des formats ordinateur et mobile ne remplacent pas la
 - Les exercices donnent un indice, une correction et un retour formatif sur le résultat observé. Les preuves attendues ne constituent ni certification ni note. Aucun changement dans le calcul de progression et les banques de questions.
 
 
-### Simulateurs — fenêtre de découverte
+### Simulateurs — catalogue et pages dédiées
 
 - Le menu Simulateurs affiche uniquement le catalogue (44 cartes avec « Découvrir → »). Changer le filtre parmi les sept domaines ou Tous les domaines ne déclenche pas d'ouverture.
-- Un clic sur une carte ouvre immédiatement un dialogue natif nommé par le simulateur, avec bouton Fermer toujours accessible ; la fenêtre est large sur ordinateur et plein écran sur mobile. Les trois modes (Découverte, Expérimentation, Défi) sont conservés.
-- Fermer ou Échap rétablit le filtre, la position du catalogue et le focus sur la carte d'origine. Le navigateur Précédent/Suivant referme/réouvre le simulateur. Un lien direct contenant `simulateur` (et éventuellement `mode`, `domaine`) ouvre la fenêtre au chargement ; les liens des fiches, des missions et de la progression restent fonctionnels.
+- Un clic sur une carte ouvre immédiatement une page dédiée, dans la zone principale de l'application : le menu latéral reste accessible, sans dialogue ni défilement superposé. L'en-tête (domaine, statut, titre, description, objectif, retour) suit la présentation des fiches et laboratoires. Les trois modes (Découverte, Expérimentation, Défi) sont conservés.
+- Le bouton « ← Simulateurs Linux » ou le menu Simulateurs rétablit le filtre, la position du catalogue et le focus sur la carte d'origine lorsque l'étudiant est arrivé depuis le catalogue. Le navigateur Précédent/Suivant conserve les routes. Un lien direct contenant `simulateur` (et éventuellement `mode`, `domaine`) ouvre la page au chargement ; les liens des fiches, des missions et de la progression restent fonctionnels.
 - Vérifier les 44 modèles, leurs défis, les compteurs d'exploration/validation, la persistance après rechargement, le focus clavier et l'absence de débordement horizontal. Aucun changement de contenu ni de calcul de progression.
-
-- Les badges « Non exploré », « Exploré » et « Validé » sont alignés en haut à droite de chaque carte, en face de P1–P7, et distinguent le statut de l’action « Découvrir → », conservée en bas. Le statut est également affiché dans la fenêtre et s’actualise lors d’une manipulation ou d’un défi réussi, sans modifier les règles de progression.
-
-- Dans la fenêtre, domaine et statut sont alignés à gauche et à droite de la même ligne, avant la description et l’objectif. La commande « Réinitialiser » se trouve sous les trois modes, alignée à droite, et reste absente en Découverte. Vérifier l’alignement et le repli du libellé de domaine sur mobile, sans recouvrement.
+- Les badges « Non exploré », « Exploré » et « Validé » restent alignés en haut à droite de chaque carte, en face de P1–P7, et distinguent le statut de l’action « Découvrir → », conservée en bas. Le statut apparaît également en haut de la page dédiée et s’actualise lors d’une manipulation ou d’un défi réussi.
+- Dans la page dédiée, domaine et statut sont alignés à gauche et à droite de la même ligne, avant le titre et l’objectif. La commande « Réinitialiser » se trouve sous les trois modes, alignée à droite, et reste absente en Découverte. Vérifier l’alignement et le repli du libellé de domaine sur mobile, sans recouvrement.
