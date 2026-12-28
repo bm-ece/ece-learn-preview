@@ -3,6 +3,7 @@ function navRender() {
   const selectedDomain=state.view==='learn'&&COMMANDS[state.active]
     ?COMMANDS[state.active].part
     :state.view==='concept'&&conceptById(state.conceptId)?conceptById(state.conceptId).part-1
+    :state.view==='sim'?(state.simOpen?(SIMULATORS.find(s=>s.id===state.sim)?.part??0)-1:state.simDomain-1)
     :isCollectionView(state.view)?state.domain:-1;
   $('nav').innerHTML=NAV.map(([id,ico,label])=>{
     const current=state.view===id||(id==='library'&&(isCollectionView(state.view)||state.view==='learn'||state.view==='concept'))||(id==='labs'&&['lab','labproject','labcases','labcase'].includes(state.view))||(id==='sim'&&state.view==='missions');

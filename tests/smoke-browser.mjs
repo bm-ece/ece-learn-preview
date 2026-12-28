@@ -748,11 +748,18 @@ try {
 
     assert.match(await page.locator('.sim-intro').innerText(),/expérimentation et la visualisation interactive/);
     const domainFilter=page.locator('#sim-domain-filter');
+    const assertSimDomain=async part=>{
+      assert.equal(await page.locator('.nav[data-nav=sim]').getAttribute('aria-current'),'page');
+      assert.deepEqual(await page.locator('#domains .domain-card.on').evaluateAll(cards=>cards.map(c=>Number(c.dataset.domain)+1)),part?[part]:[],label+': selected simulator domain');
+      assert.deepEqual(await page.locator('#domains .domain-card[aria-current="true"]').evaluateAll(cards=>cards.map(c=>Number(c.dataset.domain)+1)),part?[part]:[],label+': accessible simulator domain selection');
+    };
+    await assertSimDomain(0);
     const returnSim=async()=>{if(await opened.count()){await page.locator('[data-sim-back]').click();await opened.waitFor({state:'detached'});}};
     const openSim=async id=>{await returnSim();await page.locator('.sim-nav [data-sim="'+id+'"]').click();await opened.waitFor({state:'visible'});};
     assert.equal(await domainFilter.locator('option').count(),8);
     for(const [part,expected] of [[1,4],[2,7],[3,6],[4,7],[5,6],[6,7],[7,7]]){
       await domainFilter.selectOption(String(part));
+      await assertSimDomain(part);
       assert.equal(await catalogCards.count(),expected);
       assert.ok((await page.locator('.sim-nav .sim-domain').allTextContents()).every(x=>x==='P'+part));
       assert.equal(await page.locator('.sim-nav [aria-haspopup]').count(),0);
@@ -763,20 +770,25 @@ try {
     await openSim('containers');
     assert.equal(await domainFilter.count(),0);
     assert.equal(await page.locator('#sim-detail-title').innerText(),'Conteneurs Linux');
+    await assertSimDomain(7);
     assert.equal(new URL(page.url()).searchParams.get('domaine'),'7');
     await page.reload({waitUntil:'load'});
     assert.equal(await opened.isVisible(),true);
     assert.equal(await catalogCards.count(),0);
     assert.equal(await page.locator('#sim-detail-title').innerText(),'Conteneurs Linux');
+    await assertSimDomain(7);
     await returnSim();
     assert.equal(await domainFilter.inputValue(),'7');
+    await assertSimDomain(7);
     assert.equal(await catalogCards.count(),7);
     await openSim('containers');
     await page.locator('.nav[data-nav=sim]').click();
     await opened.waitFor({state:'detached'});
     assert.equal(await domainFilter.inputValue(),'7');
+    await assertSimDomain(7);
     assert.equal(await page.evaluate(()=>document.activeElement?.dataset.sim),'containers');
     await domainFilter.selectOption('0');
+    await assertSimDomain(0);
     assert.equal(await catalogCards.count(),44);
     assert.equal(new URL(page.url()).searchParams.has('domaine'),false);
     const lateCard=page.locator('.sim-nav [data-sim="embedded-linux"]');
@@ -787,6 +799,7 @@ try {
     await lateCard.click();
     assert.equal(await opened.isVisible(),true);
     assert.equal(await page.locator('#sim-detail-title').innerText(),lateTitle);
+    await assertSimDomain(7);
     assert.equal(await page.evaluate(()=>document.activeElement?.id),'sim-detail-title');
     assert.equal(await page.locator('dialog[open]').count(),0);
     assert.equal(await catalogCards.count(),0);
@@ -799,22 +812,27 @@ try {
     await returnSim();
     assert.equal(await page.evaluate(()=>document.activeElement?.dataset.sim),'embedded-linux');
     assert.equal(await domainFilter.inputValue(),'0');
+    await assertSimDomain(0);
     const after=await page.evaluate(()=>catalogPosition());
     assert.ok(Math.abs(after.main-before.main)<3&&Math.abs(after.window-before.window)<3,`${label}: catalogue position restored: ${JSON.stringify({before,after})}`);
     await page.goForward();
     assert.equal(await opened.isVisible(),true);
     assert.equal(await page.locator('#sim-detail-title').innerText(),lateTitle);
+    await assertSimDomain(7);
     assert.deepEqual(await page.evaluate(()=>catalogPosition()),{main:0,window:0});
     await page.goBack();
     assert.equal(await opened.count(),0);
     assert.equal(await page.evaluate(()=>document.activeElement?.dataset.sim),'embedded-linux');
     assert.equal(await page.locator('#simcontent').count(),0);
     assert.equal(await domainFilter.inputValue(),'0');
+    await assertSimDomain(0);
     await page.goto(base+'linux/?view=sim&simulateur=containers&domaine=7');
     await returnSim();
     assert.equal(await domainFilter.inputValue(),'7');
+    await assertSimDomain(7);
     assert.equal(await catalogCards.count(),7);
     await domainFilter.selectOption('0');
+    await assertSimDomain(0);
     for (const kind of ['architecture','pipes','shell','permissions','filesystem','memory','network','containers','lifecycle','process']) {
       await openSim(kind);
       assert.ok((await page.locator('#simcontent').innerText()).trim().length > 100, `${label}: ${kind} simulator empty`);
@@ -998,6 +1016,8 @@ try {
     for(const id of ['architecture','pipes','shell','process','lifecycle','filesystem','permissions','memory','network','containers','privileges','shell-expansion','synchronization','deadlock','paths','address-space','observatory','virtualization','regex','log-analysis','find-files','text-tools','resources','awk-aggregate','script-flow','fd-inheritance','mount-persistence','cow','services','unix-composition','cut-wc','bash-loops','bash-debug','cron-planner','strace-reading','job-control','pseudo-filesystems','mount-errors','page-cache-swap','load-average','sysctl-parameters','ssh-session','docker-lifecycle','embedded-linux']){
       await page.goto(base+'linux/?view=sim&simulateur='+id);
       assert.equal(await page.evaluate(()=>state.sim),id);
+      await assertSimDomain(await page.evaluate(()=>SIMULATORS.find(s=>s.id===state.sim).part));
+      assert.equal(await page.evaluate(()=>state.simDomain),0);
       assert.equal(await page.locator('.sim-detail-hero .sim-detail-goal').count(),1,label+': single objective '+id);
       assert.equal(await page.locator('#sim-detail-title').count(),1);
       assert.equal(await page.locator('[data-sim-back]').count(),1);
