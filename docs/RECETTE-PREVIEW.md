@@ -62,3 +62,5 @@ Les tests automatisés sur des formats ordinateur et mobile ne remplacent pas la
 - Vérifier les 44 modèles, leurs défis, les compteurs d'exploration/validation, la persistance après rechargement, le focus clavier et l'absence de débordement horizontal. Aucun changement de contenu ni de calcul de progression.
 
 - Les badges « Non exploré », « Exploré » et « Validé » sont alignés en haut à droite de chaque carte, en face de P1–P7, et distinguent le statut de l’action « Découvrir → », conservée en bas. Le statut est également affiché dans la fenêtre et s’actualise lors d’une manipulation ou d’un défi réussi, sans modifier les règles de progression.
+
+- Dans la fenêtre, domaine et statut sont alignés à gauche et à droite de la même ligne, avant la description et l’objectif. La commande « Réinitialiser » se trouve sous les trois modes, alignée à droite, et reste absente en Découverte. Vérifier l’alignement et le repli du libellé de domaine sur mobile, sans recouvrement.

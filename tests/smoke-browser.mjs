@@ -987,17 +987,34 @@ try {
     }
     // Les trois modes sont distincts et les 44 défis sont réellement validables.
     const allGuides=await page.evaluate(()=>Object.entries(SIM_GUIDES).map(([id,g])=>[id,g[4],SIM_TRANSFER[id][2]]));
+    const assertSimHeader=async(id,resetExpected)=>{
+      const layout=await page.locator('.sim-panel').evaluate(panel=>{
+        const rect=sel=>panel.querySelector(sel)?.getBoundingClientRect();
+        const header=rect('.sim-panel-heading'),domain=rect('.sim-panel-heading .tag'),badge=rect('[data-sim-panel-status]'),desc=rect('.sim-panel-identity p'),modes=rect('.sim-mode-bar'),reset=rect('.sim-reset-actions button'),panelRect=panel.getBoundingClientRect();
+        return {
+          aligned:Math.abs((domain.top+domain.bottom)-(badge.top+badge.bottom))<=2,
+          edges:Math.abs(domain.left-header.left)<=2&&Math.abs(badge.right-header.right)<=2,
+          noOverlap:domain.right<=badge.left&&Math.max(domain.bottom,badge.bottom)<=desc.top+2,
+          reset:!!reset,resetPosition:!reset||(reset.top>=modes.bottom&&Math.abs(reset.right-modes.right)<=2),
+          noOverflow:header.right<=panelRect.right&&domain.left>=panelRect.left&&panel.querySelector('.sim-panel-heading').scrollWidth<=panel.querySelector('.sim-panel-heading').clientWidth+2
+        };
+      });
+      assert.deepEqual(layout,{aligned:true,edges:true,noOverlap:true,reset:resetExpected,resetPosition:true,noOverflow:true},label+': simulator header '+id);
+    };
     for(const [id,correct,second] of allGuides){
       await page.goto(base+'linux/?view=sim&simulateur='+id+'&mode=discovery');
       assert.equal(await page.locator('.sim-mode-bar [aria-pressed=true]').innerText(),'Découverte');
       assert.equal(await page.locator('.sim-learning h3').first().innerText(),'Comprendre le mécanisme');
       assert.equal(await page.locator('[data-sim-action]').count(),0);
+      await assertSimHeader(id,false);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+': discovery overflow '+id);
       await page.locator('.sim-mode-bar [data-sim-mode=experiment]').click();
       assert.equal(await page.locator('.sim-mode-bar [aria-pressed=true]').innerText(),'Expérimentation');
+      await assertSimHeader(id,true);
       assert.equal(await page.locator('.sim-observe').count(),1);
       await page.locator('.sim-mode-bar [data-sim-mode=challenge]').click();
       assert.equal(await page.locator('.sim-observe').count(),0);
+      await assertSimHeader(id,true);
       assert.equal(await page.locator('[data-sim-answer]').count(),3);
       await page.locator('[data-sim-answer="'+((correct+1)%3)+'"]').click();
       assert.match(await page.locator('.sim-feedback').innerText(),/à revoir/);
