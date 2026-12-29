@@ -909,7 +909,8 @@ check('Consolidation finale : terminal Linux comparatif, fichiers, stockage et p
 
 check('Entraînement : présentation exclusivement formative, sans référence externe aux examens',()=>{
  const ui=read('components/enrichment.js');
- assert.match(ui,/questions originales pour apprendre et s’entraîner/);
+ assert.match(ui,/Vérifie ta compréhension des concepts Linux, applique tes connaissances à des situations concrètes et identifie les notions à retravailler/);
+ assert.ok(ui.includes('${PRACTICE.length} questions originales · ${PARTS.length} domaines d’apprentissage · 3 modes d’entraînement'));
  assert.match(ui,/ne constituent pas une note officielle/);
  assert.doesNotMatch(ui,/moodle|question[-_ ]bank/i);
 });

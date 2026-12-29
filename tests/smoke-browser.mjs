@@ -66,6 +66,20 @@ try {
       });
       const name=width+'px '+route;
       if(title)assert.ok(measured.title.startsWith(title),name+': correct view '+measured.title);
+      if(route==='practice'){
+        const banner=layoutPage.locator('#app .hero').first();
+        const paragraphs=await banner.locator('p').allTextContents();
+        assert.deepEqual(paragraphs,[
+          'Vérifie ta compréhension des concepts Linux, applique tes connaissances à des situations concrètes et identifie les notions à retravailler.',
+          '490 questions originales · 7 domaines d’apprentissage · 3 modes d’entraînement',
+          'Les résultats sont formatifs et ne constituent pas une note officielle.'
+        ],name+': formative banner content');
+        assert.equal(await layoutPage.locator('[data-practice-mode]').count(),3,name+': consistent mode count');
+        assert.ok(await banner.locator('p').evaluateAll(ps=>ps.every(p=>{
+          const b=p.closest('.hero').getBoundingClientRect(),r=p.getBoundingClientRect();
+          return r.top>=b.top&&r.bottom<=b.bottom&&r.left>=b.left&&r.right<=b.right;
+        })),name+': all banner paragraphs fit');
+      }
       assert.deepEqual(measured.padding,width<=480?['20px','16px','20px','16px']:width<=900?['24px','20px','24px','20px']:['36px','36px','36px','36px'],name+': hero padding');
       assert.equal(measured.marginBottom,width<=900?'20px':'24px',name+': section spacing');
       assert.deepEqual(measured.titleMargin,[measured.hasSurtitre?'10px':'0px','16px'],name+': title margins');
