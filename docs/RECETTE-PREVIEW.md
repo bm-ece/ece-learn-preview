@@ -17,7 +17,7 @@
 | Niveaux | ING1 et ING2 sans cours attribué ; Linux visible en ING3 |
 | Navigation | Ouverture de Linux et retour au portail |
 | Notions | 79 fiches, cinq cartes pédagogiques, quiz et missions |
-| Laboratoires | 7 laboratoires et 28 commandes de référence |
+| Laboratoires | 7 laboratoires et 28 étapes de manipulation guidée |
 | Outils | Terminal, atelier Bash et 44 simulateurs (7 domaines, 3 modes, 44 défis, réinitialisation et liens conceptuels) et 7 missions de diagnostic |
 | Progression | Sauvegarde et rechargement dans le navigateur |
 | Liens directs | Notions, laboratoires, simulateurs et modes, missions et bibliothèque |

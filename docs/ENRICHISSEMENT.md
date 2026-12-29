@@ -190,7 +190,7 @@ Voir [AUDIT-PHASE3.md](AUDIT-PHASE3.md) pour la couverture des sept supports LaT
 
 ## Phase 4 — Laboratoires et mise en situation professionnelle (premier lot)
 
-Objectif : passer de la visualisation des mécanismes à la production de preuves dans un environnement d'exercice. Les sept laboratoires guidés existants (28 étapes, XP historiques) sont conservés. Un atelier d'application distinct par domaine comporte quatre opérations à réaliser et une restitution interprétative. Les activités et relevés sont originaux et synthétiques ; aucune question de la banque Moodle ni support LaTeX privé n'est publié.
+Objectif : passer de la visualisation des mécanismes à la production de preuves dans un environnement d'exercice. Les sept laboratoires guidés existants (28 étapes de manipulation guidée, XP historiques) sont conservés. Un atelier d'application distinct par domaine comporte quatre opérations à réaliser et une restitution interprétative. Les activités et relevés sont originaux et synthétiques ; aucune question de la banque Moodle ni support LaTeX privé n'est publié.
 
 | Domaine | Atelier | Production attendue |
 |---|---|---|

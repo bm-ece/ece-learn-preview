@@ -15,7 +15,7 @@ Relecture des objectifs et des chapitres « Lab » des sept supports LaTeX fourn
 | P7 | Interface, route, écoute, service et conteneurs | Écoute loopback ; port conteneur non publié | État actif et accessibilité distincts ; écoute locale et publication de port dans le scénario bridge ; actions ciblées, jamais suppression globale du filtrage. |
 
 ### Progression didactique
-- Guidé : 28 étapes, commandes de référence, indices, XP historiques.
+- Guidé : 28 étapes de manipulation guidée, avec des commandes de référence, des indices et les XP historiques.
 - Application : 28 opérations et 7 restitutions corrigées, livrables et preuve de résultat.
 - Autonome : 14 cas, 42 objectifs de preuve (40 objectifs sur relevés et 2 scripts), collecte hors ordre imposé, 80 commandes de référence pour les 40 objectifs de lecture, 28 décisions argumentées par feedback, 12 tests de scripts. Les deux cas par domaine abordent des incidents distincts plutôt que de simples variations de chiffres.
 - Le carnet personnel exportable permet une restitution libre ; il n'est pas noté automatiquement. La réussite correspond à la collecte des 3 preuves et aux 2 décisions correctes. L'usage des indices, l'état intermédiaire et la réussite sont conservés localement ; les XP et validations historiques sont maintenus. Les indices ouvrent ensuite une référence sur demande, sans afficher toutes les réponses au départ.

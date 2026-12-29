@@ -15,7 +15,7 @@ ECE Learn est une plateforme pédagogique ECE. **ECE Learn Linux — version 1.0
 
 Le portail propose ING1, ING2 et ING3. **Linux est associé uniquement à ING3**. Réseaux, Programmation et Cybersécurité ne sont pas encore disponibles et n'ont pas de niveau attribué. Le choix du niveau filtre le catalogue, sans empêcher l'ouverture d'un lien direct.
 
-Le cours Linux comporte **79 fiches pratiques, 42 fiches conceptuelles (121 au total), 490 questions formatives, 7 domaines, 14 séances, 7 laboratoires, 28 commandes de référence, un terminal, un atelier Bash, 44 simulateurs (44 défis, 7 missions de diagnostic transversales), 7 ateliers d’application et 14 diagnostics autonomes**.
+Le cours Linux comporte **79 fiches pratiques, 42 fiches conceptuelles (121 au total), 490 questions formatives, 7 domaines, 14 séances, 7 laboratoires, 28 étapes de manipulation guidée, un terminal, un atelier Bash, 44 simulateurs (44 défis, 7 missions de diagnostic transversales), 7 ateliers d’application et 14 diagnostics autonomes**.
 
 ## Architecture
 
