@@ -27,6 +27,63 @@ const base = `http://127.0.0.1:${address.port}/ece-learn-preview/`;
 let browser;
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath: process.env.CHROMIUM_EXECUTABLE} : {}) });
+  // Recette graphique : les mêmes composants sont mesurés à six largeurs.
+  const layoutRoutes=[
+    ['home',"Linux s'apprend"],['concepts','Bibliothèque Linux'],['catalog','Bibliothèque Linux'],
+    ['sim','Simulateurs Linux'],['terminal','Expérimente sans risque'],['bash','Écris. Exécute. Observe'],
+    ['labs','Laboratoires Linux'],['practice','Entraînement Linux'],['progress','Ma progression Linux']
+  ];
+  const detailRoutes=[
+    ['concept&concept=C-P1-01','Rôle du système'],['learn&notion=12',''],
+    ['sim&simulateur=architecture','Architecture Linux'],['lab&lab=1','Enquête'],
+    ['labproject&lab=1',''],['labcases&domaine=1',''],['labcase&case=p2-http','Pic d’erreurs'],
+    ['missions&mission=boot-service','Missions de diagnostic'],['progress&onglet=domaines','Ma progression Linux'],
+    ['progress&onglet=competences','Ma progression Linux'],['progress&onglet=revisions','Ma progression Linux']
+  ];
+  const layoutPage=await browser.newPage();
+  for(const width of [320,390,768,1024,1366,1920]){
+    await layoutPage.setViewportSize({width,height:900});
+    const routes=width===390||width===1366?[...layoutRoutes,...detailRoutes]:layoutRoutes;
+    for(const [route,title] of routes){
+      await layoutPage.goto(base+'linux/?view='+route,{waitUntil:'load'});
+      await layoutPage.locator('#app .hero h1').first().waitFor();
+      await layoutPage.evaluate(()=>document.fonts.ready);
+      const measured=await layoutPage.evaluate(()=>{
+        const hero=document.querySelector('#app .hero'),h=hero.querySelector('h1'),a=getComputedStyle(hero),b=getComputedStyle(h);
+        const box=hero.getBoundingClientRect(),hr=h.getBoundingClientRect(),app=document.querySelector('#app').getBoundingClientRect();
+        const inside=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1};
+        const controls=[...hero.querySelectorAll('button,select,input')].filter(e=>e.getBoundingClientRect().height>0);
+        const selects=[...document.querySelectorAll('.collection-filters :is(input,select),.sim-catalog-filter select,.case-filter select,.practice-fields select,.revision-field select')].filter(e=>e.getBoundingClientRect().height>0);
+        const firstHeadings=[...document.querySelectorAll('#app .card>:is(h2,h3):first-child')].filter(e=>e.getBoundingClientRect().height>0);
+        return {title:h.textContent.trim(),padding:[a.paddingTop,a.paddingRight,a.paddingBottom,a.paddingLeft],marginBottom:a.marginBottom,
+          titleMargin:[b.marginTop,b.marginBottom],hasSurtitre:h.previousElementSibling?.classList.contains('eyebrow')??false,
+          heroHeight:Math.round(box.height),titleY:Math.round(hr.top-box.top),
+          controls:controls.every(inside),aligned:box.left>=app.left-1&&box.right<=app.right+1,
+          documentFits:document.documentElement.scrollWidth<=innerWidth+2,
+          minControl:selects.length?Math.min(...selects.map(e=>e.getBoundingClientRect().height)):null,
+          firstHeadings:firstHeadings.map(e=>({label:e.textContent.trim().slice(0,40),margin:getComputedStyle(e).marginTop})),
+          titleFits:hr.width<=box.width};
+      });
+      const name=width+'px '+route;
+      if(title)assert.ok(measured.title.startsWith(title),name+': correct view '+measured.title);
+      assert.deepEqual(measured.padding,width<=480?['20px','16px','20px','16px']:width<=900?['24px','20px','24px','20px']:['36px','36px','36px','36px'],name+': hero padding');
+      assert.equal(measured.marginBottom,width<=900?'20px':'24px',name+': section spacing');
+      assert.deepEqual(measured.titleMargin,[measured.hasSurtitre?'10px':'0px','16px'],name+': title margins');
+      assert.ok(measured.controls&&measured.aligned&&measured.documentFits&&measured.titleFits,name+': hero and controls fit '+JSON.stringify(measured));
+      if(measured.minControl!==null)assert.ok(measured.minControl>=(width<=480?44:48)-.5,name+': catalogue/form controls size');
+      if(['practice','terminal','bash'].includes(route))assert.ok(measured.firstHeadings.every(x=>x.margin==='0px'),name+': no redundant heading margin');
+      if(width===1366&&layoutRoutes.some(r=>r[0]===route)){
+        // Anciennes seules règles du bandeau (comparaison isolée, pas un ancien site complet).
+        const old=await layoutPage.addStyleTag({content:'#app .hero{padding:46px;margin-bottom:22px}#app .sim-hero,#app .lab-hero{padding-bottom:24px}#app .hero>h1{margin:10px 0 18px}#app .hero>p:last-child{margin-bottom:14px}'});
+        const oldHeight=await layoutPage.locator('#app .hero').first().evaluate(e=>Math.round(e.getBoundingClientRect().height));
+        await old.evaluate(e=>e.remove());
+        assert.ok(measured.heroHeight<=oldHeight,name+': compact banner ('+oldHeight+' → '+measured.heroHeight+')');
+        console.log('VISUAL '+name+': bandeau '+oldHeight+' → '+measured.heroHeight+' px (comparaison isolée des marges), titre à '+measured.titleY+' px');
+      }
+    }
+    console.log('PASS visual layout: '+width+'px ('+routes.length+' routes)');
+  }
+  await layoutPage.close();
   for (const [label, viewport] of [
     ['desktop', { width: 1366, height: 768 }],
     ['mobile', { width: 390, height: 844 }]
@@ -138,7 +195,7 @@ try {
     assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
     await page.locator('#nav [data-nav="library"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
-    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['10px','18px'],label+': library title uses shared hero margins');
+    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['0px','16px'],label+': library title uses shared hero margins');
     assert.equal(await page.locator('.library-description').innerText(),'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.');
     assert.match(await page.locator('.library-summary').innerText(),/121 fiches pédagogiques/);
     assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
@@ -148,7 +205,7 @@ try {
     assert.ok(await page.locator('.library-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `${label}: library tabs fit the viewport`);
     await page.locator('[data-collection-tab="catalog"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
-    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['10px','18px'],label+': library title uses shared hero margins');
+    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['0px','16px'],label+': library title uses shared hero margins');
     assert.equal(await page.locator('.library-description').innerText(),'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.');
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),79);

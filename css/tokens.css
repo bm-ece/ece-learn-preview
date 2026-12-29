@@ -14,4 +14,12 @@
   --ece-green:#005157;
   --ece-turquoise:#40B7BF;
   --ece-cream:#F9F9F4;
+  /* Rythme graphique : bandeaux, sections, cartes et champs. */
+  --space-hero:36px;
+  --space-section:24px;
+  --space-card:20px;
+  --control-height:48px;
 }
+
+@media(max-width:900px){:root{--space-hero:24px 20px;--space-section:20px}}
+@media(max-width:480px){:root{--space-hero:20px 16px;--space-card:16px;--control-height:44px}}
