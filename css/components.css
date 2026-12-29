@@ -1092,8 +1092,8 @@ h1,h2,h3,.logo,.ece-brand-text{font-family:"Funnel Display","Funnel Sans",system
 .path-step.partial:before{background:linear-gradient(90deg,var(--green) 50%,#0B292D 50%)}
 button{background:#16444A;border-color:#357579}
 button:hover{background:#1D575D;border-color:#68D0D1}
-button.primary{background:linear-gradient(120deg,#00636A,#007078);border-color:#64D6D9;color:#fff}
-button.primary:hover{background:linear-gradient(120deg,#006D75,#00777E)}
+button.primary,.sim-card-action{background:linear-gradient(120deg,#00636A,#007078);border-color:#64D6D9;color:#fff}
+button.primary:hover,.sim-nav-item:hover .sim-card-action,.sim-nav-item:focus-visible .sim-card-action{background:linear-gradient(120deg,#006D75,#00777E)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #79E6E7;outline-offset:3px}
 input,textarea,select{background:#071F23;border-color:#34696D}
 .tag{background:#103E43;color:#A3EEEB;border-color:#397F83}
@@ -1191,11 +1191,16 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .sim-catalog-filter{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
 .sim-catalog-filter .sim-field{flex:1 1 320px;max-width:740px}
 .sim-catalog-filter p{margin:0 0 8px}
+.sim-catalog{container-type:inline-size}
 .sim-catalog-note{margin:14px 0 0}
-.sim-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:10px;margin-top:14px;position:relative;z-index:1}
-.sim-nav-item{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:6px;min-width:0;white-space:normal;padding:12px 14px;min-height:106px}
-.sim-nav-item strong{font-size:14px;line-height:1.35;color:var(--fg)}
-.sim-nav-desc{font-size:12px;color:var(--muted);line-height:1.35}
+.sim-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:14px}
+@container (min-width:340px){.sim-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:700px){.sim-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:940px){.sim-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:1180px){.sim-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sim-nav-item.card{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:12px;min-width:0;white-space:normal;padding:20px;min-height:185px;background:linear-gradient(150deg,#103438,#0B292D)}
+.sim-nav-item strong{font-family:"Funnel Display","Funnel Sans",system-ui,sans-serif;font-size:16px;line-height:1.4;color:var(--fg);overflow-wrap:anywhere}
+.sim-nav-desc{font-size:15px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
 .sim-domain{font-size:11px;font-weight:800;color:var(--cyan)}
 .sim-nav-item.selected,.sim-tile.selected,.sim-page.selected{border-color:var(--cyan);background:var(--p2);box-shadow:inset 0 0 0 1px var(--cyan)}
 .sim-panel,.sim-related{margin-bottom:14px}
@@ -1248,7 +1253,7 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 .sim-frame-grid .sim-tile{display:flex;flex-direction:column;gap:8px}
 .sim-kernel{display:grid;gap:6px;text-align:center;padding:14px;border:1px solid var(--cyan);border-radius:12px;background:var(--p2)}
 .sim-kernel span{color:var(--muted)}.sim-kernel strong:last-child{border-top:1px solid var(--line);padding-top:10px}
-@media(max-width:600px){.sim-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sim-nav-item{padding:10px;min-height:112px}.sim-nav-desc{font-size:11px}.sim-panel{padding:14px}.sim-panel-head>button{width:100%}.sim-field{flex-basis:100%}.sim-hero{padding:16px}.sim-step-button{padding:10px 12px}}
+@media(max-width:600px){.sim-nav{gap:10px}.sim-nav-item.card{padding:12px;gap:9px;min-height:165px}.sim-nav-item strong{font-size:15px}.sim-nav-desc{font-size:14px}.sim-panel{padding:14px}.sim-panel-head>button{width:100%}.sim-field{flex-basis:100%}.sim-hero{padding:16px}.sim-step-button{padding:10px 12px}}
 @media(max-width:340px){.sim-nav{grid-template-columns:minmax(0,1fr)}}
 
 /* Phase 3 — scénarios d’approfondissement, composants communs. */
@@ -1548,7 +1553,8 @@ input,textarea,select{background:#071F23;border-color:#34696D}
 
 
 /* Catalogue des simulateurs : statut au-dessus, action en bas. */
-.sim-card-action{color:var(--cyan);font-size:13px;font-weight:700;line-height:1.35;margin-top:auto;padding-top:4px}
+.sim-card-action{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px;border:1px solid #64D6D9;border-radius:10px;font-size:14px;font-weight:700;line-height:1.35;margin-top:auto;padding:10px 14px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+@media(max-width:600px){.sim-card-action{padding:9px 10px}}
 
 /* Accès direct clavier au contenu principal. */
 .skip-link{position:fixed;z-index:10000;top:10px;left:10px;padding:12px 16px;background:#082529;color:#fff;border:2px solid #79E6E7;border-radius:8px;transform:translateY(-180%)}

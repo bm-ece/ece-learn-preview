@@ -724,6 +724,39 @@ try {
     assert.equal(await opened.count(),0);
     assert.equal(await page.locator('#simcontent').count(),0);
     assert.equal(await catalogCards.count(),44,`${label}: forty-four simulator choices`);
+    // Le bandeau ne contient plus le catalogue ; les cartes utilisent le composant visuel commun.
+    const checkCatalogLayout=async expectedCols=>{
+      const layout=await page.evaluate(()=>{
+        const hero=document.querySelector('.sim-hero'),grid=document.querySelector('.sim-nav'),cards=[...grid.querySelectorAll('button[data-sim]')],app=document.getElementById('app');
+        const hb=hero.getBoundingClientRect(),gb=grid.getBoundingClientRect(),ab=app.getBoundingClientRect();
+        const first=cards[0].getBoundingClientRect();
+        return {
+          separated:!hero.contains(grid)&&gb.top>=hb.bottom+12,
+          aligned:Math.abs(gb.left-ab.left)<=2&&Math.abs(gb.right-ab.right)<=2,
+          fits:document.documentElement.scrollWidth<=innerWidth+2&&cards.every(card=>{
+            const box=card.getBoundingClientRect(),cta=card.querySelector('.sim-card-action').getBoundingClientRect();
+            return box.left>=gb.left-1&&box.right<=gb.right+1&&cta.left>=box.left&&cta.right<=box.right&&cta.height>=44;
+          }),
+          columns:cards.filter(card=>Math.abs(card.getBoundingClientRect().top-first.top)<2).length,
+          styled:cards.every(card=>card.classList.contains('card')&&getComputedStyle(card.querySelector('.sim-card-action')).backgroundImage.includes('linear-gradient'))
+        };
+      });
+      assert.ok(layout.separated&&layout.aligned&&layout.fits&&layout.styled,label+': unified catalogue layout '+JSON.stringify(layout));
+      assert.equal(layout.columns,expectedCols,label+': responsive simulator columns');
+    };
+    if(label==='desktop'){
+      await checkCatalogLayout(4);
+      await page.setViewportSize({width:1920,height:1080});
+      await checkCatalogLayout(5);
+      await page.setViewportSize({width:1652,height:872});
+      await checkCatalogLayout(5);
+      await page.setViewportSize(viewport);
+    }else{
+      await checkCatalogLayout(2);
+      await page.setViewportSize({width:320,height:844});
+      await checkCatalogLayout(1);
+      await page.setViewportSize(viewport);
+    }
     assert.equal(await page.locator('.sim-card-action').count(),44);
     assert.ok((await page.locator('.sim-card-action').allTextContents()).every(x=>x==='Découvrir →'));
     assert.equal(await page.locator('.sim-nav [data-sim-card-status]').count(),44);
