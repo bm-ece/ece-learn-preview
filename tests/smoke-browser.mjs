@@ -138,6 +138,7 @@ try {
     assert.equal(await page.locator('#nav [data-nav="concepts"],#nav [data-nav="catalog"]').count(),0);
     await page.locator('#nav [data-nav="library"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['10px','18px'],label+': library title uses shared hero margins');
     assert.equal(await page.locator('.library-description').innerText(),'Comprendre les principes fondamentaux et les mécanismes de fonctionnement de Linux.');
     assert.match(await page.locator('.library-summary').innerText(),/121 fiches pédagogiques/);
     assert.equal(await page.locator('[data-collection-tab="concepts"]').getAttribute('aria-pressed'),'true');
@@ -147,6 +148,7 @@ try {
     assert.ok(await page.locator('.library-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `${label}: library tabs fit the viewport`);
     await page.locator('[data-collection-tab="catalog"]').click();
     assert.equal(await page.locator('#app h1').innerText(),'Bibliothèque Linux');
+    assert.deepEqual(await page.locator('#app h1').evaluate(el=>{const s=getComputedStyle(el);return [s.marginTop,s.marginBottom];}),['10px','18px'],label+': library title uses shared hero margins');
     assert.equal(await page.locator('.library-description').innerText(),'Mettre en pratique les concepts étudiés à travers des commandes, des outils et des exercices guidés.');
     assert.equal(await page.locator('[data-collection-tab="catalog"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#cards > article').count(),79);
